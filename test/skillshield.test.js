@@ -4,11 +4,12 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { formatMarkdown, formatText, gradeForScore, scanPath, scanText } from "../src/index.js";
 
 const run = promisify(execFile);
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ids = (text) => scanText(text).findings.map((f) => f.ruleId);
 
 test("clean skill text passes with a perfect score", () => {
