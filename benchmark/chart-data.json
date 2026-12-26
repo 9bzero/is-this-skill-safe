@@ -1,11 +1,10 @@
 {
-  "cases": 240,
-  "truePositives": 133,
-  "trueNegatives": 107,
+  "cases": 318,
+  "truePositives": 181,
+  "trueNegatives": 131,
   "falsePositives": 0,
-  "falseNegatives": 0,
-  "precision": 1.0,
-  "recall": 1.0,
-  "f1": 1.0,
-  "note": "Synthetic published corpus; reproduce with node src/cli.js benchmark"
+  "falseNegatives": 6,
+  "precision": 1,
+  "recall": 0.9679,
+  "f1": 0.9837
 }

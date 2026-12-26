@@ -45,4 +45,4 @@ with safeguards. Is This Skill Safe does not claim to be better overall yet:
 adoption, contributors, registry distribution, and field history still favor
 the established project. Its claim is narrower and testable: Arabic, RTL, and
 BiDi risks are first-class, risk chains explain combined impact, and a
-240-case labeled benchmark is published for anyone to reproduce or challenge.
+318-case labeled benchmark is published for anyone to reproduce or challenge.

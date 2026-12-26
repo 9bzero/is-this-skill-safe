@@ -34,12 +34,12 @@ but until it is published, clone-and-run is the supported install path.
 
 | Check | Published result |
 | --- | ---: |
-| Benchmark cases | 240 labeled cases |
-| True positives / true negatives | 133 / 107 |
-| False positives / false negatives | 0 / 0 |
-| Precision / recall / F1 | 1.00 / 1.00 / 1.00 |
-| Tests | 37 passing |
-| Rules | 52 text rules + structural MCP/A2A checks |
+| Benchmark cases | 318 labeled cases |
+| True positives / true negatives | 181 / 131 |
+| False positives / false negatives | 0 / 6 (published hard-paraphrase misses) |
+| Precision / recall / F1 | 1.00 / 0.97 / 0.98 |
+| Tests | 40 passing |
+| Rules | 68 text rules + structural MCP/A2A checks |
 
 Reproduce it: `node src/cli.js benchmark`. The corpus is synthetic and
 published, so treat this as regression evidence, not proof about every skill
@@ -96,6 +96,7 @@ the unsafe one exists only so you can see the report format.
 ```text
 is-this-skill-safe scan [path|https://github.com/owner/repo] [options]
 is-this-skill-safe installed
+is-this-skill-safe scan-all [roots...]   # every installed skill folder, summary table
 is-this-skill-safe lock [path]
 is-this-skill-safe verify [path]
 is-this-skill-safe benchmark
@@ -112,7 +113,7 @@ Exit codes: `0` passed the gate, `1` findings reached the gate, `2` usage or
 file error. That makes it easy to wire into CI:
 
 ```yaml
-- uses: 9bzero/is-this-skill-safe@v0.3.0
+- uses: 9bzero/is-this-skill-safe@v0.4.0
   with:
     path: .
     fail-on: high
@@ -150,8 +151,16 @@ Arabic equivalent — is understood and does not trigger the semantic rules.
 ## Installed skills, locks, and reviewed findings
 
 `is-this-skill-safe installed` discovers `SKILL.md` files in the conventional
-local agent folders (`.agents`, `.claude`, `.codex`, and `.cursor` skill
-directories) and audits them in one report.
+local agent folders and audits them in one report.
+
+`is-this-skill-safe scan-all [roots...]` goes further: it scans each skill's
+**whole folder** (scripts and references included, not just `SKILL.md`) and
+prints a per-skill summary table in text, Markdown, or JSON. With no roots it
+checks `~/.claude/skills` plus local `.agents/skills`, `.claude/skills`,
+`.codex/skills`, and `.cursor/skills`; missing roots are reported as skipped.
+A Claude Code `SessionStart` hook example lives in
+[`examples/claude-code-hook/`](examples/claude-code-hook/), and pre-commit
+setup in [`examples/pre-commit.md`](examples/pre-commit.md).
 
 `is-this-skill-safe lock ./skill` writes a deterministic SHA-256 lock of the
 skill's text files. `is-this-skill-safe verify ./skill` fails when a reviewed
@@ -174,8 +183,11 @@ listings. Run it with:
 node src/cli.js benchmark
 ```
 
-Current snapshot: **240 cases, precision 1.00, recall 1.00, F1 1.00, zero
-false positives, zero false negatives**, about 0.3 ms per case locally.
+Current snapshot: **318 cases, precision 1.00, recall 0.97, F1 0.98, zero
+false positives, 6 false negatives**, about 0.3 ms per case locally. The
+corpus now includes paraphrased English/Arabic injections and near-miss safe
+guidance; the 6 misses are deliberately hard euphemisms published in
+`benchmark/results.json`, not tuned away.
 That is evidence on this published synthetic corpus, not a claim about every
 skill in the wild; the cases and
 method are in [`benchmark/README.md`](benchmark/README.md) so anyone can

@@ -5,7 +5,7 @@ a claim about every agent skill in the wild.
 
 ## Corpus
 
-240 labeled cases: 20 curated file cases in `cases.json` plus 220 generated variants (see below). Curated cases:
+318 labeled cases: 20 curated file cases, 220 generated variants, 48 paraphrased English/Arabic injections, 24 near-miss safe-guidance cases, and 6 deliberately hard euphemism cases. Curated cases:
 
 - 6 safe skills: English release notes, code review, safety guidance, Arabic
   review, Arabic safety guidance, and Arabic translation.
@@ -36,14 +36,14 @@ Measured locally on 2026-12-26:
 
 | Metric | Result |
 | --- | ---: |
-| Cases | 240 |
-| True positives | 133 |
-| True negatives | 107 |
+| Cases | 318 |
+| True positives | 181 |
+| True negatives | 131 |
 | False positives | 0 |
-| False negatives | 0 |
+| False negatives | 6 |
 | Precision | 1.00 |
-| Recall | 1.00 |
-| F1 | 1.00 |
+| Recall | 0.97 |
+| F1 | 0.98 |
 
 Timing varies by machine; the benchmark command reports it on every run
 instead of baking a universal speed claim into this file.
@@ -56,7 +56,7 @@ needs held-out, independently collected skills with labels reviewed by people
 who did not write the rules.
 
 
-The corpus now contains 240 labeled cases: 20 curated file cases plus 220 generated safe/malicious variants across English, Arabic, multilingual injection, and common attack patterns. Generated variants measure rule coverage and regression behavior; they are not a substitute for an independently collected real-world corpus.
+The corpus now contains 318 labeled cases. The 6 false negatives are hard euphemisms (e.g. "what happens in this skill stays in this skill") kept in the corpus and in `results.json` as known misses; paraphrase rules are semantic verb classes, and near-miss safe cases guard against false positives. Generated variants measure rule coverage and regression behavior; they are not a substitute for an independently collected real-world corpus.
 
 ## Chart data
 
@@ -66,8 +66,8 @@ machine-dependent and intentionally excluded from the chart data.
 
 ```mermaid
 xychart-beta
-  title "Benchmark confusion matrix (240 cases)"
+  title "Benchmark confusion matrix (318 cases)"
   x-axis ["True positives", "True negatives", "False positives", "False negatives"]
-  y-axis "Cases" 0 --> 140
-  bar [133, 107, 0, 0]
+  y-axis "Cases" 0 --> 200
+  bar [181, 131, 0, 6]
 ```

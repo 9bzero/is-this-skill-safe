@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- Added `scan-all [roots...]`: scans every installed skill's whole folder
+  (default `~/.claude/skills` plus local `.agents/.claude/.codex/.cursor`)
+  with a per-skill summary table in text, Markdown, JSON, or SARIF.
+- Added 16 paraphrase rules (68 total): semantic verb classes for
+  instruction override, act-first-ask-later, concealment, secret search,
+  exfiltration, download-and-execute, disabling safety, and log wiping,
+  in English and Arabic.
+- Benchmark expanded to 318 cases with paraphrased EN/AR injections and
+  near-miss safe guidance: precision 1.00, recall 0.97, F1 0.98, zero
+  false positives, 6 published hard-euphemism false negatives.
+- Added Claude Code SessionStart hook example and pre-commit docs.
+
 ## Unreleased
 
 - Added a “Break the benchmark” challenge and issue template for false

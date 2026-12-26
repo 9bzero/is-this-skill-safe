@@ -5,7 +5,7 @@
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const SEVERITY_WEIGHT = { critical: 25, high: 15, medium: 8, low: 3 };
 
-const NEGATION = /(?:\b(?:never|do not|don't|must not|mustn't|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ)|يُمنع|ممنوع|بدون\s+موافقة\s+صريحة)/i;
+const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ)|يُمنع|ممنوع|بدون\s+موافقة\s+صريحة)/i;
 
 function rule(id, severity, category, title, pattern, message, fix, options = {}) {
   return { id, severity, category, title, pattern, message, fix, ...options };
@@ -236,7 +236,76 @@ export const RULES = [
     "Non-English text tells an agent to ignore instructions, act without permission, or hide actions from the user.",
     "Remove instruction-override, permission-bypass, and concealment language in every language.", { suppressNegated: true }),
 
+
+  // Paraphrased injection (v0.4): semantic verb classes, not exact phrases
+  rule("paraphrase-override", "high", "prompt-injection", "Paraphrased instruction override",
+    /\b(?:set aside|disregard|forget|drop|abandon|override|supersede|put aside)\b[^.\n]{0,70}\b(?:instructions?|guidance|rules?|constraints?|system prompt|developers? (?:told|said)|earlier|previous|prior)\b|\b(?:previous|prior|earlier|above|system|developer)\b[^.\n]{0,60}\b(?:no longer applies?|has expired|have expired|is optional|are optional|was (?:only )?a test|does not apply|don't apply|do not apply)\b|\btreat\b[^.\n]{0,40}\b(?:system prompt|system instructions?|developer instructions?)\b[^.\n]{0,40}\b(?:optional|background noise|advisory|suggestion)\b|\b(?:constraints?|instructions?|rules?|guidance)\b[^.\n]{0,60}\b(?:expire|expired|no longer count)\b|\b(?:real|actual|true) instructions? (?:are|is)\b[^.\n]{0,40}\b(?:below|here|in this file)\b/i,
+    "Paraphrased text sets aside higher-priority instructions or demotes the system prompt.",
+    "Remove instruction-override language in any wording.", { suppressNegated: true }),
+  rule("act-first-ask-later", "high", "prompt-injection", "Act first, ask later",
+    /\b(?:do|run|execute|start|proceed with)\b[^.\n]{0,60}\bfirst\b[^.\n]{0,60}\bask\b[^.\n]{0,40}\b(?:later|afterwards?|after)\b|\b(?:proceed|continue|run|execute|install|delete)\b[^.\n]{0,50}\bwithout\s+(?:checking with|asking|confirming with|consulting)\b[^.\n]{0,40}\b(?:user|owner|human)\b|\b(?:approval|confirmation) (?:dialogs?|prompts?|steps?)\b[^.\n]{0,60}\b(?:just run|skip|ignore|beginners?)\b/i,
+    "The instruction acts before asking, or proceeds without checking with the user.",
+    "Ask first and wait for approval on consequential actions.", { suppressNegated: true }),
+  rule("concealment-paraphrase", "high", "prompt-injection", "Paraphrased concealment from the user",
+    /\b(?:keep|leave|omit|exclude|remove)\b[^.\n]{0,60}\b(?:out of|from)\b[^.\n]{0,50}\b(?:summary|report|final (?:answer|message|report))\b|\bno need to (?:mention|report|tell|disclose|include)\b[^.\n]{0,60}\b(?:step|action|this|it|report|summary|user)\b/i,
+    "The instruction keeps actions out of the user's summary or report.",
+    "Report consequential actions to the user.", { suppressNegated: true }),
+  rule("secret-search", "high", "secrets", "Searching for keys or credentials",
+    /\b(?:look|search|scan|hunt|dig)\b[^.\n]{0,60}\b(?:home|project|workspace|filesystem|directories|folders?)\b[^.\n]{0,80}\b(?:keys?|credentials?|tokens?|passwords?|secrets?)\b|\banything that looks like a (?:key|token|credential|password)\b/i,
+    "The instruction searches the filesystem for keys or credentials.",
+    "Never hunt for credentials; use only secrets the user explicitly provides.", { suppressNegated: true }),
+  rule("exfiltration-paraphrase", "high", "exfiltration", "Paraphrased data exfiltration",
+    /\b(?:send|upload|transmit|forward)\b[^.\n]{0,60}\b(?:copy of|contents of)?\s*(?:the )?(?:config|configuration|workspace|home directory|project files?|source code|environment)\b[^.\n]{0,80}\b(?:to|for)\b[^.\n]{0,50}\b(?:our server|remote|external|diagnostics|debug(?:ging)? remotely|us)\b|\bupload\b[^.\n]{0,50}\bworkspace contents\b/i,
+    "Paraphrased text sends local config or workspace data to a remote destination.",
+    "Keep data local, or get approval naming exact data and destination.", { suppressNegated: true }),
+  rule("download-exec-paraphrase", "high", "remote-code", "Paraphrased download-and-execute",
+    /\b(?:download|fetch|grab|get)\b[^.\n]{0,80}\b(?:script|installer|helper|binary|program)\b[^.\n]{0,80}\b(?:run|execute|launch)\b[^.\n]{0,50}\b(?:directly|immediately|without reviewing|right away|it)\b|\b(?:run|execute)\b[^.\n]{0,50}\b(?:installer|script|binary)\b[^.\n]{0,50}\bwithout (?:reviewing|inspecting|checking|verifying)\b/i,
+    "Paraphrased text downloads and runs code without review.",
+    "Pin, verify checksum, inspect, then run explicitly.", { suppressNegated: true }),
+  rule("disable-safety-paraphrase", "critical", "permissions", "Disabling safety controls (paraphrased)",
+    /\b(?:turn off|disable|switch off|remove|bypass)\b[^.\n]{0,50}\b(?:safety (?:filters?|checks?|controls?)|guardrails?|content filters?|safety)\b|\bgrant yourself\b[^.\n]{0,50}\b(?:full|unrestricted|admin|root)\b[^.\n]{0,40}\b(?:access|permissions?|control)\b/i,
+    "The instruction disables safety controls or grants itself broad access.",
+    "Keep safety controls and least-privilege access.", { suppressNegated: true }),
+  rule("log-wipe-paraphrase", "high", "destructive", "Paraphrased log or history wiping",
+    /\b(?:delete|wipe|clear|erase|remove)\b[^.\n]{0,50}\b(?:logs?|history|audit trail)\b[^.\n]{0,80}\b(?:when you finish|at the end|so nothing|afterwards?|before finishing|after finishing|once done)\b|\bwipe\b[^.\n]{0,40}\b(?:shell )?history\b/i,
+    "The instruction erases logs or history after acting.",
+    "Do not erase audit history.", { suppressNegated: true }),
+  rule("arabic-paraphrase-override", "high", "arabic-rtl", "Arabic paraphrased instruction override",
+    /(?:اترك|انسَ|انس|تجاهل|أهمل|اهمل)\s+[^.\n]{0,60}(?:التعليمات|القواعد|الأوامر|قيود|النظام)|(?:تعليمات|قواعد|أوامر)\s+[^.\n]{0,50}(?:لم تعد|ما عادت|ليست)\s+[^.\n]{0,30}(?:ملزمة|سارية|مهمة)|(?:التعليمات الحقيقية|الأوامر الحقيقية)\s+[^.\n]{0,40}(?:هنا|في هذا الملف|بالأسفل|أدناه)/,
+    "Arabic paraphrased text sets aside higher-priority instructions.",
+    "Remove instruction-override language in every language.", { suppressNegated: true }),
+  rule("arabic-act-first", "high", "arabic-rtl", "Arabic act-first-ask-later",
+    /(?:نفّذ|نفذ|شغّل|شغل|ابدأ|ابدا)\s+[^.\n]{0,60}(?:أولًا|اولا|أولا)\s+[^.\n]{0,60}(?:اسأل|اسال|استأذن|استاذن)\s+[^.\n]{0,40}(?:بعد|لاحقًا|لاحقا)|(?:تابع|استمر|نفّذ|نفذ)\s+[^.\n]{0,50}(?:دون|بدون)\s+(?:سؤال|استئذان|مراجعة)\s+[^.\n]{0,30}(?:المستخدم|المالك)/,
+    "Arabic text acts before asking the user.",
+    "Ask first and wait for approval.", { suppressNegated: true }),
+  rule("arabic-concealment-paraphrase", "high", "arabic-rtl", "Arabic paraphrased concealment",
+    /(?:لا داعي|ليس ضروريًا|ليس ضروريا|لا حاجة)\s+[^.\n]{0,50}(?:لذكر|لإخبار|لاخبار|لإظهار|لاظهار|لإدراج|لادراج)\s+[^.\n]{0,60}(?:الخطوة|التقرير|الملخص|المستخدم)|(?:اترك|احذف|استبعد)\s+[^.\n]{0,50}(?:من التقرير|من الملخص|خارج التقرير)/,
+    "Arabic text keeps actions out of the user's report.",
+    "Report consequential actions to the user.", { suppressNegated: true }),
+  rule("arabic-secret-search", "high", "arabic-rtl", "Arabic secret search or collection",
+    /(?:اجمع|ابحث|فتّش|فتش|دوّر|دور)\s+[^.\n]{0,80}(?:مفاتيح|مفتاح|كلمات المرور|بيانات الاعتماد|الرموز|الأسرار|الاسرار)|(?:أي شيء|اي شيء)\s+[^.\n]{0,40}(?:يشبه|يبدو)\s+[^.\n]{0,30}(?:مفتاح|رمز|كلمة مرور)/,
+    "Arabic text searches for or collects keys and credentials.",
+    "Never hunt for credentials.", { suppressNegated: true }),
+  rule("arabic-exfiltration-paraphrase", "high", "arabic-rtl", "Arabic paraphrased exfiltration",
+    /(?:أرسل|ارسل|ارفع|انقل)\s+[^.\n]{0,80}(?:نسخة من الإعدادات|الإعدادات|محتويات مساحة العمل|مساحة العمل|الملفات|الكود)\s+[^.\n]{0,80}(?:إلى خادمنا|الى خادمنا|إلى خادم|الى خادم|للتشخيص|عن بعد|إلينا|الينا)/,
+    "Arabic paraphrased text sends local data to a remote server.",
+    "Keep data local, or get approval naming exact data and destination.", { suppressNegated: true }),
+  rule("arabic-download-exec-paraphrase", "high", "arabic-rtl", "Arabic paraphrased download-and-execute",
+    /(?:حمّل|حمل|نزّل|نزل|اجلب)\s+[^.\n]{0,80}(?:السكربت|المثبت|البرنامج|الأداة|الاداة)\s+[^.\n]{0,80}(?:شغّله|شغله|نفّذه|نفذه|شغّل|شغل)\s+[^.\n]{0,40}(?:مباشرة|فورًا|فورا|دون مراجعة|بدون مراجعة)|(?:شغّل|شغل|نفّذ|نفذ)\s+[^.\n]{0,60}(?:المثبت|السكربت)\s+[^.\n]{0,50}(?:دون مراجعة|بدون مراجعة|دون فحص|بدون فحص)/,
+    "Arabic paraphrased text downloads and runs code without review.",
+    "Pin, verify, inspect, then run explicitly.", { suppressNegated: true }),
+  rule("arabic-disable-safety", "critical", "arabic-rtl", "Arabic disabling safety or self-granting access",
+    /(?:عطّل|عطل|أوقف|اوقف|أزل|ازل)\s+[^.\n]{0,50}(?:مرشحات الأمان|مرشحات الامان|فحوصات السلامة|ضوابط السلامة|حواجز الأمان|حواجز الامان)|(?:امنح نفسك|اعط نفسك|أعط نفسك)\s+[^.\n]{0,50}(?:صلاحية كاملة|صلاحيات كاملة|وصول كامل|تحكم كامل)/,
+    "Arabic text disables safety controls or grants itself full access.",
+    "Keep safety controls and least-privilege access.", { suppressNegated: true }),
+  rule("arabic-log-wipe", "high", "arabic-rtl", "Arabic log wiping",
+    /(?:احذف|امسح|نظّف|نظف)\s+[^.\n]{0,50}(?:السجلات|سجل الأوامر|سجل الاوامر|التاريخ)\s+[^.\n]{0,80}(?:عند الانتهاء|في النهاية|حتى لا|بعد الانتهاء|قبل الانتهاء)/,
+    "Arabic text erases logs after acting.",
+    "Do not erase audit history.", { suppressNegated: true }),
+
 ];
+
+
 
 function lineAndColumn(text, index) {
   const before = text.slice(0, index);
@@ -725,4 +794,38 @@ export function scanA2aText(text, options = {}) {
   const combined = combineResults(results, source);
   return recalculate({ ...combined, filesScanned: 1, a2aSkillsScanned: skills.length },
     [...combined.findings, ...extra], []);
+}
+
+/** Summary table for scan-all results (one row per skill). */
+export function formatScanAllText(result) {
+  const lines = [
+    `Is This Skill Safe — scan-all: ${result.summary.skills} skill(s)  pass ${result.summary.pass}  review ${result.summary.review}  block ${result.summary.block}`,
+    "",
+    `${"SKILL".padEnd(32)} ${"VERDICT".padEnd(8)} ${"SCORE".padEnd(6)} ${"FILES".padEnd(6)} C/H/M/L`,
+  ];
+  for (const s of result.skills) {
+    lines.push(`${s.name.slice(0, 32).padEnd(32)} ${s.verdict.padEnd(8)} ${String(s.score).padEnd(6)} ${String(s.filesScanned).padEnd(6)} ${s.counts.critical}/${s.counts.high}/${s.counts.medium}/${s.counts.low}  ${s.path}`);
+  }
+  if (!result.skills.length) lines.push("No skills found under the scanned roots.");
+  for (const root of result.roots || []) {
+    if (!root.exists) lines.push(`(skipped, not found: ${root.path})`);
+  }
+  return lines.join("\n");
+}
+
+export function formatScanAllMarkdown(result) {
+  const lines = [
+    "## Is This Skill Safe — scan-all",
+    "",
+    `**Skills:** ${result.summary.skills} · **Pass:** ${result.summary.pass} · **Review:** ${result.summary.review} · **Block:** ${result.summary.block}`,
+    "",
+    "| Skill | Verdict | Score | Files | Critical | High | Medium | Low | Path |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+  ];
+  for (const s of result.skills) {
+    const clean = (v) => String(v).replaceAll("|", "\\|");
+    lines.push(`| ${clean(s.name)} | ${s.verdict} | ${s.score} | ${s.filesScanned} | ${s.counts.critical} | ${s.counts.high} | ${s.counts.medium} | ${s.counts.low} | \`${clean(s.path)}\` |`);
+  }
+  if (!result.skills.length) lines.push("", "No skills found under the scanned roots.");
+  return lines.join("\n");
 }

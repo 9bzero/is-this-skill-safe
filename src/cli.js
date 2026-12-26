@@ -4,15 +4,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText,
-  parseGitHubUrl, parseIgnoreFile, RULES, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock,
+  formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock,
 } from "./index.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const HELP = `Is This Skill Safe — audit agent skills before you install them
 
 Usage:
   is-this-skill-safe scan [path|https://github.com/owner/repo] [options]
   is-this-skill-safe installed [options]
+  is-this-skill-safe scan-all [roots...] [options]   (default: ~/.claude/skills + local .agents/.claude/.codex/.cursor)
   is-this-skill-safe lock [path] [--output <file>]
   is-this-skill-safe verify [path] [--lock <file>]
   is-this-skill-safe benchmark
@@ -40,7 +41,7 @@ the GitHub API only.`;
 
 function parseArgs(argv) {
   const args = [...argv];
-  const commands = ["scan", "installed", "lock", "verify", "benchmark", "rules"];
+  const commands = ["scan", "installed", "scan-all", "lock", "verify", "benchmark", "rules"];
   const command = commands.includes(args[0]) ? args.shift() : "scan";
   const options = {
     command, target: ".", format: "text", failOn: "high", minScore: null,
@@ -71,6 +72,7 @@ function parseArgs(argv) {
     else if (arg === "--lock") options.lock = value("--lock");
     else if (arg.startsWith("--lock=")) options.lock = arg.slice(7);
     else if (arg.startsWith("-")) throw new Error(`Unknown option: ${arg}`);
+    else if (options.command === "scan-all") { (options.roots ||= []).push(arg); }
     else if (!targetSet) { options.target = arg; targetSet = true; }
     else throw new Error(`Unexpected argument: ${arg}`);
   }
@@ -183,6 +185,20 @@ async function main() {
       return;
     }
 
+    if (options.command === "scan-all") {
+      const all = await scanAllSkills(options.roots || []);
+      if (options.format === "json") console.log(JSON.stringify(all, null, 2));
+      else if (options.format === "markdown") console.log(formatScanAllMarkdown(all));
+      else if (options.format === "sarif") {
+        const combined = { findings: all.skills.flatMap((s) => s.findings), score: Math.min(100, ...all.skills.map((s) => s.score)), grade: "-", verdict: all.summary.block ? "block" : all.summary.review ? "review" : "pass", capabilities: [], chains: [], acceptedFindings: [] };
+        console.log(JSON.stringify(formatSarif(combined, VERSION), null, 2));
+      } else console.log(formatScanAllText(all));
+      const gate = options.failOn !== "never" && all.skills.some((s) =>
+        s.findings.some((f) => SEVERITIES.indexOf(f.severity) <= SEVERITIES.indexOf(options.failOn)));
+      const scoreGate = options.minScore !== null && all.skills.some((s) => s.score < options.minScore);
+      process.exitCode = gate || scoreGate ? 1 : 0;
+      return;
+    }
     let result = options.command === "installed"
       ? await scanInstalledSkills()
       : parseGitHubUrl(options.target)

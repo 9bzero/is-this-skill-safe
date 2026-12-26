@@ -235,3 +235,74 @@ export async function scanGitHubUrl(input, options = {}) {
     github: { ...parsed, ref, filesAvailable: candidates.length, filesScanned: selected.length, truncated: candidates.length > selected.length || Boolean(tree.truncated) },
   };
 }
+
+export function defaultSkillRoots(options = {}) {
+  const home = options.home || os.homedir();
+  const cwd = options.cwd || process.cwd();
+  return [
+    path.join(home, ".claude", "skills"),
+    path.join(cwd, ".agents", "skills"),
+    path.join(cwd, ".claude", "skills"),
+    path.join(cwd, ".codex", "skills"),
+    path.join(cwd, ".cursor", "skills"),
+  ];
+}
+
+async function skillDirsUnder(root) {
+  const dirs = [];
+  let entries;
+  try { entries = await readdir(root, { withFileTypes: true }); } catch { return dirs; }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name === "SKILL.md") dirs.push(root);
+    else if (entry.isDirectory() && !SKIPPED_DIRS.has(entry.name)) {
+      const sub = path.join(root, entry.name);
+      try {
+        const info = await stat(path.join(sub, "SKILL.md"));
+        if (info.isFile()) dirs.push(sub);
+      } catch { /* not a skill folder */ }
+    }
+  }
+  return [...new Set(dirs)];
+}
+
+/**
+ * Scan every skill folder under the given roots (default: ~/.claude/skills
+ * plus local .agents/.claude/.codex/.cursor skill folders). Each skill's
+ * whole folder is scanned, not just its SKILL.md. Missing roots are
+ * reported as skipped instead of failing.
+ */
+export async function scanAllSkills(roots, options = {}) {
+  const rootList = (roots && roots.length ? roots : defaultSkillRoots(options))
+    .map((r) => path.resolve(String(r).replace(/^~(?=\/|$)/, os.homedir())));
+  const rootReports = [];
+  const skills = [];
+  const seen = new Set();
+  for (const root of [...new Set(rootList)]) {
+    let exists = true;
+    try { exists = (await stat(root)).isDirectory(); } catch { exists = false; }
+    rootReports.push({ path: root, exists });
+    if (!exists) continue;
+    for (const dir of await skillDirsUnder(root)) {
+      if (seen.has(dir)) continue;
+      seen.add(dir);
+      const result = await scanPath(dir, { relative: false });
+      skills.push({
+        name: path.basename(dir) === "skills" ? path.basename(path.dirname(dir)) : path.basename(dir),
+        path: dir,
+        verdict: result.verdict, score: result.score, grade: result.grade,
+        filesScanned: result.filesScanned, counts: result.counts,
+        capabilities: result.capabilities, chains: result.chains,
+        findings: result.findings,
+      });
+    }
+  }
+  skills.sort((a, b) => a.score - b.score || a.name.localeCompare(b.name));
+  const summary = {
+    skills: skills.length,
+    pass: skills.filter((s) => s.verdict === "pass").length,
+    review: skills.filter((s) => s.verdict === "review").length,
+    block: skills.filter((s) => s.verdict === "block").length,
+  };
+  return { roots: rootReports, skills, summary };
+}
