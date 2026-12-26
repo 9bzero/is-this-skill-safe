@@ -1,0 +1,45 @@
+name: Is This Skill Safe
+description: Scan agent skills and MCP/A2A listings for prompt injection, secret harvesting, exfiltration, and hidden Unicode before installing them.
+author: s
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Skill file, directory, or public GitHub URL to scan
+    required: false
+    default: .
+  fail-on:
+    description: Lowest severity that fails the job (critical, high, medium, low, never)
+    required: false
+    default: high
+  format:
+    description: Report format (text, json, markdown, sarif)
+    required: false
+    default: text
+  output:
+    description: Optional file to write the report to (for example results.sarif)
+    required: false
+    default: ""
+outputs:
+  report:
+    description: Path to the written report, when output is set
+    value: ${{ steps.scan.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        FORMAT: ${{ inputs.format }}
+        OUTPUT: ${{ inputs.output }}
+      run: |
+        set -o pipefail
+        if [ -n "$OUTPUT" ]; then
+          node "$GITHUB_ACTION_PATH/src/cli.js" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --format "$FORMAT" | tee "$OUTPUT"
+          echo "report=$OUTPUT" >> "$GITHUB_OUTPUT"
+        else
+          node "$GITHUB_ACTION_PATH/src/cli.js" scan "$SCAN_PATH" --fail-on "$FAIL_ON" --format "$FORMAT"
+        fi

@@ -8,10 +8,13 @@ that project, and no code or text was copied from it.
 
 - Maturity and adoption: about 510 stars, 475 forks, 697 commits, multiple
   releases, and dozens of contributors at the time of reading.
-- Distribution: published on PyPI, with a Docker image and a GitHub Action.
-- Breadth: 51 documented rules, including MCP server replies, A2A agent
-  cards, lock/verify workflows, SARIF, pre-commit support, and prompt
-  injection phrases in 12 languages.
+- Distribution: published on PyPI, with a published Docker image; this
+  project ships a Dockerfile and composite action but is not yet on npm or a
+  container registry.
+- Breadth at reading time: 51 documented rules. This project now covers the
+  same headline surfaces — GitHub URL scans, MCP listings, A2A cards,
+  lock/verify, SARIF, pre-commit, Docker, and multilingual injection — but
+  feature parity on a checklist is not the same as years of field testing.
 
 Anyone who wants the most established general-purpose scanner should evaluate
 that project first.
@@ -36,10 +39,10 @@ that project first.
 
 ## Shared ground
 
-Both projects scan saved MCP material, support SARIF, can lock and verify a
-reviewed skill, and allow reviewed findings to be accepted with safeguards.
-Is This Skill Safe does not claim to be better overall. Its claim is narrower
-and testable: for Arabic, RTL, and BiDi skill risks — and for explaining how
-individual findings combine into an attack chain — it checks things a
-general scanner may not, and it publishes the cases that prove the current
-behavior.
+Both projects scan GitHub URLs and saved MCP material, support SARIF, can
+lock and verify a reviewed skill, and allow reviewed findings to be accepted
+with safeguards. Is This Skill Safe does not claim to be better overall yet:
+adoption, contributors, registry distribution, and field history still favor
+the established project. Its claim is narrower and testable: Arabic, RTL, and
+BiDi risks are first-class, risk chains explain combined impact, and a
+240-case labeled benchmark is published for anyone to reproduce or challenge.

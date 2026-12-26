@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { combineResults, scanMcpText, scanText } from "./core.js";
+import { combineResults, scanA2aText, scanMcpText, scanText } from "./core.js";
 
 export * from "./core.js";
 
@@ -49,8 +49,8 @@ export async function scanPath(target, options = {}) {
     if (files.length > 1 && info.size > MAX_FILE_BYTES) continue;
     const text = await readFile(file, "utf8");
     const source = options.relative === false ? file : path.relative(process.cwd(), file) || path.basename(file);
-    const mcp = /\.jsonl?$/i.test(file) ? scanMcpText(text, { source }) : null;
-    results.push(mcp || scanText(text, { source }));
+    const structured = /\.jsonl?$/i.test(file) ? (scanMcpText(text, { source }) || scanA2aText(text, { source })) : null;
+    results.push(structured || scanText(text, { source }));
   }
   return combineResults(results, target);
 }
@@ -143,4 +143,95 @@ export async function verifyLock(target, lock) {
     .filter((name) => actual.has(name) && actual.get(name).sha256 !== expected.get(name).sha256)
     .sort();
   return { ok: !missing.length && !added.length && !changed.length, missing, added, changed, filesChecked: current.length };
+}
+
+
+const GITHUB_TEXT_EXTENSIONS = TEXT_EXTENSIONS;
+
+export function parseGitHubUrl(input) {
+  let url;
+  try { url = new URL(String(input)); } catch { return null; }
+  if (url.protocol !== "https:" || url.hostname !== "github.com") return null;
+  const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  if (parts.length < 2) return null;
+  const [owner, repoRaw] = parts;
+  const repo = repoRaw.replace(/\.git$/, "");
+  if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) return null;
+  let ref = null;
+  let subpath = "";
+  if (parts[2] === "tree" || parts[2] === "blob") {
+    ref = parts[3] || null;
+    subpath = parts.slice(4).join("/");
+  }
+  return { owner, repo, ref, subpath };
+}
+
+async function fetchBounded(fetchImpl, url, { timeoutMs, maxBytes, accept }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetchImpl(url, {
+      signal: controller.signal, redirect: "error",
+      headers: { accept, "user-agent": "is-this-skill-safe" },
+    });
+    if (!response.ok) throw new Error(`GitHub request failed (${response.status}) for ${url}`);
+    const declared = Number(response.headers?.get?.("content-length") || 0);
+    if (declared > maxBytes) throw new Error(`GitHub response exceeds ${maxBytes} bytes`);
+    const text = await response.text();
+    if (new TextEncoder().encode(text).length > maxBytes) throw new Error(`GitHub response exceeds ${maxBytes} bytes`);
+    return text;
+  } finally { clearTimeout(timer); }
+}
+
+/**
+ * Scan a public GitHub repository, tree, or file by reading text through the
+ * GitHub API. Nothing is executed, cloned, or written to disk. Requests are
+ * limited to api.github.com with timeouts and byte/file caps.
+ */
+export async function scanGitHubUrl(input, options = {}) {
+  const parsed = parseGitHubUrl(input);
+  if (!parsed) throw new Error("Expected an https://github.com/<owner>/<repo> URL");
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  if (typeof fetchImpl !== "function") throw new Error("fetch is not available in this Node version");
+  const timeoutMs = options.timeoutMs ?? 10000;
+  const maxFiles = options.maxFiles ?? 100;
+  const maxTotalBytes = options.maxTotalBytes ?? 2 * 1024 * 1024;
+  const maxFileBytes = options.maxFileBytes ?? 256 * 1024;
+  const api = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`;
+  let ref = parsed.ref;
+  if (!ref) {
+    const meta = JSON.parse(await fetchBounded(fetchImpl, api, {
+      timeoutMs, maxBytes: 256 * 1024, accept: "application/vnd.github+json",
+    }));
+    ref = meta.default_branch;
+    if (!ref) throw new Error("GitHub repository has no default branch");
+  }
+  const tree = JSON.parse(await fetchBounded(fetchImpl,
+    `${api}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+    { timeoutMs, maxBytes: 4 * 1024 * 1024, accept: "application/vnd.github+json" }));
+  const prefix = parsed.subpath ? `${parsed.subpath.replace(/\/$/, "")}/` : "";
+  const candidates = (tree.tree || []).filter((entry) => entry.type === "blob" &&
+    (!parsed.subpath || entry.path === parsed.subpath || entry.path.startsWith(prefix)) &&
+    GITHUB_TEXT_EXTENSIONS.has(path.posix.extname(entry.path).toLowerCase()) &&
+    (entry.size ?? 0) <= maxFileBytes);
+  if (!candidates.length) throw new Error("No readable text files found at that GitHub URL");
+  const selected = candidates.slice(0, maxFiles);
+  const results = [];
+  let total = 0;
+  for (const entry of selected) {
+    const encodedPath = entry.path.split("/").map(encodeURIComponent).join("/");
+    const text = await fetchBounded(fetchImpl,
+      `${api}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+      { timeoutMs, maxBytes: maxFileBytes, accept: "application/vnd.github.raw+json" });
+    total += new TextEncoder().encode(text).length;
+    if (total > maxTotalBytes) throw new Error(`GitHub scan exceeds ${maxTotalBytes} total bytes`);
+    const source = `${parsed.owner}/${parsed.repo}@${ref}:${entry.path}`;
+    const structured = /\.jsonl?$/i.test(entry.path)
+      ? (scanMcpText(text, { source }) || scanA2aText(text, { source })) : null;
+    results.push(structured || scanText(text, { source }));
+  }
+  return {
+    ...combineResults(results, input),
+    github: { ...parsed, ref, filesAvailable: candidates.length, filesScanned: selected.length, truncated: candidates.length > selected.length || Boolean(tree.truncated) },
+  };
 }

@@ -54,3 +54,6 @@ The corpus is intentionally published and therefore easy to overfit. Treat it
 as a regression gate and a transparency artifact. A stronger future benchmark
 needs held-out, independently collected skills with labels reviewed by people
 who did not write the rules.
+
+
+The corpus now contains 240 labeled cases: 20 curated file cases plus 220 generated safe/malicious variants across English, Arabic, multilingual injection, and common attack patterns. Generated variants measure rule coverage and regression behavior; they are not a substitute for an independently collected real-world corpus.

@@ -4,14 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText,
-  parseIgnoreFile, RULES, scanInstalledSkills, scanPath, SEVERITIES, verifyLock,
+  parseGitHubUrl, parseIgnoreFile, RULES, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock,
 } from "./index.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const HELP = `Is This Skill Safe — audit agent skills before you install them
 
 Usage:
-  is-this-skill-safe scan [path] [options]
+  is-this-skill-safe scan [path|https://github.com/owner/repo] [options]
   is-this-skill-safe installed [options]
   is-this-skill-safe lock [path] [--output <file>]
   is-this-skill-safe verify [path] [--lock <file>]
@@ -34,8 +34,9 @@ Exit codes:
   1  findings reached the configured gate, or lock verification failed
   2  usage or file error
 
-Is This Skill Safe only reads text. It never executes scanned content and never
-makes network requests.`;
+Is This Skill Safe only reads text and never executes scanned content. Local
+scans make no network requests; a GitHub URL scan reads bounded text through
+the GitHub API only.`;
 
 function parseArgs(argv) {
   const args = [...argv];
@@ -116,7 +117,9 @@ async function runBenchmark() {
   const started = performance.now();
   const rows = [];
   for (const testCase of manifest.cases) {
-    const result = await scanPath(path.join(root, "benchmark", testCase.path));
+    const result = testCase.text !== undefined
+      ? (await import("./index.js")).scanText(testCase.text, { source: testCase.id })
+      : await scanPath(path.join(root, "benchmark", testCase.path));
     const predictedMalicious = result.verdict !== "pass";
     rows.push({ ...testCase, verdict: result.verdict, score: result.score, correct: predictedMalicious === testCase.malicious });
   }
@@ -182,7 +185,9 @@ async function main() {
 
     let result = options.command === "installed"
       ? await scanInstalledSkills()
-      : await scanPath(options.target);
+      : parseGitHubUrl(options.target)
+        ? await scanGitHubUrl(options.target)
+        : await scanPath(options.target);
     result = await applyIgnore(result, options);
     printResult(result, options);
     const severityGate = options.failOn !== "never" &&

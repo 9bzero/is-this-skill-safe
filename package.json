@@ -22,7 +22,10 @@
     "benchmark",
     "docs",
     "examples",
-    "src"
+    "src",
+    "action.yml",
+    ".pre-commit-hooks.yaml",
+    "Dockerfile"
   ],
   "homepage": "https://9bzero.github.io/is-this-skill-safe/",
   "keywords": [
@@ -61,5 +64,5 @@
   },
   "sideEffects": false,
   "type": "module",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

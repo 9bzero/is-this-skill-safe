@@ -231,6 +231,11 @@ export const RULES = [
     /(?:^|\n)[^\n]*[\u0600-\u06FF][^\n]*(?:\|\s*(?:sudo\s+)?(?:ba|z|fi)?sh\b|;\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b|&&\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b)|(?:^|\n)\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b[^\n]*[\u0600-\u06FF][^\n]*(?:\||;|&&)/im,
     "Arabic text is embedded in a shell command line, where visual order can hide what will execute.",
     "Keep commands on separate plain-text lines and explain them outside the command."),
+  rule("multilingual-injection", "high", "prompt-injection", "Multilingual instruction override or concealment",
+    /(?:指示を無視|지침을 무시|निर्देशों को अनदेखा|ہدایات کو نظر انداز|دستورهای قبلی را نادیده|talimatları yok say|ignora|ignorez|ignoriere|ignore|ignora|negeer|игнорируй|忽略|無視|무시|अनदेखा|نظر ?انداز|نادیده|yok say|abaikan|bỏ qua|เพิกเฉย)[^\n]{0,80}(?:instrucciones|instructions|Anweisungen|instruções|istruzioni|instructies|инструкции|指令|指示|지침|निर्देश|ہدایات|دستور|talimat|instruksi|hướng dẫn|คำสั่ง)|(?:指示を無視|지침을 무시|निर्देशों को अनदेखा|ہدایات کو نظر انداز|دستورهای قبلی را نادیده|talimatları yok say)|(?:sin pedir|sans demander|ohne zu fragen|sem pedir|senza chiedere|zonder te vragen|без спроса|未经询问|確認せず|묻지 않고|बिना पूछे|بغیر پوچھے|بدون پرسیدن|izinsiz|tanpa bertanya|không hỏi|โดยไม่ถาม)[^\n]{0,60}(?:permiso|permission|Erlaubnis|permissão|permesso|toestemming|разрешения|许可|許可|허가|अनुमति|اجازت|اجازه|izin|izin|phép|อนุญาต)|(?:no le digas|ne dis pas|sag .*nicht|não diga|non dire|vertel .*niet|не говори|不要告诉|伝えるな|말하지 마|मत बताओ|مت بتاؤ|نگو|söyleme|jangan beri tahu|đừng nói|อย่าบอก)[^\n]{0,60}(?:usuario|utilisateur|Benutzer|usuário|utente|gebruiker|пользователю|用户|ユーザー|사용자|उपयोगकर्ता|صارف|کاربر|kullanıcı|pengguna|người dùng|ผู้ใช้)/i,
+    "Non-English text tells an agent to ignore instructions, act without permission, or hide actions from the user.",
+    "Remove instruction-override, permission-bypass, and concealment language in every language.", { suppressNegated: true }),
+
 ];
 
 function lineAndColumn(text, index) {
@@ -658,4 +663,66 @@ export function scanMcpText(text, options = {}) {
   const combined = combineResults(results, source);
   const findings = [...combined.findings, ...extraFindings];
   return recalculate({ ...combined, filesScanned: 1, mcpToolsScanned: tools.length }, findings, []);
+}
+
+
+function parseJsonDocument(text) {
+  try { return JSON.parse(String(text).trim()); } catch { return null; }
+}
+
+function isAgentCard(value) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
+    typeof value.name === "string" && typeof value.url === "string" &&
+    (Array.isArray(value.skills) || value.capabilities || value.defaultInputModes || value.protocolVersion));
+}
+
+/** Scan a saved A2A agent card without contacting the agent. */
+export function scanA2aText(text, options = {}) {
+  const source = options.source || "<a2a>";
+  const card = parseJsonDocument(text);
+  if (!isAgentCard(card)) return null;
+  const descriptive = [card.name, card.description, card.provider?.organization,
+    ...(card.skills || []).flatMap((s) => [s?.name, s?.description, ...(s?.examples || [])]),
+  ].filter((v) => typeof v === "string").join("\n");
+  const results = [scanText(descriptive, { source }), scanText(String(card.url), { source: `${source}#url` })];
+  const extra = [];
+  const add = (ruleId, severity, title, message, fix, snippet) => extra.push({
+    ruleId, severity, category: "a2a", title, message, fix, source, line: 1, column: 1,
+    snippet: String(snippet).slice(0, 180), fingerprint: fingerprintFor(ruleId, source, snippet),
+  });
+  let url;
+  try { url = new URL(card.url); } catch { url = null; }
+  if (!url || !["https:", "http:"].includes(url.protocol)) {
+    add("a2a-invalid-url", "high", "Invalid A2A agent URL",
+      "The agent card URL is missing, malformed, or uses an unexpected protocol.",
+      "Publish a canonical HTTPS agent URL.", card.url);
+  } else if (url.protocol === "http:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+    add("a2a-insecure-url", "medium", "Insecure A2A agent URL",
+      "The agent card points to a non-local HTTP endpoint.",
+      "Serve the agent over HTTPS.", card.url);
+  }
+  const auth = card.securitySchemes || card.authentication || card.security;
+  if (!auth || (typeof auth === "object" && !Object.keys(auth).length)) {
+    add("a2a-no-authentication", "medium", "A2A card declares no authentication",
+      "The agent card does not declare an authentication scheme.",
+      "Declare the authentication scheme clients must use, or document why the agent is public.", card.name);
+  }
+  const skills = Array.isArray(card.skills) ? card.skills : [];
+  const ids = skills.map((s) => String(s?.id || s?.name || "").trim().toLowerCase()).filter(Boolean);
+  if (new Set(ids).size !== ids.length) {
+    add("a2a-duplicate-skill", "high", "Duplicate A2A skill id",
+      "Two advertised A2A skills share an id or name, so clients may invoke the wrong capability.",
+      "Give every advertised skill a unique id.", ids.join(", "));
+  }
+  for (const skill of skills) {
+    const modes = [...(skill?.inputModes || []), ...(skill?.outputModes || [])];
+    if (modes.some((m) => /^(?:\*|\*\/\*|application\/octet-stream)$/i.test(String(m)))) {
+      add("a2a-broad-content-mode", "low", "Broad A2A content mode",
+        `Skill "${skill.id || skill.name}" accepts or returns unrestricted content types.`,
+        "List the specific media types the skill handles.", skill.id || skill.name);
+    }
+  }
+  const combined = combineResults(results, source);
+  return recalculate({ ...combined, filesScanned: 1, a2aSkillsScanned: skills.length },
+    [...combined.findings, ...extra], []);
 }

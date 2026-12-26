@@ -1,0 +1,7 @@
+- id: is-this-skill-safe
+  name: Is This Skill Safe
+  description: Scan agent skills for prompt injection, secret harvesting, exfiltration, and hidden Unicode.
+  entry: is-this-skill-safe scan
+  language: node
+  types_or: [markdown, json, yaml, text]
+  args: [--fail-on, high]

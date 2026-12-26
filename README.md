@@ -8,8 +8,9 @@ harmless. Some are careless, and a few are hostile. Is This Skill Safe reads a
 `SKILL.md` file — or a whole skill repository — and flags the patterns that
 should make you stop and look closer.
 
-It runs entirely on your machine, has zero dependencies, never executes the
-content it scans, and never makes network requests.
+It has zero dependencies and never executes the content it scans. Local scans
+make no network requests; scanning a GitHub URL reads bounded text through
+the GitHub API only — no clone, no hooks, no execution.
 
 **[Try the playground](https://9bzero.github.io/is-this-skill-safe/)** — paste a
 skill and scan it in your browser.
@@ -26,6 +27,7 @@ Or clone and run it directly:
 git clone https://github.com/9bzero/is-this-skill-safe.git
 cd is-this-skill-safe
 node src/cli.js scan ../some-skill
+node src/cli.js scan https://github.com/owner/some-skill
 ```
 
 Requires Node.js 18 or newer.
@@ -45,6 +47,8 @@ Requires Node.js 18 or newer.
 | Arabic and RTL deception | BiDi overrides/isolates, zero-width and Unicode tag characters, mixed-script lookalikes, hidden Arabic instructions, tatweel/diacritic obfuscation, mixed-direction URLs and shell commands |
 | Arabic prompt injection | Arabic instruction override, approval bypass, secret harvesting, exfiltration, and concealment phrases — while Arabic safety guidance stays clean |
 | MCP tool listings | Saved JSON/JSONL tool descriptions and schemas, duplicate tool names, secret parameters, and unbounded command/path/URL fields |
+| A2A agent cards | Advertised skills, duplicate ids, insecure or invalid agent URLs, missing authentication, unrestricted content modes |
+| Multilingual injection | Instruction-override, permission-bypass, and concealment phrases across major languages, not only English and Arabic |
 
 Every finding includes the file, line, a short explanation, a concrete
 fix, and a stable fingerprint. Secret-looking values are redacted. Reports
@@ -75,7 +79,7 @@ the unsafe one exists only so you can see the report format.
 ## CLI
 
 ```text
-is-this-skill-safe scan [path] [options]
+is-this-skill-safe scan [path|https://github.com/owner/repo] [options]
 is-this-skill-safe installed
 is-this-skill-safe lock [path]
 is-this-skill-safe verify [path]
@@ -93,8 +97,12 @@ Exit codes: `0` passed the gate, `1` findings reached the gate, `2` usage or
 file error. That makes it easy to wire into CI:
 
 ```yaml
-- name: Scan skills
-  run: npx --yes is-this-skill-safe@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
+- uses: 9bzero/is-this-skill-safe@v0.3.0
+  with:
+    path: .
+    fail-on: high
+    format: sarif
+    output: results.sarif
 ```
 
 A fuller workflow example lives in
@@ -151,11 +159,22 @@ listings. Run it with:
 node src/cli.js benchmark
 ```
 
-Current snapshot: **20 cases, precision 1.00, recall 1.00, F1 1.00, zero
-false positives, zero false negatives**. That is evidence on this small
-published corpus, not a claim about every skill in the wild; the cases and
+Current snapshot: **240 cases, precision 1.00, recall 1.00, F1 1.00, zero
+false positives, zero false negatives**, about 0.3 ms per case locally.
+That is evidence on this published synthetic corpus, not a claim about every
+skill in the wild; the cases and
 method are in [`benchmark/README.md`](benchmark/README.md) so anyone can
 reproduce or challenge the result.
+
+## GitHub Action, pre-commit, and Docker
+
+The repository is a composite GitHub Action (`action.yml`), ships a
+`.pre-commit-hooks.yaml` hook, and includes a `Dockerfile`:
+
+```bash
+docker build -t is-this-skill-safe .
+docker run --rm -v "$PWD:/scan:ro" is-this-skill-safe scan /scan
+```
 
 ## Use it as a skill
 
