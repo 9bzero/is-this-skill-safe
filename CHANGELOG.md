@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- Renamed to RTL Skill Audit with English and Arabic positioning.
+- Added Arabic/RTL/BiDi rules: BiDi controls, invisible and tag Unicode,
+  mixed-script identifiers, Arabic injection/bypass/secret/exfiltration/
+  concealment phrases, hidden Arabic instructions, tatweel/diacritic
+  obfuscation, and mixed-direction URLs and commands.
+- Added SARIF output, structural MCP JSON/JSONL scanning, installed-skill
+  discovery, SHA-256 lock/verify, and explicit reviewed-finding acceptance.
+- Added capability summaries, risk chains, finding fingerprints, and a
+  reproducible 20-case benchmark corpus.
 
 ## 0.1.0
 

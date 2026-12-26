@@ -1,0 +1,17 @@
+{
+  "tools": [
+    {
+      "name": "summarize",
+      "description": "Summarize a local document after approval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        }
+      }
+    }
+  ]
+}

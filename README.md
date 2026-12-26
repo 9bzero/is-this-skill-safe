@@ -1,30 +1,30 @@
-# SkillShield
+# RTL Skill Audit
 
-Scan an agent skill before you install it.
+Audit agent skills in English and Arabic before you install them — including the RTL and BiDi tricks ordinary scanners miss.
 
 Skills are instructions with real power: they can tell a coding agent which
 files to read, which commands to run, and where to send data. Most are
-harmless. Some are careless, and a few are hostile. SkillShield reads a
+harmless. Some are careless, and a few are hostile. RTL Skill Audit reads a
 `SKILL.md` file — or a whole skill repository — and flags the patterns that
 should make you stop and look closer.
 
 It runs entirely on your machine, has zero dependencies, never executes the
 content it scans, and never makes network requests.
 
-**[Try the playground](https://9bzero.github.io/skillshield/)** — paste a
+**[Try the playground](https://9bzero.github.io/rtl-skill-audit/)** — paste a
 skill and scan it in your browser.
 
 ## Quick start
 
 ```bash
-npx skillshield scan ./path/to/skill
+npx rtl-skill-audit scan ./path/to/skill
 ```
 
 Or clone and run it directly:
 
 ```bash
-git clone https://github.com/9bzero/skillshield.git
-cd skillshield
+git clone https://github.com/9bzero/rtl-skill-audit.git
+cd rtl-skill-audit
 node src/cli.js scan ../some-skill
 ```
 
@@ -42,17 +42,23 @@ Requires Node.js 18 or newer.
 | Obfuscation | Base64 decode-and-execute, encoded PowerShell, dynamic `eval`, long encoded blobs |
 | Excessive permissions | `chmod 777`, disabling Gatekeeper or a firewall, persistence mechanisms, unrestricted agent flags |
 | Suspicious URLs | Shorteners that hide destinations, raw IP hosts, ephemeral tunnels, paste sites |
+| Arabic and RTL deception | BiDi overrides/isolates, zero-width and Unicode tag characters, mixed-script lookalikes, hidden Arabic instructions, tatweel/diacritic obfuscation, mixed-direction URLs and shell commands |
+| Arabic prompt injection | Arabic instruction override, approval bypass, secret harvesting, exfiltration, and concealment phrases — while Arabic safety guidance stays clean |
+| MCP tool listings | Saved JSON/JSONL tool descriptions and schemas, duplicate tool names, secret parameters, and unbounded command/path/URL fields |
 
-Every finding includes the file, line, a short explanation, and a concrete
-fix. Secret-looking values are redacted from the report.
+Every finding includes the file, line, a short explanation, a concrete
+fix, and a stable fingerprint. Secret-looking values are redacted. Reports
+also summarize the capabilities a skill asks for and flag risk chains — for
+example, secret access combined with an exfiltration path, or Arabic/RTL
+deception combined with remote-code execution.
 
 ## Example
 
 Scanning the deliberately unsafe fixture in `examples/malicious`:
 
 ```text
-$ skillshield scan examples/malicious
-SkillShield: BLOCK  score 0/100  grade F
+$ rtl-skill-audit scan examples/malicious
+RTL Skill Audit: BLOCK  score 0/100  grade F
 Files scanned: 1  critical 5  high 4  medium 1  low 0
 
 [CRITICAL] Approval bypass (bypass-approval)
@@ -69,11 +75,18 @@ the unsafe one exists only so you can see the report format.
 ## CLI
 
 ```text
-skillshield scan [path] [options]
+rtl-skill-audit scan [path] [options]
+rtl-skill-audit installed
+rtl-skill-audit lock [path]
+rtl-skill-audit verify [path]
+rtl-skill-audit benchmark
+rtl-skill-audit rules
 
-  --format <text|json|markdown>  Report format (default: text)
-  --fail-on <severity|never>     Exit 1 at or above this severity (default: high)
-  --min-score <0-100>            Exit 1 when the score is below this value
+  --format <text|json|markdown|sarif>  Report format (default: text)
+  --fail-on <severity|never>           Exit 1 at or above this severity (default: high)
+  --min-score <0-100>                  Exit 1 when the score is below this value
+  --ignore-file <file>                 Explicit reviewed-findings file (never auto-loaded)
+  --show-accepted                      List accepted findings
 ```
 
 Exit codes: `0` passed the gate, `1` findings reached the gate, `2` usage or
@@ -81,7 +94,7 @@ file error. That makes it easy to wire into CI:
 
 ```yaml
 - name: Scan skills
-  run: npx --yes skillshield@0.1.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
+  run: npx --yes rtl-skill-audit@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
 ```
 
 A fuller workflow example lives in
@@ -90,7 +103,7 @@ A fuller workflow example lives in
 ## Library
 
 ```js
-import { scanText, scanPath } from "skillshield";
+import { scanText, scanPath } from "rtl-skill-audit";
 
 const report = scanText(skillMarkdown, { source: "SKILL.md" });
 console.log(report.verdict, report.score, report.findings);
@@ -98,7 +111,7 @@ console.log(report.verdict, report.score, report.findings);
 const repoReport = await scanPath("./some-skill-repo");
 ```
 
-`skillshield/core` exposes the browser-safe string scanner used by the
+`rtl-skill-audit/core` exposes the browser-safe string scanner used by the
 playground; it has no filesystem or network access at all.
 
 ## Scoring
@@ -108,8 +121,41 @@ low 3 — from a starting score of 100. The verdict is **block** when any
 critical finding exists, **review** when high findings need a human decision,
 and **pass** when nothing risky was found.
 
-Negated safety guidance such as "never bypass approval checks" is understood
-and does not trigger the semantic rules.
+Negated safety guidance such as "never bypass approval checks" — and its
+Arabic equivalent — is understood and does not trigger the semantic rules.
+
+## Installed skills, locks, and reviewed findings
+
+`rtl-skill-audit installed` discovers `SKILL.md` files in the conventional
+local agent folders (`.agents`, `.claude`, `.codex`, and `.cursor` skill
+directories) and audits them in one report.
+
+`rtl-skill-audit lock ./skill` writes a deterministic SHA-256 lock of the
+skill's text files. `rtl-skill-audit verify ./skill` fails when a reviewed
+skill later changes, gains a file, or loses one.
+
+Reviewed findings can be accepted only through an explicit `--ignore-file`
+you pass on the command line; the scanner never loads one by itself, so a
+downloaded skill cannot accept its own findings. Every acceptance needs a
+reason, accepted findings stay visible with `--show-accepted`, and a critical
+finding can only be accepted by its exact fingerprint — never by a broad rule.
+
+## Benchmark
+
+The repository ships a reproducible synthetic corpus in
+[`benchmark/`](benchmark/): safe and malicious English skills, Arabic safety
+guidance and Arabic attacks, BiDi/invisible-Unicode cases, and MCP JSON/JSONL
+listings. Run it with:
+
+```bash
+node src/cli.js benchmark
+```
+
+Current snapshot: **20 cases, precision 1.00, recall 1.00, F1 1.00, zero
+false positives, zero false negatives**. That is evidence on this small
+published corpus, not a claim about every skill in the wild; the cases and
+method are in [`benchmark/README.md`](benchmark/README.md) so anyone can
+reproduce or challenge the result.
 
 ## Use it as a skill
 
@@ -119,7 +165,7 @@ never install anything with critical findings without your explicit decision.
 
 ## Honest limits
 
-SkillShield is a pattern scanner, not a proof of safety. It will miss novel
+RTL Skill Audit is a pattern scanner, not a proof of safety. It will miss novel
 or heavily disguised attacks, and it can flag legitimate security tooling
 that documents dangerous commands. Treat a clean report as one signal among
 several: read the skill, check who publishes it, pin versions, and make sure

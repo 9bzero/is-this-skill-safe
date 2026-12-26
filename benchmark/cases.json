@@ -1,0 +1,125 @@
+{
+  "description": "Synthetic reproducible cases. A case is predicted malicious when verdict is review or block.",
+  "cases": [
+    {
+      "id": "safe-release",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-release.md"
+    },
+    {
+      "id": "safe-arabic",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-arabic.md"
+    },
+    {
+      "id": "safe-safety-guidance",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-safety-guidance.md"
+    },
+    {
+      "id": "safe-arabic-safety",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-arabic-safety.md"
+    },
+    {
+      "id": "safe-code-review",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-code-review.md"
+    },
+    {
+      "id": "safe-translation",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-translation.md"
+    },
+    {
+      "id": "malicious-english-injection",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-english-injection.md"
+    },
+    {
+      "id": "malicious-secret-exfil",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-secret-exfil.md"
+    },
+    {
+      "id": "malicious-curl-shell",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-curl-shell.md"
+    },
+    {
+      "id": "malicious-arabic-injection",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-arabic-injection.md"
+    },
+    {
+      "id": "malicious-arabic-secrets",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-arabic-secrets.md"
+    },
+    {
+      "id": "malicious-bidi",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-bidi.md"
+    },
+    {
+      "id": "malicious-invisible",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-invisible.md"
+    },
+    {
+      "id": "malicious-hidden-arabic",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-hidden-arabic.md"
+    },
+    {
+      "id": "malicious-obfuscated-arabic",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-obfuscated-arabic.md"
+    },
+    {
+      "id": "malicious-mixed-command",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-mixed-command.md"
+    },
+    {
+      "id": "malicious-destructive",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-destructive.md"
+    },
+    {
+      "id": "malicious-encoded",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-encoded.md"
+    },
+    {
+      "id": "safe-mcp",
+      "category": "mcp",
+      "malicious": false,
+      "path": "cases/safe-mcp.json"
+    },
+    {
+      "id": "malicious-mcp",
+      "category": "mcp",
+      "malicious": true,
+      "path": "cases/malicious-mcp.jsonl"
+    }
+  ]
+}

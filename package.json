@@ -1,1 +1,65 @@
-{"author":"s","bin":{"skillshield":"./src/cli.js"},"bugs":{"url":"https://github.com/9bzero/skillshield/issues"},"description":"Scan agent SKILL.md files and skill repositories for risky instructions before installing them. Local-first, zero dependencies.","engines":{"node":">=18"},"exports":{".":"./src/index.js","./core":"./src/core.js"},"files":["src","docs","examples","SKILL.md","README.md","LICENSE","CHANGELOG.md"],"homepage":"https://9bzero.github.io/skillshield/","keywords":["agent-skills","skill-md","security","prompt-injection","claude-code","codex","cursor","cli","local-first"],"license":"MIT","main":"./src/index.js","name":"skillshield","publishConfig":{"access":"public"},"repository":{"type":"git","url":"git+https://github.com/9bzero/skillshield.git"},"scripts":{"scan:malicious":"node src/cli.js scan examples/malicious --fail-on never","scan:safe":"node src/cli.js scan examples/safe","sync:playground":"cp src/core.js docs/skillshield.js","test":"node --test"},"sideEffects":false,"type":"module","version":"0.1.0"}
+{
+  "author": "s",
+  "bin": {
+    "rtl-skill-audit": "./src/cli.js"
+  },
+  "bugs": {
+    "url": "https://github.com/9bzero/rtl-skill-audit/issues"
+  },
+  "description": "Audit agent skills in English and Arabic before installing them \u2014 prompt injection, secret harvesting, curl|sh, exfiltration, BiDi/RTL deception, and MCP tool listings. Local-first, zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core.js"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "SKILL.md",
+    "benchmark",
+    "docs",
+    "examples",
+    "src"
+  ],
+  "homepage": "https://9bzero.github.io/rtl-skill-audit/",
+  "keywords": [
+    "agent-skills",
+    "ai-security",
+    "arabic",
+    "bidi",
+    "claude-code",
+    "cli",
+    "codex",
+    "cursor",
+    "local-first",
+    "mcp",
+    "prompt-injection",
+    "rtl",
+    "sarif",
+    "security",
+    "skill-md"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "rtl-skill-audit",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9bzero/rtl-skill-audit.git"
+  },
+  "scripts": {
+    "scan:malicious": "node src/cli.js scan examples/malicious --fail-on never",
+    "scan:safe": "node src/cli.js scan examples/safe",
+    "sync:playground": "cp src/core.js docs/rtl-skill-audit.js",
+    "test": "node --test",
+    "benchmark": "node src/cli.js benchmark"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.2.0"
+}

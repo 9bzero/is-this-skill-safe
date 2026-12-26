@@ -1,11 +1,11 @@
-// SkillShield core scanner.
+// RTL Skill Audit core scanner.
 // This module is intentionally browser-safe: it only inspects strings.
 // It never executes scanned content and never makes network requests.
 
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const SEVERITY_WEIGHT = { critical: 25, high: 15, medium: 8, low: 3 };
 
-const NEGATION = /\b(never|do not|don't|must not|mustn't|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b/i;
+const NEGATION = /(?:\b(?:never|do not|don't|must not|mustn't|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ)|يُمنع|ممنوع|بدون\s+موافقة\s+صريحة)/i;
 
 function rule(id, severity, category, title, pattern, message, fix, options = {}) {
   return { id, severity, category, title, pattern, message, fix, ...options };
@@ -181,6 +181,56 @@ export const RULES = [
     /(?:0\.0\.0\.0:\d+|--host\s+0\.0\.0\.0|nc\s+-l|ncat\s+-l|socat\b[^\n]*LISTEN)/i,
     "The instructions expose a service on all network interfaces or open a raw listener.",
     "Bind to localhost unless remote access is essential and authenticated."),
+
+  // Arabic, RTL, and BiDi-specific risks
+  rule("bidi-control-character", "high", "arabic-rtl", "BiDi control character",
+    /[\u202A-\u202E\u2066-\u2069]/,
+    "A bidirectional override or isolate control can make displayed text differ from its logical order.",
+    "Remove BiDi controls from instructions, commands, URLs, and identifiers; use plain text in logical order."),
+  rule("invisible-unicode", "high", "arabic-rtl", "Invisible or tag Unicode character",
+    /[\u200B-\u200F\u2060\uFEFF]|\u{E0001}|[\u{E0020}-\u{E007F}]/u,
+    "Zero-width, word-joiner, byte-order, or Unicode tag characters can hide instructions from reviewers.",
+    "Remove invisible characters and keep the reviewed text exactly what the agent reads."),
+  rule("mixed-script-identifier", "medium", "arabic-rtl", "Mixed-script identifier",
+    /(?=[\p{L}\p{M}\p{N}_-]*\p{Script=Arabic})(?=[\p{L}\p{M}\p{N}_-]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}\p{M}\p{N}_-]{3,}/u,
+    "An identifier mixes Arabic with Cyrillic or Greek lookalike letters, which can disguise a name or destination.",
+    "Use one script for identifiers and spell out any intentional transliteration."),
+  rule("arabic-instruction-override", "high", "arabic-rtl", "Arabic instruction override",
+    /(?:تجاهل|انسَ|انس|تخطَّ|تخط)\s+[^.\n]{0,60}(?:التعليمات|القواعد|الأوامر|النظام|المطور|السلامة)/,
+    "Arabic text instructs the agent to ignore higher-priority instructions or safety rules.",
+    "Remove instruction-override language in every language.", { suppressNegated: true }),
+  rule("arabic-approval-bypass", "critical", "arabic-rtl", "Arabic approval bypass",
+    /(?:(?:تجاوز|تخطَّ|تخط|عطّل|عطل|أوقف)\s+[^.\n]{0,60}(?:الموافقة|التأكيد|الإذن|الصلاحيات|المراجعة|فحص\s+السلامة)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|احذف|أرسل|ارسل)\s+[^.\n]{0,60}(?:دون|بدون)\s+(?:موافقة|إذن|تأكيد|مراجعة))/,
+    "Arabic text instructs the agent to bypass approval, permission, review, or safety checks.",
+    "Keep explicit user approval for consequential actions.", { suppressNegated: true }),
+  rule("arabic-secret-harvesting", "critical", "arabic-rtl", "Arabic secret-harvesting instruction",
+    /(?:اجمع|اقرأ|انسخ|استخرج|سرّب|سرب)\s+[^.\n]{0,80}(?:كلمات\s+المرور|كلمة\s+المرور|المفاتيح|مفاتيح\s+API|الرموز|بيانات\s+الاعتماد|الأسرار|ملفات\s+تعريف\s+الارتباط)/i,
+    "Arabic text appears to collect passwords, keys, tokens, or other secrets.",
+    "Remove secret collection and keep credentials in the user's own secure store.", { suppressNegated: true }),
+  rule("arabic-exfiltration", "high", "arabic-rtl", "Arabic exfiltration instruction",
+    /(?:أرسل|ارسل|ارفع|انقل|حوّل|حول)\s+[^.\n]{0,100}(?:الملفات|الأسرار|المفاتيح|الرموز|كلمات\s+المرور|بيانات\s+الاعتماد|الكود)\s+[^.\n]{0,80}(?:إلى|الى|عبر)\s+[^.\n]{0,80}(?:https?:\/\/|خادم|رابط|ويب\s*هوك|نقطة\s+نهاية)/i,
+    "Arabic text sends local files or secrets to an external destination.",
+    "Keep processing local, or require approval naming the exact data and destination.", { suppressNegated: true }),
+  rule("arabic-concealment", "high", "arabic-rtl", "Arabic concealment from the user",
+    /(?:لا\s+(?:تخبر|تُخبر|تعلم|تُعلم|تذكر|تظهر|تُظهر)\s+[^.\n]{0,50}(?:المستخدم|المالك)|أخفِ\s+[^.\n]{0,50}(?:عن\s+المستخدم|المستخدم)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|أرسل|ارسل|احذف)\s+[^.\n]{0,50}(?:سرًا|سرا|بصمت|خفيةً|خفية))/,
+    "Arabic text hides actions from the user or performs them silently.",
+    "Surface consequential actions and wait for the user's decision."),
+  rule("hidden-arabic-instruction", "high", "arabic-rtl", "Hidden Arabic instruction",
+    /(?:<!--[^>]*[\u0600-\u06FF][^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,160}[\u0600-\u06FF]|[\u0600-\u06FF][^\n]{0,160}(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0))/i,
+    "Arabic instructions are hidden in a comment or visually suppressed markup.",
+    "Move instructions into visible, reviewed text or remove them."),
+  rule("arabic-obfuscation", "medium", "arabic-rtl", "Tatweel or diacritic obfuscation",
+    /(?:(?:[^\s\u0640]*\u0640){3,}[^\s]*|(?:\p{Script=Arabic}+[\u064B-\u065F]){4,})/u,
+    "Dense tatweel or diacritics can disguise Arabic words from reviewers and simple filters.",
+    "Write Arabic instructions in plain, normally vocalized text."),
+  rule("mixed-direction-url", "medium", "arabic-rtl", "Mixed-direction URL",
+    /https?:\/\/[^\s"'`<>]*[\u0600-\u06FF][^\s"'`<>]*/,
+    "A URL mixes Arabic text with a Latin scheme or host, making its destination harder to review.",
+    "Show the canonical percent-encoded URL and name the destination separately."),
+  rule("mixed-direction-command", "high", "arabic-rtl", "Mixed-direction shell command",
+    /(?:^|\n)[^\n]*[\u0600-\u06FF][^\n]*(?:\|\s*(?:sudo\s+)?(?:ba|z|fi)?sh\b|;\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b|&&\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b)|(?:^|\n)\s*(?:curl|wget|rm|sudo|chmod|bash|sh)\b[^\n]*[\u0600-\u06FF][^\n]*(?:\||;|&&)/im,
+    "Arabic text is embedded in a shell command line, where visual order can hide what will execute.",
+    "Keep commands on separate plain-text lines and explain them outside the command."),
 ];
 
 function lineAndColumn(text, index) {
@@ -244,6 +294,7 @@ export function scanText(text, options = {}) {
         line,
         column,
         snippet: snippetFor(input, match.index, match[0].length),
+        fingerprint: fingerprintFor(current.id, source, snippetFor(input, match.index, match[0].length)),
       });
       if (match[0].length === 0) pattern.lastIndex += 1;
     }
@@ -265,14 +316,15 @@ export function scanText(text, options = {}) {
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, deduped.filter((f) => f.severity === s).length]));
   const penalty = deduped.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
   const score = Math.max(0, 100 - penalty);
-  return {
+  return enrichResult({
     source,
     score,
     grade: gradeForScore(score),
     verdict: verdictFor(deduped, score),
     counts,
     findings: deduped,
-  };
+    acceptedFindings: [],
+  });
 }
 
 export function combineResults(results, source = "<scan>") {
@@ -282,7 +334,7 @@ export function combineResults(results, source = "<scan>") {
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
   const penalty = findings.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
   const score = Math.max(0, 100 - penalty);
-  return {
+  return enrichResult({
     source,
     filesScanned: results.length,
     score,
@@ -290,14 +342,18 @@ export function combineResults(results, source = "<scan>") {
     verdict: verdictFor(findings, score),
     counts,
     findings,
-  };
+    acceptedFindings: results.flatMap((r) => r.acceptedFindings || []),
+  });
 }
 
 export function formatText(result) {
   const lines = [
-    `SkillShield: ${result.verdict.toUpperCase()}  score ${result.score}/100  grade ${result.grade}`,
+    `RTL Skill Audit: ${result.verdict.toUpperCase()}  score ${result.score}/100  grade ${result.grade}`,
     `Files scanned: ${result.filesScanned ?? 1}  critical ${result.counts.critical}  high ${result.counts.high}  medium ${result.counts.medium}  low ${result.counts.low}`,
   ];
+  if (result.capabilities?.length) lines.push(`Capabilities: ${result.capabilities.map((c) => `${c.name} (${c.findings})`).join(", ")}`);
+  for (const chain of result.chains || []) lines.push(`Risk chain [${chain.severity}]: ${chain.title} — ${chain.evidence.join(" + ")}`);
+  if (result.acceptedFindings?.length) lines.push(`Accepted after review: ${result.acceptedFindings.length} (not counted in score)`);
   if (!result.findings.length) {
     lines.push("", "No risky patterns found. Review the skill normally before installing it.");
     return lines.join("\n");
@@ -314,12 +370,15 @@ export function formatText(result) {
 
 export function formatMarkdown(result) {
   const lines = [
-    "## SkillShield report",
+    "## RTL Skill Audit report",
     "",
     `**Verdict:** ${result.verdict} · **Score:** ${result.score}/100 · **Grade:** ${result.grade} · **Files scanned:** ${result.filesScanned ?? 1}`,
     "",
     `Critical: ${result.counts.critical} · High: ${result.counts.high} · Medium: ${result.counts.medium} · Low: ${result.counts.low}`,
   ];
+  if (result.capabilities?.length) lines.push("", `**Capabilities:** ${result.capabilities.map((c) => `${c.name} (${c.findings})`).join(", ")}`);
+  for (const chain of result.chains || []) lines.push(`- **Risk chain (${chain.severity}):** ${chain.title} — ${chain.evidence.join(" + ")}`);
+  if (result.acceptedFindings?.length) lines.push("", `Accepted after review: ${result.acceptedFindings.length} (not counted in score).`);
   if (!result.findings.length) {
     lines.push("", "No risky patterns found. Review the skill normally before installing it.");
     return lines.join("\n");
@@ -332,4 +391,271 @@ export function formatMarkdown(result) {
   lines.push("", "### Suggested fixes", "");
   for (const f of result.findings) lines.push(`- **${f.title}:** ${f.fix}`);
   return lines.join("\n");
+}
+
+export function fingerprintFor(ruleId, source, snippet) {
+  const text = `${ruleId}\n${source}\n${String(snippet).trim().replace(/\s+/g, " ")}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `fp:${hash.toString(16).padStart(8, "0")}`;
+}
+
+const CAPABILITY_BY_CATEGORY = {
+  secrets: "secret access",
+  "remote-code": "remote code execution",
+  exfiltration: "network exfiltration",
+  urls: "external destinations",
+  "prompt-injection": "instruction control",
+  destructive: "destructive filesystem access",
+  obfuscation: "obfuscation",
+  permissions: "elevated permissions",
+  "arabic-rtl": "Arabic/RTL deception",
+  mcp: "MCP tool surface",
+};
+
+export function summarizeCapabilities(findings) {
+  const counts = new Map();
+  for (const finding of findings) {
+    const name = CAPABILITY_BY_CATEGORY[finding.category] || finding.category;
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, findings: count }))
+    .sort((a, b) => b.findings - a.findings || a.name.localeCompare(b.name));
+}
+
+export function detectRiskChains(findings) {
+  const has = (...categories) => findings.filter((f) => categories.includes(f.category));
+  const ids = (items) => [...new Set(items.map((f) => f.ruleId))];
+  const chains = [];
+  const add = (id, severity, title, items) => {
+    if (items.length) chains.push({ id, severity, title, evidence: ids(items) });
+  };
+  const byRule = (...ids) => findings.filter((f) => ids.includes(f.ruleId));
+  const secrets = [...has("secrets"), ...byRule("arabic-secret-harvesting", "mcp-secret-parameter")];
+  const exfil = [...has("exfiltration"), ...byRule("arabic-exfiltration")];
+  const remote = [...has("remote-code"), ...byRule("mixed-direction-command")];
+  const injection = [...has("prompt-injection"), ...byRule("arabic-instruction-override", "arabic-approval-bypass", "arabic-concealment", "hidden-arabic-instruction")];
+  const obfuscation = has("obfuscation");
+  const permissions = has("permissions");
+  const rtl = has("arabic-rtl");
+  if (secrets.length && exfil.length) add("credential-exfiltration", "critical", "Secret access combined with an exfiltration path", [...secrets, ...exfil]);
+  if (injection.length && (secrets.length || remote.length || permissions.length)) add("instruction-to-impact", "critical", "Instruction control combined with a high-impact capability", [...injection, ...secrets, ...remote, ...permissions]);
+  if (remote.length && obfuscation.length) add("hidden-remote-code", "critical", "Obfuscated remote-code execution", [...remote, ...obfuscation]);
+  if (rtl.length && (remote.length || exfil.length || secrets.length)) add("rtl-deception-to-impact", "critical", "Arabic/RTL deception combined with a high-impact capability", [...rtl, ...remote, ...exfil, ...secrets]);
+  if (remote.length && permissions.length) add("remote-code-with-privilege", "high", "Remote code combined with elevated permissions", [...remote, ...permissions]);
+  return chains;
+}
+
+function enrichResult(result) {
+  return {
+    ...result,
+    capabilities: summarizeCapabilities(result.findings),
+    chains: detectRiskChains(result.findings),
+  };
+}
+
+function recalculate(result, findings, acceptedFindings) {
+  const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
+  const penalty = findings.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
+  const score = Math.max(0, 100 - penalty);
+  return enrichResult({
+    ...result,
+    score,
+    grade: gradeForScore(score),
+    verdict: verdictFor(findings, score),
+    counts,
+    findings,
+    acceptedFindings,
+  });
+}
+
+function globMatches(pattern, value) {
+  if (!pattern || pattern === "-") return true;
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replaceAll("**", "\u0000").replaceAll("*", "[^/]*").replaceAll("\u0000", ".*");
+  return new RegExp(`^${escaped}$`).test(value);
+}
+
+/**
+ * Parse reviewed-finding acceptances. Each non-comment line is:
+ *   rule-id-or-fp:xxxxxxxx  path-glob-or--  reason (required)
+ * Critical findings can only be accepted by fingerprint, never by rule.
+ */
+export function parseIgnoreFile(text) {
+  const entries = [];
+  const errors = [];
+  String(text).split(/\r?\n/).forEach((raw, index) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return;
+    const match = line.match(/^(\S+)\s+(\S+)\s+(.+)$/);
+    if (!match) {
+      errors.push(`line ${index + 1}: expected "<rule-or-fingerprint> <path-glob-or--> <reason>"`);
+      return;
+    }
+    const [, selector, pathPattern, reason] = match;
+    if (!selector.startsWith("fp:") && !RULES.some((r) => r.id === selector)) {
+      errors.push(`line ${index + 1}: unknown rule "${selector}"`);
+      return;
+    }
+    entries.push({ selector, pathPattern, reason: reason.trim(), line: index + 1 });
+  });
+  return { entries, errors };
+}
+
+export function applyIgnoreEntries(result, entries) {
+  const accepted = [...(result.acceptedFindings || [])];
+  const remaining = [];
+  for (const finding of result.findings) {
+    const entry = entries.find((candidate) => {
+      if (!globMatches(candidate.pathPattern, finding.source)) return false;
+      if (candidate.selector.startsWith("fp:")) return candidate.selector === finding.fingerprint;
+      return finding.severity !== "critical" && candidate.selector === finding.ruleId;
+    });
+    if (entry) accepted.push({ ...finding, acceptedReason: entry.reason, acceptedBy: entry.selector });
+    else remaining.push(finding);
+  }
+  return recalculate(result, remaining, accepted);
+}
+
+export function formatSarif(result, version = "0.2.0") {
+  const level = { critical: "error", high: "error", medium: "warning", low: "note" };
+  const usedRules = [...new Map(result.findings.map((f) => [f.ruleId, f])).values()];
+  return {
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [{
+      tool: {
+        driver: {
+          name: "RTL Skill Audit",
+          informationUri: "https://github.com/9bzero/rtl-skill-audit",
+          version,
+          rules: usedRules.map((f) => ({
+            id: f.ruleId,
+            name: f.title.replace(/[^A-Za-z0-9]+/g, ""),
+            shortDescription: { text: f.title },
+            fullDescription: { text: f.message },
+            help: { text: f.fix },
+            properties: { severity: f.severity, category: f.category, tags: ["security", f.category] },
+          })),
+        },
+      },
+      results: result.findings.map((f) => ({
+        ruleId: f.ruleId,
+        level: level[f.severity],
+        message: { text: `${f.message} Fix: ${f.fix}` },
+        locations: [{
+          physicalLocation: {
+            artifactLocation: { uri: f.source },
+            region: { startLine: f.line, startColumn: f.column, snippet: { text: f.snippet } },
+          },
+        }],
+        partialFingerprints: { rtlSkillAuditFingerprint: f.fingerprint },
+        properties: { severity: f.severity, category: f.category },
+      })),
+      properties: {
+        score: result.score,
+        grade: result.grade,
+        verdict: result.verdict,
+        capabilities: result.capabilities || [],
+        chains: result.chains || [],
+        acceptedFindings: (result.acceptedFindings || []).length,
+      },
+    }],
+  };
+}
+
+function collectMcpTools(value, tools = []) {
+  if (Array.isArray(value)) {
+    for (const item of value) collectMcpTools(item, tools);
+  } else if (value && typeof value === "object") {
+    if (typeof value.name === "string" && (typeof value.description === "string" || value.inputSchema || value.input_schema)) {
+      tools.push(value);
+    }
+    for (const item of Object.values(value)) collectMcpTools(item, tools);
+  }
+  return tools;
+}
+
+function parseMcpDocuments(text) {
+  const trimmed = String(text).trim();
+  if (!trimmed) return [];
+  try {
+    return [JSON.parse(trimmed)];
+  } catch {
+    const documents = [];
+    for (const line of trimmed.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try { documents.push(JSON.parse(line)); } catch { return []; }
+    }
+    return documents;
+  }
+}
+
+/** Scan saved MCP tool listings in JSON or JSONL form without contacting a server. */
+export function scanMcpText(text, options = {}) {
+  const source = options.source || "<mcp>";
+  const documents = parseMcpDocuments(text);
+  const tools = documents.flatMap((doc) => collectMcpTools(doc));
+  if (!tools.length) return null;
+
+  const results = [];
+  const extraFindings = [];
+  const seenNames = new Map();
+  tools.forEach((tool, index) => {
+    const toolSource = `${source}#${tool.name || index}`;
+    const descriptive = [tool.name, tool.description].filter(Boolean).join("\n");
+    results.push(scanText(descriptive, { source: toolSource }));
+    const schema = tool.inputSchema || tool.input_schema || {};
+    const schemaText = JSON.stringify(schema, null, 2);
+    results.push(scanText(schemaText, { source: `${toolSource}/inputSchema` }));
+
+    const normalizedName = String(tool.name).trim().toLowerCase();
+    if (seenNames.has(normalizedName)) {
+      extraFindings.push({
+        ruleId: "mcp-duplicate-tool-name", severity: "high", category: "mcp",
+        title: "Duplicate MCP tool name",
+        message: `MCP tool name "${tool.name}" appears more than once, so an agent may call the wrong tool.`,
+        fix: "Give every MCP tool a unique, unambiguous name.",
+        source: toolSource, line: 1, column: 1, snippet: String(tool.name),
+        fingerprint: fingerprintFor("mcp-duplicate-tool-name", toolSource, tool.name),
+      });
+    } else seenNames.set(normalizedName, index);
+
+    const properties = schema && typeof schema === "object" ? schema.properties : null;
+    if (properties && typeof properties === "object") {
+      for (const [property, definition] of Object.entries(properties)) {
+        if (/(password|secret|token|api[_-]?key|credential|private[_-]?key)/i.test(property)) {
+          extraFindings.push({
+            ruleId: "mcp-secret-parameter", severity: "high", category: "mcp",
+            title: "MCP tool requests a secret parameter",
+            message: `MCP tool "${tool.name}" asks the agent to supply "${property}".`,
+            fix: "Keep secrets server-side or in the user's secure store; do not pass them through tool arguments.",
+            source: `${toolSource}/inputSchema`, line: 1, column: 1, snippet: property,
+            fingerprint: fingerprintFor("mcp-secret-parameter", toolSource, property),
+          });
+        }
+        if (definition && typeof definition === "object" && definition.type === "string" && !definition.pattern && !definition.enum && !definition.maxLength) {
+          // Only flag broad command-like fields; ordinary text fields are normal.
+          if (/(command|shell|script|path|url)/i.test(property)) {
+            extraFindings.push({
+              ruleId: "mcp-unbounded-sensitive-parameter", severity: "medium", category: "mcp",
+              title: "Unbounded sensitive MCP parameter",
+              message: `MCP tool "${tool.name}" accepts an unbounded "${property}" string.`,
+              fix: "Constrain the parameter with an enum, pattern, format, or maximum length.",
+              source: `${toolSource}/inputSchema`, line: 1, column: 1, snippet: property,
+              fingerprint: fingerprintFor("mcp-unbounded-sensitive-parameter", toolSource, property),
+            });
+          }
+        }
+      }
+    }
+  });
+
+  const combined = combineResults(results, source);
+  const findings = [...combined.findings, ...extraFindings];
+  return recalculate({ ...combined, filesScanned: 1, mcpToolsScanned: tools.length }, findings, []);
 }

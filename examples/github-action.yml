@@ -1,4 +1,4 @@
-name: SkillShield
+name: RTL Skill Audit
 
 on:
   pull_request:
@@ -21,4 +21,4 @@ jobs:
           node-version: 22
       # Pin a release or commit you have reviewed before using this in CI.
       - name: Scan skills
-        run: npx --yes skillshield@0.1.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
+        run: npx --yes rtl-skill-audit@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"

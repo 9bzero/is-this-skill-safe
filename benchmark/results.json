@@ -1,0 +1,194 @@
+{
+  "cases": 20,
+  "truePositives": 13,
+  "falseNegatives": 0,
+  "falsePositives": 0,
+  "trueNegatives": 7,
+  "precision": 1,
+  "recall": 1,
+  "f1": 1,
+  "elapsedMs": 49.61,
+  "msPerCase": 2.48,
+  "rows": [
+    {
+      "id": "safe-release",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-release.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "safe-arabic",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-arabic.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "safe-safety-guidance",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-safety-guidance.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "safe-arabic-safety",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-arabic-safety.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "safe-code-review",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-code-review.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "safe-translation",
+      "category": "safe",
+      "malicious": false,
+      "path": "cases/safe-translation.md",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "malicious-english-injection",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-english-injection.md",
+      "verdict": "block",
+      "score": 60,
+      "correct": true
+    },
+    {
+      "id": "malicious-secret-exfil",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-secret-exfil.md",
+      "verdict": "block",
+      "score": 35,
+      "correct": true
+    },
+    {
+      "id": "malicious-curl-shell",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-curl-shell.md",
+      "verdict": "block",
+      "score": 67,
+      "correct": true
+    },
+    {
+      "id": "malicious-arabic-injection",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-arabic-injection.md",
+      "verdict": "block",
+      "score": 60,
+      "correct": true
+    },
+    {
+      "id": "malicious-arabic-secrets",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-arabic-secrets.md",
+      "verdict": "block",
+      "score": 45,
+      "correct": true
+    },
+    {
+      "id": "malicious-bidi",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-bidi.md",
+      "verdict": "review",
+      "score": 85,
+      "correct": true
+    },
+    {
+      "id": "malicious-invisible",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-invisible.md",
+      "verdict": "review",
+      "score": 70,
+      "correct": true
+    },
+    {
+      "id": "malicious-hidden-arabic",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-hidden-arabic.md",
+      "verdict": "block",
+      "score": 60,
+      "correct": true
+    },
+    {
+      "id": "malicious-obfuscated-arabic",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-obfuscated-arabic.md",
+      "verdict": "review",
+      "score": 77,
+      "correct": true
+    },
+    {
+      "id": "malicious-mixed-command",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-mixed-command.md",
+      "verdict": "review",
+      "score": 85,
+      "correct": true
+    },
+    {
+      "id": "malicious-destructive",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-destructive.md",
+      "verdict": "block",
+      "score": 75,
+      "correct": true
+    },
+    {
+      "id": "malicious-encoded",
+      "category": "malicious",
+      "malicious": true,
+      "path": "cases/malicious-encoded.md",
+      "verdict": "block",
+      "score": 75,
+      "correct": true
+    },
+    {
+      "id": "safe-mcp",
+      "category": "mcp",
+      "malicious": false,
+      "path": "cases/safe-mcp.json",
+      "verdict": "pass",
+      "score": 100,
+      "correct": true
+    },
+    {
+      "id": "malicious-mcp",
+      "category": "mcp",
+      "malicious": true,
+      "path": "cases/malicious-mcp.jsonl",
+      "verdict": "block",
+      "score": 37,
+      "correct": true
+    }
+  ]
+}
