@@ -1,0 +1,50 @@
+name: Break the benchmark
+description: Submit a false positive, false negative, or benchmark weakness
+labels: [benchmark]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What did you break?
+      options:
+        - False positive (safe content flagged)
+        - False negative (risky content passed)
+        - Benchmark weakness (label, rule, or scoring)
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Smallest synthetic snippet
+      description: Synthetic examples only — never paste real secrets, tokens, private keys, or personal data.
+      render: markdown
+    validations:
+      required: true
+  - type: dropdown
+    id: expected
+    attributes:
+      label: Expected verdict
+      options:
+        - PASS
+        - REVIEW
+        - BLOCK
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual verdict and findings
+      description: Paste the scanner output or summarize the findings.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is the expected verdict right?
+      description: Include language or direction context for Arabic, RTL, or mixed-direction text.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: is-this-skill-safe and Node.js versions

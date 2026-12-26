@@ -181,6 +181,11 @@ skill in the wild; the cases and
 method are in [`benchmark/README.md`](benchmark/README.md) so anyone can
 reproduce or challenge the result.
 
+**Break it:** false positives and false negatives are the most useful
+contributions right now. See
+[`docs/BREAK_THE_BENCHMARK.md`](docs/BREAK_THE_BENCHMARK.md) and open a
+“Break the benchmark” issue with the smallest synthetic snippet.
+
 ## GitHub Action, pre-commit, and Docker
 
 The repository is a composite GitHub Action (`action.yml`), ships a

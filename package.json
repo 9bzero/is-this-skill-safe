@@ -1,7 +1,7 @@
 {
   "author": "s",
   "bin": {
-    "is-this-skill-safe": "./src/cli.js"
+    "is-this-skill-safe": "src/cli.js"
   },
   "bugs": {
     "url": "https://github.com/9bzero/is-this-skill-safe/issues"

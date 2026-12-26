@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Added a “Break the benchmark” challenge and issue template for false
+  positives, false negatives, and benchmark weaknesses.
+- Fixed the npm `bin` path so publishing needs no auto-correction.
+
+## 0.3.0
+
+- Added bounded GitHub URL scanning through the API, a composite GitHub
+  Action, pre-commit hook, Dockerfile, structural A2A agent-card checks, and
+  multilingual prompt-injection phrases.
+- Expanded the published benchmark to 240 labeled cases.
+
 ## 0.2.0
 
 - Renamed to Is This Skill Safe with English and Arabic positioning.
