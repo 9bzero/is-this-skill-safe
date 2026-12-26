@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a wrong finding or a missed risky pattern
+labels: [bug]
+body:
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Smallest snippet that reproduces it
+      description: Synthetic examples only — never paste real secrets or tokens.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SkillShield and Node.js versions

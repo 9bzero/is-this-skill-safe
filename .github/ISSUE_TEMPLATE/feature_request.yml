@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new rule or report improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: pattern
+    attributes:
+      label: Risky pattern to detect
+      description: Include a synthetic example and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Likely false positives
+      description: Legitimate content that might look similar.

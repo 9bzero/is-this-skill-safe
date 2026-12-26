@@ -1,0 +1,24 @@
+name: SkillShield
+
+on:
+  pull_request:
+    paths:
+      - "**/SKILL.md"
+      - "skills/**"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Pin a release or commit you have reviewed before using this in CI.
+      - name: Scan skills
+        run: npx --yes skillshield@0.1.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
