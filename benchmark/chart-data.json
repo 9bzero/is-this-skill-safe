@@ -1,0 +1,11 @@
+{
+  "cases": 240,
+  "truePositives": 133,
+  "trueNegatives": 107,
+  "falsePositives": 0,
+  "falseNegatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "note": "Synthetic published corpus; reproduce with node src/cli.js benchmark"
+}

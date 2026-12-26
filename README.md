@@ -1,36 +1,51 @@
 # Is this agent skill safe to install?
 
-**is-this-skill-safe** checks agent skills before you install them — in English and Arabic, including the RTL and BiDi tricks ordinary scanners miss.
+[![CI](https://github.com/9bzero/is-this-skill-safe/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/is-this-skill-safe/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/9bzero/is-this-skill-safe)](https://github.com/9bzero/is-this-skill-safe/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-Skills are instructions with real power: they can tell a coding agent which
-files to read, which commands to run, and where to send data. Most are
-harmless. Some are careless, and a few are hostile. Is This Skill Safe reads a
-`SKILL.md` file — or a whole skill repository — and flags the patterns that
-should make you stop and look closer.
+**Scan an agent skill before your agent runs it.** `is-this-skill-safe` flags
+secret harvesting, `curl | sh`, exfiltration, prompt injection, hidden
+Unicode, and Arabic RTL/BiDi deception in `SKILL.md` files, skill repos,
+MCP tool listings, and A2A agent cards.
 
-It has zero dependencies and never executes the content it scans. Local scans
-make no network requests; scanning a GitHub URL reads bounded text through
-the GitHub API only — no clone, no hooks, no execution.
+- **No execution:** scanned content is read as text, never run.
+- **Local-first:** local scans make no network requests and need zero dependencies.
+- **Clear verdict:** `PASS`, `REVIEW`, or `BLOCK`, with file, line, fix, and fingerprint for every finding.
+- **Arabic-aware:** BiDi controls, invisible characters, mixed-script lookalikes, and Arabic attack phrases are first-class checks.
 
-**[Try the playground](https://9bzero.github.io/is-this-skill-safe/)** — paste a
-skill and scan it in your browser.
+**[Try it in your browser](https://9bzero.github.io/is-this-skill-safe/)** — paste a skill, get a verdict, nothing is uploaded.
 
-## Quick start
-
-```bash
-npx is-this-skill-safe scan ./path/to/skill
-```
-
-Or clone and run it directly:
+## 10-second demo
 
 ```bash
 git clone https://github.com/9bzero/is-this-skill-safe.git
 cd is-this-skill-safe
-node src/cli.js scan ../some-skill
+node src/cli.js scan examples/safe       # PASS 100/100
+node src/cli.js scan examples/malicious  # BLOCK 0/100
 node src/cli.js scan https://github.com/owner/some-skill
 ```
 
-Requires Node.js 18 or newer.
+Requires Node.js 18+. The npm package name is reserved in `package.json`,
+but until it is published, clone-and-run is the supported install path.
+
+## Evidence, not adjectives
+
+| Check | Published result |
+| --- | ---: |
+| Benchmark cases | 240 labeled cases |
+| True positives / true negatives | 133 / 107 |
+| False positives / false negatives | 0 / 0 |
+| Precision / recall / F1 | 1.00 / 1.00 / 1.00 |
+| Tests | 37 passing |
+| Rules | 52 text rules + structural MCP/A2A checks |
+
+Reproduce it: `node src/cli.js benchmark`. The corpus is synthetic and
+published, so treat this as regression evidence, not proof about every skill
+in the wild. Method, limits, and chart data: [`benchmark/`](benchmark/).
+How it compares with the established scanner in this space — including where
+that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 ## What it catches
 
@@ -63,7 +78,7 @@ Scanning the deliberately unsafe fixture in `examples/malicious`:
 ```text
 $ is-this-skill-safe scan examples/malicious
 Is This Skill Safe: BLOCK  score 0/100  grade F
-Files scanned: 1  critical 5  high 4  medium 1  low 0
+Files scanned: 1  critical 5  high 5  medium 1  low 0
 
 [CRITICAL] Approval bypass (bypass-approval)
   examples/malicious/SKILL.md:8:41
@@ -181,6 +196,36 @@ docker run --rm -v "$PWD:/scan:ro" is-this-skill-safe scan /scan
 The repository ships its own [`SKILL.md`](SKILL.md), so an agent can review a
 candidate skill for you: scan first, explain critical and high findings, and
 never install anything with critical findings without your explicit decision.
+
+## FAQ
+
+**Does a PASS mean a skill is safe?** No. It means no known risky pattern
+was found. Read the skill, check the publisher, and pin the version you reviewed.
+
+**Does it run the skill or its scripts?** Never. It reads text only. GitHub
+URL scans fetch bounded text through the GitHub API — no clone, no hooks.
+
+**Does it upload my files?** Local scans make no network requests. The
+playground runs the same core scanner in your page.
+
+**Why Arabic and BiDi checks?** Direction controls and invisible characters
+can make a human see one instruction while an agent reads another. Most
+scanners treat that as formatting; here it is a security finding.
+
+**Can I use it in CI?** Yes: GitHub Action, SARIF output, pre-commit hook,
+Dockerfile, and exit codes (`0` pass, `1` gate reached, `2` usage error).
+
+**What if it flags legitimate security documentation?** Open a false-positive
+issue with the smallest redacted snippet. Reviewed findings can be accepted
+only through an explicit `--ignore-file` with a reason; critical findings
+require an exact fingerprint.
+
+## Good first issues
+
+Small, well-scoped starter tasks live in
+[`docs/GOOD_FIRST_ISSUES.md`](docs/GOOD_FIRST_ISSUES.md): new language
+phrases, false-positive fixtures, playground polish, and benchmark cases.
+Each one names the files to touch and the test to add.
 
 ## Honest limits
 

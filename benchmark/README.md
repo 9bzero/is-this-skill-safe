@@ -5,7 +5,7 @@ a claim about every agent skill in the wild.
 
 ## Corpus
 
-20 cases in `cases.json`:
+240 labeled cases: 20 curated file cases in `cases.json` plus 220 generated variants (see below). Curated cases:
 
 - 6 safe skills: English release notes, code review, safety guidance, Arabic
   review, Arabic safety guidance, and Arabic translation.
@@ -36,9 +36,9 @@ Measured locally on 2026-12-26:
 
 | Metric | Result |
 | --- | ---: |
-| Cases | 20 |
-| True positives | 13 |
-| True negatives | 7 |
+| Cases | 240 |
+| True positives | 133 |
+| True negatives | 107 |
 | False positives | 0 |
 | False negatives | 0 |
 | Precision | 1.00 |
@@ -57,3 +57,17 @@ who did not write the rules.
 
 
 The corpus now contains 240 labeled cases: 20 curated file cases plus 220 generated safe/malicious variants across English, Arabic, multilingual injection, and common attack patterns. Generated variants measure rule coverage and regression behavior; they are not a substitute for an independently collected real-world corpus.
+
+## Chart data
+
+`chart-data.json` holds the confusion matrix and metrics in a flat shape for
+plotting. Regenerate the numbers with `node src/cli.js benchmark`; timing is
+machine-dependent and intentionally excluded from the chart data.
+
+```mermaid
+xychart-beta
+  title "Benchmark confusion matrix (240 cases)"
+  x-axis ["True positives", "True negatives", "False positives", "False negatives"]
+  y-axis "Cases" 0 --> 140
+  bar [133, 107, 0, 0]
+```
