@@ -22,18 +22,9 @@ jobs:
             rm -rf work && git clone --depth 1 "https://github.com/9bzero/$repo.git" work
             cd work
             if [ "$name" != "$repo" ]; then npm pkg set name="$name" publishConfig.access=public; fi
+            npm install --no-audit --no-fund
             npm publish --access public || echo "FAILED $name"
             cd ..
           }
-          publish_repo prompt-regression
-          publish_repo llm-trace-redactor
-          publish_repo arabic-chunker
-          publish_repo tool-schema-lint
-          publish_repo arabic-prompt-check
-          publish_repo ai-output-validator
-          publish_repo rag-eval-lite
           publish_repo rtl-check
-          publish_repo clipcheck
-          publish_repo env-check @9bzero/env-check
-          publish_repo image-budget @9bzero/image-budget
           publish_repo saudi-utils @9bzero/saudi-utils
