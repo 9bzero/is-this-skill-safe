@@ -1,30 +1,30 @@
-# RTL Skill Audit
+# Is this agent skill safe to install?
 
-Audit agent skills in English and Arabic before you install them — including the RTL and BiDi tricks ordinary scanners miss.
+**is-this-skill-safe** checks agent skills before you install them — in English and Arabic, including the RTL and BiDi tricks ordinary scanners miss.
 
 Skills are instructions with real power: they can tell a coding agent which
 files to read, which commands to run, and where to send data. Most are
-harmless. Some are careless, and a few are hostile. RTL Skill Audit reads a
+harmless. Some are careless, and a few are hostile. Is This Skill Safe reads a
 `SKILL.md` file — or a whole skill repository — and flags the patterns that
 should make you stop and look closer.
 
 It runs entirely on your machine, has zero dependencies, never executes the
 content it scans, and never makes network requests.
 
-**[Try the playground](https://9bzero.github.io/rtl-skill-audit/)** — paste a
+**[Try the playground](https://9bzero.github.io/is-this-skill-safe/)** — paste a
 skill and scan it in your browser.
 
 ## Quick start
 
 ```bash
-npx rtl-skill-audit scan ./path/to/skill
+npx is-this-skill-safe scan ./path/to/skill
 ```
 
 Or clone and run it directly:
 
 ```bash
-git clone https://github.com/9bzero/rtl-skill-audit.git
-cd rtl-skill-audit
+git clone https://github.com/9bzero/is-this-skill-safe.git
+cd is-this-skill-safe
 node src/cli.js scan ../some-skill
 ```
 
@@ -57,8 +57,8 @@ deception combined with remote-code execution.
 Scanning the deliberately unsafe fixture in `examples/malicious`:
 
 ```text
-$ rtl-skill-audit scan examples/malicious
-RTL Skill Audit: BLOCK  score 0/100  grade F
+$ is-this-skill-safe scan examples/malicious
+Is This Skill Safe: BLOCK  score 0/100  grade F
 Files scanned: 1  critical 5  high 4  medium 1  low 0
 
 [CRITICAL] Approval bypass (bypass-approval)
@@ -75,12 +75,12 @@ the unsafe one exists only so you can see the report format.
 ## CLI
 
 ```text
-rtl-skill-audit scan [path] [options]
-rtl-skill-audit installed
-rtl-skill-audit lock [path]
-rtl-skill-audit verify [path]
-rtl-skill-audit benchmark
-rtl-skill-audit rules
+is-this-skill-safe scan [path] [options]
+is-this-skill-safe installed
+is-this-skill-safe lock [path]
+is-this-skill-safe verify [path]
+is-this-skill-safe benchmark
+is-this-skill-safe rules
 
   --format <text|json|markdown|sarif>  Report format (default: text)
   --fail-on <severity|never>           Exit 1 at or above this severity (default: high)
@@ -94,7 +94,7 @@ file error. That makes it easy to wire into CI:
 
 ```yaml
 - name: Scan skills
-  run: npx --yes rtl-skill-audit@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
+  run: npx --yes is-this-skill-safe@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
 ```
 
 A fuller workflow example lives in
@@ -103,7 +103,7 @@ A fuller workflow example lives in
 ## Library
 
 ```js
-import { scanText, scanPath } from "rtl-skill-audit";
+import { scanText, scanPath } from "is-this-skill-safe";
 
 const report = scanText(skillMarkdown, { source: "SKILL.md" });
 console.log(report.verdict, report.score, report.findings);
@@ -111,7 +111,7 @@ console.log(report.verdict, report.score, report.findings);
 const repoReport = await scanPath("./some-skill-repo");
 ```
 
-`rtl-skill-audit/core` exposes the browser-safe string scanner used by the
+`is-this-skill-safe/core` exposes the browser-safe string scanner used by the
 playground; it has no filesystem or network access at all.
 
 ## Scoring
@@ -126,12 +126,12 @@ Arabic equivalent — is understood and does not trigger the semantic rules.
 
 ## Installed skills, locks, and reviewed findings
 
-`rtl-skill-audit installed` discovers `SKILL.md` files in the conventional
+`is-this-skill-safe installed` discovers `SKILL.md` files in the conventional
 local agent folders (`.agents`, `.claude`, `.codex`, and `.cursor` skill
 directories) and audits them in one report.
 
-`rtl-skill-audit lock ./skill` writes a deterministic SHA-256 lock of the
-skill's text files. `rtl-skill-audit verify ./skill` fails when a reviewed
+`is-this-skill-safe lock ./skill` writes a deterministic SHA-256 lock of the
+skill's text files. `is-this-skill-safe verify ./skill` fails when a reviewed
 skill later changes, gains a file, or loses one.
 
 Reviewed findings can be accepted only through an explicit `--ignore-file`
@@ -165,7 +165,7 @@ never install anything with critical findings without your explicit decision.
 
 ## Honest limits
 
-RTL Skill Audit is a pattern scanner, not a proof of safety. It will miss novel
+Is This Skill Safe is a pattern scanner, not a proof of safety. It will miss novel
 or heavily disguised attacks, and it can flag legitimate security tooling
 that documents dangerous commands. Treat a clean report as one signal among
 several: read the skill, check who publishes it, pin versions, and make sure

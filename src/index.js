@@ -123,7 +123,7 @@ async function hashFiles(target) {
 /** Create a deterministic SHA-256 lock for the text files in a skill. */
 export async function createLock(target) {
   return {
-    format: "rtl-skill-audit-lock",
+    format: "is-this-skill-safe-lock",
     version: 1,
     algorithm: "sha256",
     files: await hashFiles(target),
@@ -131,8 +131,8 @@ export async function createLock(target) {
 }
 
 export async function verifyLock(target, lock) {
-  if (!lock || lock.format !== "rtl-skill-audit-lock" || !Array.isArray(lock.files)) {
-    throw new Error("Invalid rtl-skill-audit lock file");
+  if (!lock || lock.format !== "is-this-skill-safe-lock" || !Array.isArray(lock.files)) {
+    throw new Error("Invalid is-this-skill-safe lock file");
   }
   const current = await hashFiles(target);
   const expected = new Map(lock.files.map((f) => [f.path, f]));

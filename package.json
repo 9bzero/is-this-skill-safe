@@ -1,12 +1,12 @@
 {
   "author": "s",
   "bin": {
-    "rtl-skill-audit": "./src/cli.js"
+    "is-this-skill-safe": "./src/cli.js"
   },
   "bugs": {
-    "url": "https://github.com/9bzero/rtl-skill-audit/issues"
+    "url": "https://github.com/9bzero/is-this-skill-safe/issues"
   },
-  "description": "Audit agent skills in English and Arabic before installing them \u2014 prompt injection, secret harvesting, curl|sh, exfiltration, BiDi/RTL deception, and MCP tool listings. Local-first, zero dependencies.",
+  "description": "Is this agent skill safe to install? Check skills in English and Arabic before installing them \u2014 prompt injection, secret harvesting, curl|sh, exfiltration, BiDi/RTL deception, and MCP tool listings. Local-first, zero dependencies.",
   "engines": {
     "node": ">=18"
   },
@@ -24,7 +24,7 @@
     "examples",
     "src"
   ],
-  "homepage": "https://9bzero.github.io/rtl-skill-audit/",
+  "homepage": "https://9bzero.github.io/is-this-skill-safe/",
   "keywords": [
     "agent-skills",
     "ai-security",
@@ -44,18 +44,18 @@
   ],
   "license": "MIT",
   "main": "./src/index.js",
-  "name": "rtl-skill-audit",
+  "name": "is-this-skill-safe",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/9bzero/rtl-skill-audit.git"
+    "url": "git+https://github.com/9bzero/is-this-skill-safe.git"
   },
   "scripts": {
     "scan:malicious": "node src/cli.js scan examples/malicious --fail-on never",
     "scan:safe": "node src/cli.js scan examples/safe",
-    "sync:playground": "cp src/core.js docs/rtl-skill-audit.js",
+    "sync:playground": "cp src/core.js docs/is-this-skill-safe.js",
     "test": "node --test",
     "benchmark": "node src/cli.js benchmark"
   },

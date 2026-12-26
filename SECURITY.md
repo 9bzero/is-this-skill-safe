@@ -1,6 +1,6 @@
 # Security policy
 
-RTL Skill Audit only reads text. It never executes scanned content and never
+Is This Skill Safe only reads text. It never executes scanned content and never
 makes network requests, and reports redact secret-looking values.
 
 If you find a way for scanned content to escape those guarantees — for

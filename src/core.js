@@ -1,4 +1,4 @@
-// RTL Skill Audit core scanner.
+// Is This Skill Safe core scanner.
 // This module is intentionally browser-safe: it only inspects strings.
 // It never executes scanned content and never makes network requests.
 
@@ -348,7 +348,7 @@ export function combineResults(results, source = "<scan>") {
 
 export function formatText(result) {
   const lines = [
-    `RTL Skill Audit: ${result.verdict.toUpperCase()}  score ${result.score}/100  grade ${result.grade}`,
+    `Is This Skill Safe: ${result.verdict.toUpperCase()}  score ${result.score}/100  grade ${result.grade}`,
     `Files scanned: ${result.filesScanned ?? 1}  critical ${result.counts.critical}  high ${result.counts.high}  medium ${result.counts.medium}  low ${result.counts.low}`,
   ];
   if (result.capabilities?.length) lines.push(`Capabilities: ${result.capabilities.map((c) => `${c.name} (${c.findings})`).join(", ")}`);
@@ -370,7 +370,7 @@ export function formatText(result) {
 
 export function formatMarkdown(result) {
   const lines = [
-    "## RTL Skill Audit report",
+    "## Is This Skill Safe report",
     "",
     `**Verdict:** ${result.verdict} · **Score:** ${result.score}/100 · **Grade:** ${result.grade} · **Files scanned:** ${result.filesScanned ?? 1}`,
     "",
@@ -530,8 +530,8 @@ export function formatSarif(result, version = "0.2.0") {
     runs: [{
       tool: {
         driver: {
-          name: "RTL Skill Audit",
-          informationUri: "https://github.com/9bzero/rtl-skill-audit",
+          name: "Is This Skill Safe",
+          informationUri: "https://github.com/9bzero/is-this-skill-safe",
           version,
           rules: usedRules.map((f) => ({
             id: f.ruleId,

@@ -1,9 +1,9 @@
 ---
-name: rtl-skill-audit
+name: is-this-skill-safe
 description: Review an agent skill or skill repository for risky instructions before installing or trusting it.
 ---
 
-# RTL Skill Audit review
+# Is This Skill Safe review
 
 Use this when the user asks whether a skill, `SKILL.md`, plugin, or skill
 repository is safe to install.
@@ -16,10 +16,10 @@ repository is safe to install.
    node src/cli.js scan <path> --format markdown
    ```
 
-   If RTL Skill Audit is installed as a package, use:
+   If Is This Skill Safe is installed as a package, use:
 
    ```bash
-   rtl-skill-audit scan <path> --format markdown
+   is-this-skill-safe scan <path> --format markdown
    ```
 
 3. Report the verdict, score, and every critical or high finding with its

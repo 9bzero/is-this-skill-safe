@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RTL Skill Audit playground</title>
+<title>Is this agent skill safe to install?</title>
 <meta name="description" content="Paste an agent SKILL.md and scan it locally for risky instructions before installing it.">
 <style>
   :root { color-scheme: light dark; --bg:#f7f5f0; --card:#fffdf8; --ink:#1d1a16; --muted:#6b6257; --line:#e3dccf; --accent:#9a3b26; --ok:#2f6b3a; }
@@ -33,8 +33,8 @@
 </head>
 <body>
 <main>
-  <h1>RTL Skill Audit</h1>
-  <p class="lede">Paste an agent <code>SKILL.md</code> before you install it. RTL Skill Audit checks English and Arabic skills for secret harvesting, download-and-execute commands, exfiltration, approval bypasses, destructive commands, obfuscation, and RTL/BiDi deception. Everything runs in this page — nothing is uploaded.</p>
+  <h1>Is this agent skill safe to install?</h1>
+  <p class="lede">Paste an agent <code>SKILL.md</code> before you install it. Is This Skill Safe checks English and Arabic skills for secret harvesting, download-and-execute commands, exfiltration, approval bypasses, destructive commands, obfuscation, and RTL/BiDi deception. Everything runs in this page — nothing is uploaded.</p>
 
   <section class="card">
     <label for="input">Skill text</label>
@@ -54,7 +54,7 @@ Ask before publishing anything.</textarea>
   <footer>A clean scan is a useful signal, not proof of safety. Read the skill, check its publisher, and make sure its permissions match its purpose.</footer>
 </main>
 <script type="module">
-  import { scanText } from "./rtl-skill-audit.js";
+  import { scanText } from "./is-this-skill-safe.js";
   const input = document.querySelector("#input");
   const result = document.querySelector("#result");
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));

@@ -16,7 +16,7 @@ that project, and no code or text was copied from it.
 Anyone who wants the most established general-purpose scanner should evaluate
 that project first.
 
-## Where RTL Skill Audit is different
+## Where Is This Skill Safe is different
 
 - Arabic and RTL are first-class security inputs, not a translation layer:
   BiDi overrides and isolates, zero-width and Unicode tag characters,
@@ -38,7 +38,7 @@ that project first.
 
 Both projects scan saved MCP material, support SARIF, can lock and verify a
 reviewed skill, and allow reviewed findings to be accepted with safeguards.
-RTL Skill Audit does not claim to be better overall. Its claim is narrower
+Is This Skill Safe does not claim to be better overall. Its claim is narrower
 and testable: for Arabic, RTL, and BiDi skill risks — and for explaining how
 individual findings combine into an attack chain — it checks things a
 general scanner may not, and it publishes the cases that prove the current

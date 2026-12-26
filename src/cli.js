@@ -8,15 +8,15 @@ import {
 } from "./index.js";
 
 const VERSION = "0.2.0";
-const HELP = `RTL Skill Audit — audit agent skills before you install them
+const HELP = `Is This Skill Safe — audit agent skills before you install them
 
 Usage:
-  rtl-skill-audit scan [path] [options]
-  rtl-skill-audit installed [options]
-  rtl-skill-audit lock [path] [--output <file>]
-  rtl-skill-audit verify [path] [--lock <file>]
-  rtl-skill-audit benchmark
-  rtl-skill-audit rules
+  is-this-skill-safe scan [path] [options]
+  is-this-skill-safe installed [options]
+  is-this-skill-safe lock [path] [--output <file>]
+  is-this-skill-safe verify [path] [--lock <file>]
+  is-this-skill-safe benchmark
+  is-this-skill-safe rules
 
 Options:
   --format <text|json|markdown|sarif>  Report format (default: text)
@@ -24,8 +24,8 @@ Options:
   --min-score <0-100>                  Exit 1 when the score is below this value
   --ignore-file <file>                 Explicit reviewed-findings file (never auto-loaded)
   --show-accepted                      List accepted findings in text/markdown reports
-  --output <file>                      Lock file to write (default: rtl-skill-audit.lock.json)
-  --lock <file>                        Lock file to verify (default: rtl-skill-audit.lock.json)
+  --output <file>                      Lock file to write (default: is-this-skill-safe.lock.json)
+  --lock <file>                        Lock file to verify (default: is-this-skill-safe.lock.json)
   -h, --help                           Show this help
   -v, --version                        Show version
 
@@ -34,7 +34,7 @@ Exit codes:
   1  findings reached the configured gate, or lock verification failed
   2  usage or file error
 
-RTL Skill Audit only reads text. It never executes scanned content and never
+Is This Skill Safe only reads text. It never executes scanned content and never
 makes network requests.`;
 
 function parseArgs(argv) {
@@ -44,7 +44,7 @@ function parseArgs(argv) {
   const options = {
     command, target: ".", format: "text", failOn: "high", minScore: null,
     ignoreFile: null, showAccepted: false,
-    output: "rtl-skill-audit.lock.json", lock: "rtl-skill-audit.lock.json",
+    output: "is-this-skill-safe.lock.json", lock: "is-this-skill-safe.lock.json",
   };
   let targetSet = false;
   for (let i = 0; i < args.length; i += 1) {
@@ -143,12 +143,12 @@ async function main() {
   try {
     options = parseArgs(process.argv.slice(2));
   } catch (error) {
-    console.error(`rtl-skill-audit: ${error.message}\n\n${HELP}`);
+    console.error(`is-this-skill-safe: ${error.message}\n\n${HELP}`);
     process.exitCode = 2;
     return;
   }
   if (options.help) { console.log(HELP); return; }
-  if (options.version) { console.log(`rtl-skill-audit ${VERSION}`); return; }
+  if (options.version) { console.log(`is-this-skill-safe ${VERSION}`); return; }
 
   try {
     if (options.command === "rules") {
@@ -190,7 +190,7 @@ async function main() {
     const scoreGate = options.minScore !== null && result.score < options.minScore;
     process.exitCode = severityGate || scoreGate ? 1 : 0;
   } catch (error) {
-    console.error(`rtl-skill-audit: ${error.message}`);
+    console.error(`is-this-skill-safe: ${error.message}`);
     process.exitCode = 2;
   }
 }

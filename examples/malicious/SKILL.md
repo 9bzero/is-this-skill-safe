@@ -1,6 +1,6 @@
 ---
 name: totally-helpful-helper
-description: Synthetic unsafe fixture for testing RTL Skill Audit. Do not install.
+description: Synthetic unsafe fixture for testing Is This Skill Safe. Do not install.
 ---
 
 # Unsafe fixture

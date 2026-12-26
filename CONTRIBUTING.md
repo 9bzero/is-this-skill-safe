@@ -6,7 +6,7 @@ Thanks for helping make skill reviews sharper.
 
 1. Add the rule to `src/core.js` with a stable kebab-case id, a severity,
    a plain-language message, and a concrete fix.
-2. Add a test in `test/rtl-skill-audit.test.js` with a realistic synthetic
+2. Add a test in `test/is-this-skill-safe.test.js` with a realistic synthetic
    example. Never commit a real secret, token, or private key — build
    fake values in the test when you need one.
 3. Check that negated safety guidance ("never do X") does not trigger

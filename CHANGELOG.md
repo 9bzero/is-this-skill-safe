@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- Renamed to RTL Skill Audit with English and Arabic positioning.
+- Renamed to Is This Skill Safe with English and Arabic positioning.
 - Added Arabic/RTL/BiDi rules: BiDi controls, invisible and tag Unicode,
   mixed-script identifiers, Arabic injection/bypass/secret/exfiltration/
   concealment phrases, hidden Arabic instructions, tatweel/diacritic
