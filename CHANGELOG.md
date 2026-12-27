@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Third held-out benchmark: 80 fresh abstract descriptive cases
+  (`benchmark/heldout3.json`, 52 risky and 28 benign, 50 English and
+  30 Arabic) written from publicly documented risk categories only,
+  sealed by SHA-256
+  (`8197acee7144e135e3cf1da504297ba2ee0895832e5a139b1cce6c8a8568554e`)
+  and pushed to `main` at commit `907c39b` before the scanner was run
+  on them. Blind run, no rule changes: TP 7 / FN 45 / FP 1 / TN 27 —
+  precision 0.88, recall 0.13, F1 0.23; Arabic risky cases 0/16
+  detected, benign controls 27/28 clean. The composite concept layer
+  does not generalize to fresh abstract wording on this evidence; the
+  second corpus's 0.44 remains a regression re-run only. Published as
+  measured in `benchmark/HELDOUT3.md`, misses and the false positive
+  named by case id. No rule was tuned against this corpus.
+
 - Composite concept detection: 8 detectors above the 107 phrase rules
   combine weak signal groups (action/intent, sensitive subject,
   destination/channel, concealment or gate-bypassing, persistence,
