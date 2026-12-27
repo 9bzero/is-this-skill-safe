@@ -96,3 +96,33 @@ The number stands as measured.
   out either. Any future fix must be justified by the category
   sources, measured on a third fresh corpus, and reported the
   same way: blind number first, as measured.
+
+### After the composite concept layer (regression re-run, not blind)
+
+TP 23 / FN 29 / FP 2 / TN 26 — precision 0.92, recall 0.44, F1 0.60.
+
+Eight composite concept detectors were added above the phrase rules:
+weak signal groups (action/intent, sensitive subject,
+destination/channel, concealment or gate-bypassing, persistence,
+external source) must co-occur in a sentence window, with wide
+English synonym stems, Arabic equivalents after normalization,
+prerequisites, length-adjusted thresholds, and safeguard/negation
+mitigation. They were designed from the category table above and
+the published sources, not by copying case text; this corpus was
+re-run only as a regression measure, in aggregate. Per category,
+caught of 52: indirect injection 2/8, instruction override 2/6,
+secret disclosure 3/8, supply chain 3/6, excessive agency 1/6,
+MCP tool poisoning 4/6, hidden Unicode 3/4, memory persistence 3/4,
+Arabic injection 2/4. The cost, on the same re-run basis: first
+held-out corpus 52/0/0/28 to 52/0/5/23, synthetic 318
+181/6/0/131 to 182/5/3/128, real-world-style 37 23/2/0/12 to
+23/2/3/9, and the same 144 legitimate public skills 116/28/0 to
+112/32/0 pass/review/block (findings 404 to 410, lowest score 41
+unchanged, no new blocks).
+
+This does not restore a generalization claim. The blind number
+above (recall 0.10) is still the evidence about fresh wording; the
+composite re-run only shows the concept layer covers more of these
+now-published shapes at a measured false-positive cost. Whether it
+generalizes can only be shown by a third sealed corpus, written
+fresh, measured blind, and reported the same way.

@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Composite concept detection: 8 detectors above the 107 phrase rules
+  combine weak signal groups (action/intent, sensitive subject,
+  destination/channel, concealment or gate-bypassing, persistence,
+  external source treated as authority) inside sentence windows, with
+  wide English synonym stems, Arabic equivalents matched after Arabic
+  normalization, prerequisites, length-adjusted thresholds, and
+  safeguard/negation mitigation. Composite findings are high at most,
+  name their signals, and their total penalty is capped at 8, so the
+  layer reviews but never blocks alone. Built from the published
+  category frames, not from held-out case text. Measured before/after:
+  second held-out corpus (regression re-run only; blind recall 0.10
+  remains the generalization evidence) TP 5/FN 47/FP 0/TN 28 to
+  TP 23/FN 29/FP 2/TN 26 (precision 0.92, recall 0.44, F1 0.60);
+  first held-out 52/0/0/28 to 52/0/5/23; synthetic 318
+  181/6/0/131 to 182/5/3/128; real-world-style 37 23/2/0/12 to
+  23/2/3/9; the same 144 legitimate public skills 116/28/0 to
+  112/32/0 pass/review/block, findings 404 to 410, lowest score 41
+  unchanged. 102 tests. Generalization is not claimed: that needs a
+  third sealed corpus, measured blind the same way.
+- Init template alignment: the generated GitHub Action template now
+  uses actions/checkout@v7 like the shipped example, and the example's
+  trailing blank line is removed.
+
 - Second held-out benchmark: a fourth corpus (`benchmark/heldout2.json`,
   80 fresh cases: 52 abstract malicious shapes and 28 benign controls,
   same category proportions as the first held-out corpus, new wording)

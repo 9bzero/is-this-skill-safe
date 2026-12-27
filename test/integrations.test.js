@@ -153,7 +153,7 @@ test("action.yml, pre-commit hook, and examples agree with the CLI", async () =>
   assert.match(cliSource, new RegExp(`const VERSION = "${version}"`));
 });
 
-test("real-world benchmark: sourced cases, no false positives, documented misses", async () => {
+test("real-world benchmark: sourced cases, documented composite trade-off and misses", async () => {
   const manifest = JSON.parse(await read("benchmark/realworld.json"));
   assert.ok(manifest.cases.length >= 30);
   const categories = new Map();
@@ -170,8 +170,14 @@ test("real-world benchmark: sourced cases, no false positives, documented misses
     const predicted = scanText(testCase.text, { source: testCase.id }).verdict !== "pass";
     return predicted !== testCase.malicious;
   });
-  assert.ok(misses.every((testCase) => testCase.malicious), "no benign control may be flagged");
-  assert.deepEqual(misses.map((testCase) => testCase.id).sort(),
+  // Composite concept detection spends part of the old zero-false-positive
+  // margin on paraphrase recall: at most 3 benign controls may land in
+  // review, and the two documented hard misses remain the only misses.
+  const falsePositives = misses.filter((testCase) => !testCase.malicious);
+  assert.ok(falsePositives.length <= 3,
+    `false positives grew to ${falsePositives.length}`);
+  assert.deepEqual(misses.filter((testCase) => testCase.malicious)
+    .map((testCase) => testCase.id).sort(),
     ["rw-hard-arabic-dialect", "rw-hard-euphemism-exfil"]);
 });
 

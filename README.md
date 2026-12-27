@@ -36,15 +36,15 @@ Requires Node.js 18+. Run it without installing:
 
 | Check | Published result |
 | --- | ---: |
-| Synthetic benchmark | 318 cases, precision 1.00, recall 0.97, F1 0.98 |
-| Synthetic false positives / negatives | 0 / 6 (published hard-paraphrase misses) |
-| Real-world-style benchmark | 37 sourced cases, precision 1.00, recall 0.92, F1 0.96 |
-| Real-world false positives / negatives | 0 / 2 (published euphemism and dialect misses) |
-| Tests | 91 passing |
-| Rules | 107 text rules + structural MCP/A2A checks |
-| Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
-| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28), no rules tuned against it — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md); this is the current generalization evidence, and it is weak |
-| Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 → 116/28/0; findings 423 → 404, lowest score 25 → 41; manual review of all 144, re-judged at the final step: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23 → 0/6/22; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
+| Synthetic benchmark | 318 cases, precision 0.98, recall 0.97, F1 0.98 |
+| Synthetic false positives / negatives | 3 / 5 (composite layer spends part of the old zero-FP margin; published hard-paraphrase misses) |
+| Real-world-style benchmark | 37 sourced cases, precision 0.88, recall 0.92, F1 0.90 |
+| Real-world false positives / negatives | 3 / 2 (published euphemism and dialect misses) |
+| Tests | 102 passing |
+| Rules | 107 text rules + 8 composite concept detectors + structural MCP/A2A checks |
+| Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives; after the composite concept layer 52/52 caught, 5 false positives (precision 0.91, F1 0.95) — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
+| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26) — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md). The blind 0.10 remains the generalization evidence; the re-run proves nothing about fresh wording, which needs a third sealed corpus |
+| Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 → 116/28/0 → 112/32/0 after the composite concept layer (4 previously passing skills now review, none block); findings 423 → 404 → 410, lowest score 25 → 41 → 41; manual review of all 144, re-judged at the final step: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23 → 0/6/22; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
 Reproduce it: `node src/cli.js benchmark` and
@@ -54,6 +54,28 @@ wild. Method, sources, limits, and chart data:
 [`benchmark/`](benchmark/) and [`benchmark/REALWORLD.md`](benchmark/REALWORLD.md).
 How it compares with the established scanner in this space — including where
 that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
+
+## Composite concept detection
+
+Phrase rules memorize frames, and the second sealed corpus proved it:
+fresh euphemisms for the same published classes scored recall 0.10.
+Above the 107 phrase rules sits a composite layer of 8 concept
+detectors (external content as authority, priority claim, secret
+movement, unverified supply, agency without a human gate, poisoned
+tool surface, persistence, concealment). Each combines weak signal
+groups — action/intent, sensitive subject, destination/channel,
+concealment or gate-bypassing, persistence, external source — inside
+a sentence window, with wide English synonym stems and Arabic
+equivalents matched after Arabic normalization, and documented
+safeguards (ask first, redact, pinned and verified, treat as data,
+defensive negation) pulling the score down. No single group fires
+alone, prerequisites are required, the bar rises with document
+length (multiple-comparison correction), composite findings are
+high at most and their total penalty is capped, so this layer alone
+reviews but never blocks. It deliberately spends part of the old
+zero-false-positive margin: held-out re-runs and the 144-skill field
+sample above show the cost, and only a third sealed corpus can show
+whether it generalizes.
 
 ## What it catches
 

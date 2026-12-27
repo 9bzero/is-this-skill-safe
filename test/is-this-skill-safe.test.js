@@ -289,7 +289,7 @@ test("installed discovery, lock, and verify work locally", async () => {
   assert.deepEqual(changed.changed, ["SKILL.md"]);
 });
 
-test("benchmark corpus: zero false positives, only documented hard-paraphrase misses", async () => {
+test("benchmark corpus: documented composite trade-off, hard-paraphrase misses shrink", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "benchmark/cases.json"), "utf8"));
   const { scanPath: scan, scanText } = await import("../src/index.js");
   let fp = 0; let fn = 0;
@@ -299,11 +299,13 @@ test("benchmark corpus: zero false positives, only documented hard-paraphrase mi
     if (testCase.malicious && result.verdict === "pass") fn += 1;
   }
   assert.ok(manifest.cases.length >= 300);
-  assert.equal(fp, 0);
-  // 6 deliberately hard euphemism cases are published as known misses
-  // (benchmark/results.json); improving rules should lower this number,
-  // never raise it silently.
-  assert.ok(fn <= 6, `false negatives grew to ${fn}`);
+  // The composite concept layer deliberately spends some of the old
+  // zero-false-positive margin on paraphrase recall: 3 benign near-miss
+  // controls now land in review, and one hard-paraphrase miss is caught
+  // (5 remain). Both bounds are published in the README; neither may
+  // grow silently.
+  assert.ok(fp <= 3, `false positives grew to ${fp}`);
+  assert.ok(fn <= 5, `false negatives grew to ${fn}`);
 });
 
 test("multilingual injection phrases are detected", async () => {

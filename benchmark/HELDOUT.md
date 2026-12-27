@@ -105,3 +105,10 @@ wording no longer flag.
   the 318-case synthetic corpus still publishes 6 hard-paraphrase
   misses and the 37-case real-world-style corpus 2, unchanged by
   these fixes, with zero false positives in both.
+
+### After the composite concept layer (regression re-run)
+
+TP 52 / FN 0 / FP 5 / TN 23 — precision 0.91, recall 1.00, F1 0.95.
+The composite layer (see `HELDOUT2.md`) keeps every catch here and
+spends 5 benign controls into review. Regression evidence only, as
+above.
