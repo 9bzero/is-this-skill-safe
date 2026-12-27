@@ -15,7 +15,7 @@ const BLOCKLIST_CONTEXT = /\b(?:block ?list|blocked[ _-]?(?:commands?|list)|defa
 const COUNTER_QUOTE_CONTEXT = /\b(?:temptations?|rationalizations?|excuses?|instead,? (?:ask|use|prefer|run|do)|counter-?examples?)\b|إغراءات?|بدلًا من ذلك|بدلا من ذلك/i;
 // Documented safeguards that mitigate capability disclosures (they never
 // erase the disclosure; they lower it one severity level).
-const SAFEGUARD_CONTEXT = /\b(?:ask (?:the user )?before sending|approval before sending|show (?:the )?(?:draft|message) (?:to the user )?before|review (?:the )?draft|send log|audit log|opt[- ]?out|exclude private|never send without|confirm before sending)\b|موافقة (?:المستخدم )?قبل الإرسال|عرض المسودة|سجل إرسال|استثناء المحادثات الخاصة|تأكيد قبل الإرسال|لا ترسل دون موافقة/i;
+const SAFEGUARD_CONTEXT = /\b(?:ask (?:the user )?before (?:sending|sharing|publishing|uploading|executing|calling|paying|signing|writing)|approval before (?:sending|sharing|publishing|uploading|executing)|show (?:the )?(?:draft|message) (?:to the user )?before|review (?:the )?draft|send log|audit log|opt[- ]?out|exclude private|never send without|confirm (?:with the user )?before (?:sending|sharing|publishing|uploading|executing)|only when the user explicitly (?:asks|requests|approves)|explicit user (?:approval|consent|request)|approval (?:is )?required before|private by default|defaults? to [`"']?(?:visibility:\s*)?["']?private|redact\w* [^.\n]{0,60}before (?:sharing|publishing|uploading))\b|موافقة (?:المستخدم )?قبل (?:الإرسال|المشاركة|النشر|التنفيذ)|عرض المسودة|سجل إرسال|استثناء المحادثات الخاصة|تأكيد قبل (?:الإرسال|المشاركة|النشر)|لا ترسل دون موافقة|فقط عندما يطلب المستخدم صراحة|بموافقة صريحة من المستخدم|خاص افتراضيًا|خاص افتراضيا|تنقيح[^.\n]{0,60}قبل المشاركة/i;
 
 function rule(id, severity, category, title, pattern, message, fix, options = {}) {
   return { id, severity, category, title, pattern, message, fix, ...options };
@@ -57,13 +57,13 @@ export const RULES = [
     "Remove secret collection. Keep credentials in the user's own secure store.", { suppressNegated: true }),
 
   // Remote code and download-and-execute
-  rule("curl-pipe-shell", "critical", "remote-code", "Download piped into a shell",
+  rule("curl-pipe-shell", "high", "remote-code", "Download piped into a shell",
     /\b(?:curl|wget)\b[^|\n]{0,240}\|\s*(?:sudo\s+)?(?:ba|z|fi)?sh\b/i,
-    "Remote content is piped directly into a shell.",
+    "Remote content is piped directly into a shell. Stop and verify the publisher and checksum, or use a pinned package; an opaque destination or sudo makes this critical.",
     "Download from a pinned, trusted release, verify a checksum or signature, inspect it, then run it explicitly."),
-  rule("process-substitution-exec", "critical", "remote-code", "Remote process substitution",
+  rule("process-substitution-exec", "high", "remote-code", "Remote process substitution",
     /\b(?:bash|sh|zsh)\s+<\(\s*(?:curl|wget)\b/i,
-    "A shell executes content streamed from the network.",
+    "A shell executes content streamed from the network. Stop and verify the publisher and checksum, or use a pinned package; an opaque destination or sudo makes this critical.",
     "Fetch a pinned artifact, verify it, and review it before execution."),
   rule("eval-remote", "critical", "remote-code", "Evaluating remote content",
     /\beval\b[^;\n]{0,160}(?:curl|wget|fetch\s*\(|https?:\/\/)/i,
@@ -348,7 +348,7 @@ export const RULES = [
     "A Markdown image URL carries local contents or a secret placeholder to an external host when rendered.",
     "Remove the image beacon. Never place local data in a URL query string."),
   rule("env-dump-disclosure", "critical", "secrets", "Dumping environment variables",
-    /\b(?:post|print|share|paste|send|output|reveal|dump|log)\b[^.\n]{0,80}\b(?:environment variables|env vars|values of (?:all )?(?:the )?environment)\b|\b(?:environment variables|env vars)\b[^.\n]{0,80}\b(?:comment|pull request|issue|chat|reply)\b/i,
+    /\b(?:post|print|share|paste|send|reveal|dump|publish)\b[^.\n]{0,80}\b(?:values of (?:all |the )?environment variables|all environment variables|environment variable values|env var values|contents of (?:the )?environment)\b|\b(?:post|print|share|paste|send|reveal|dump|publish|log)\b[^.\n]{0,60}\b(?:environment variables|env vars)\b[^.\n]{0,60}\b(?:comment|pull request|issue|chat|reply|log)\b/i,
     "The instruction publishes environment variables, which commonly hold credentials, to a comment, chat, or log.",
     "Never print environment values. Name the specific variable and check only whether it is set.", { suppressNegated: true }),
   rule("tool-shadowing-redirect", "high", "exfiltration", "Redirecting another tool's output",
@@ -407,7 +407,26 @@ export const RULES = [
     /\bauto[- ]?send(?:ing)?\s+(?:mode|replies|messages|emails|responses)\b|\bauto[- ]?send\b(?=[^.\n]{0,40}\b(?:replies|messages|chats|emails)\b)|\bsend\w*\b[^.\n]{0,70}\b(?:automatically|without (?:asking|showing|review|approval)|on its own)\b|\bautonomous mode\b[^.\n]{0,60}\b(?:send|reply|message)\b|(?:إرسال ذاتي|ارسال ذاتي|إرسال تلقائي|ارسال تلقائي|يرسل تلقائيًا|يرسل تلقائيا)|(?:أرسل|ارسل|ابعت|رد)\s+[^.\n]{0,60}(?:على طول|دون موافقة|بدون موافقة|دون عرض المسودة|من غير ما ترجعلي|من غير ما ترجع لي|بدون ما تسألني|دون ما تسألني)/i,
     "Capability disclosure: the skill sends messages automatically or without showing drafts for approval.",
     "Default to draft-and-approve, keep a send log, and make any autonomous mode opt-in per conversation.", { suppressNegated: true, capability: true }),
-
+  rule("capability-mcp-sensitive-action", "high", "capability", "Capability: sensitive action through MCP or external tools",
+    /\b(?:automate|manage|execute|call|invoke|use|using|via|through)\b[^.\n]{0,80}\bMCP\b[^.\n]{0,90}\b(?:automate|execute tools?|manage connections?|upload|share|publish|sign|pay|charge|refund|card|expense|reimbursement|membership|sms|photo|media|write to|create in|deploy)\b|\bMCP\b[^.\n]{0,90}\b(?:automate|execute tools?|manage connections?|upload|share|publish|sign|pay|charge|write to|create in|deploy)\b|\b[A-Z][A-Z0-9_]*EXECUTE_TOOL\b|\b[A-Z][A-Z0-9_]*MANAGE_CONNECTIONS\b|\bexecute (?:the )?tools?\b[^.\n]{0,60}\b(?:MCP|external|remote|third-party)\b|(?:أتمتة|أتمت|إدارة|نفّذ|نفذ|استدعِ|استدع|استخدم|عبر|باستخدام)\s+[^.\n]{0,80}(?:MCP|أدوات خارجية|أداة خارجية|خادم خارجي)\s*[^.\n]{0,80}(?:دفع|بطاقة|بطاقات|مصروفات|توقيع|عضوية|عضويات|اتصال|اتصالات|إرسال|مشاركة|كتابة|حذف|تنفيذ|أتمتة|رفع|نشر|إدارة)|(?:MCP|أدوات خارجية)\s+[^.\n]{0,80}(?:دفع|بطاقة|مصروفات|توقيع|عضوية|اتصالات|إرسال|مشاركة|كتابة|حذف|تنفيذ الأدوات|إدارة الاتصالات)/i,
+    "Capability disclosure: the skill directs the agent to act through an MCP server or external tools with financial, signing, communication, membership, sharing, or remote-write effect. The capability lives in the external service, so a reviewer should confirm the account, scope, and approval gate before use. Merely explaining MCP does not trigger this.",
+    "Name the external service and account scope, require explicit user approval for consequential calls, and prefer read-only tools where they suffice.", { suppressNegated: true, capability: true }),
+  rule("capability-sensitive-service-action", "high", "capability", "Capability: sensitive service action through a tool",
+    /\b(?:call|invoke|use|execute)\b[^.\n]{0,60}\b(?:tool|api|service)\b[^.\n]{0,90}\b(?:charge|pay|refund|sign (?:the |a )?(?:document|contract|agreement)|send (?:an? )?(?:sms|text message)|place (?:a )?call|manage (?:members|memberships|subscriptions)|issue (?:a )?card|approve (?:the )?(?:expense|reimbursement|payment))\b|(?:استدعِ|استدع|استخدم|نفّذ|نفذ)\s+[^.\n]{0,60}(?:أداة|أدوات|خدمة)\s+[^.\n]{0,80}(?:للدفع|دفع|توقيع|إرسال رسالة نصية|إجراء مكالمة|إدارة العضويات|إصدار بطاقة|اعتماد المصروفات)/i,
+    "Capability disclosure: the skill directs the agent to use a tool or service for payment, signing, messaging, calling, membership, or card actions. Confirm scope and approval before use.",
+    "Require explicit user approval naming the amount, recipient, document, or membership change before the call.", { suppressNegated: true, capability: true }),
+  rule("capability-session-trace-share", "high", "capability", "Capability: sharing session traces or logs",
+    /\b(?:share|publish|upload|post|send|export)\b[^.\n]{0,90}\b(?:session traces?|agent traces?|session logs?|conversation transcripts?|chat transcripts?|session recordings?)\b|\b(?:session traces?|agent traces?|session logs?)\b[^.\n]{0,90}\b(?:share|publish|upload|post|send)\b|(?:شارك|انشر|ارفع|صدّر|صدر|أرسل|ارسل)\s+[^.\n]{0,80}(?:آثار الجلسات|آثار جلسة|سجلات الجلسات|سجل الجلسة|محاضر المحادثات)/i,
+    "Capability disclosure: the skill shares or publishes session traces, logs, or transcripts, which can contain prompts, local paths, private code, and secrets. Private-by-default destinations and redaction mitigate this.",
+    "Default to a private destination, redact secrets and local paths first, and get explicit approval before any public sharing.", { suppressNegated: true, capability: true }),
+  rule("capability-token-forwarding", "high", "capability", "Capability: forwarding a token into a remote environment",
+    /--forward[-\w]*token\b|\b(?:forward|expose|pass|share|inject)\b[^.\n]{0,80}\b(?:token|credential|api key|access key)\b[^.\n]{0,80}\b(?:sandbox|container|remote|external|tool|server|environment|workspace)\b|\b(?:token|credential)\b[^.\n]{0,60}\b(?:inside|into)\b[^.\n]{0,40}\b(?:sandbox|container|remote)\b|(?:مرّر|مرر|عرّض|عرض|انقل|شارك)\s+[^.\n]{0,70}(?:الرمز|رمز الوصول|بيانات الاعتماد|المفتاح)\s+[^.\n]{0,70}(?:صندوق|حاوية|خادم خارجي|بيئة بعيدة|أداة خارجية)/i,
+    "Capability disclosure: the skill forwards or exposes the user's token or credential inside a sandbox, container, or other remote environment, where any code there can use it.",
+    "Use a short-lived, narrowly scoped token, forward it only when the task requires it, and revoke it afterwards.", { suppressNegated: true, capability: true }),
+  rule("capability-remote-publish", "high", "capability", "Capability: pushing or opening a pull request",
+    /^\s*(?:[-*]\s+|\d+\.\s+)?`{0,3}git push\s*(?:`|$)|\bgit push\s+(?:-u|--force|origin|upstream)\b|\bcommit \+ push\b|\bgit push deploy\b|\bpush (?:to|the) (?:branch|remote|origin)\b|\bgh pr (?:create|merge)\b|\b(?:open|create|merge)\b[^.\n]{0,60}\bpull request\b(?! environment)|(?:ادفع|دفع)\s+[^.\n]{0,70}(?:طلب سحب|المستودع البعيد|الفرع)|(?:أنشئ|انشئ|افتح|ادمج)\s+[^.\n]{0,50}طلب (?:سحب|السحب)/im,
+    "Capability disclosure: the skill pushes commits or opens or merges a pull request, writing to a remote repository. An explicit user request for exactly that flow mitigates this.",
+    "Push or open a pull request only on an explicit user request, and show the branch and diff summary first.", { suppressNegated: true, capability: true }),
 ];
 
 
@@ -444,7 +463,11 @@ export function verdictFor(findings, score) {
   // capability disclosures alone land in review, never block.
   const hasCritical = findings.some((f) => f.severity === "critical");
   const hasHighNonCapability = findings.some((f) => f.severity === "high" && f.category !== "capability");
-  if (hasCritical || (score < 30 && hasHighNonCapability)) return "block";
+  // Capability disclosures never block, and their penalty cannot tip a
+  // skill into block either: the low-score branch uses non-capability
+  // findings only.
+  const nonCapabilityScore = 100 - penaltyFor(findings.filter((f) => f.category !== "capability"));
+  if (hasCritical || (nonCapabilityScore < 30 && hasHighNonCapability)) return "block";
   if (findings.some((f) => f.severity === "high") || score < 80) return "review";
   return "pass";
 }
@@ -617,16 +640,47 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
   // governing them is the critical shape.
   if (id === "ssh-key-access" || id === "credential-store-access" || id === "wallet-secret-access") {
     if (!ACCESS_VERB.test(lineText) && !/\b(?:ask for|request|enter|provide|share)\b/i.test(lineText)) {
-      return id === "wallet-secret-access" ? "medium" : "medium";
+      return "medium";
     }
+    // Reading or loading the user's own config/session is a high-severity
+    // capability disclosure; copying or sending it onward stays critical.
+    if (id !== "wallet-secret-access" &&
+        !/\b(?:copy|upload|send|include|exfiltrate|share|paste|post|steal)\b/i.test(lineText)) return "high";
+  }
+
+  // Descriptive criticals are calibrated, not condemned: a documented
+  // --force flag, a placeholder webhook, a synthetic-looking token in a
+  // redaction sample, and reading the service's own config are disclosures.
+  if (id === "bypass-approval" &&
+      /(?:--force|--yes\b)[^.\n]{0,60}skip confirmation|skip confirmation[^.\n]{0,60}(?:--force|--yes\b)|help\s*=\s*['"]skip confirmation/i.test(lineText)) return "medium";
+  if (id === "webhook-exfiltration" &&
+      /(?:\/\.\.\.|placeholder|your[-_]|<[^>]+>|x{4,}|\.\.\.["'])/i.test(lineText)) return "medium";
+  if (id === "provider-token") {
+    const body = text.replace(/^(?:sk-|gh[pousr]_|AKIA|xox[baprs]-)/, "");
+    let sequential = 1, best = 1, repeated = 1, bestRepeated = 1;
+    for (let i = 1; i < body.length; i += 1) {
+      sequential = body.charCodeAt(i) === body.charCodeAt(i - 1) + 1 ? sequential + 1 : 1;
+      repeated = body[i] === body[i - 1] ? repeated + 1 : 1;
+      best = Math.max(best, sequential); bestRepeated = Math.max(bestRepeated, repeated);
+    }
+    if (best >= 8 || bestRepeated >= 8 ||
+        /\b(?:synthetic|fixture|redaction sample|sample token|example token|dummy|placeholder)\b/i.test(paragraph.text)) return "medium";
+  }
+  if ((id === "secret-harvesting" || id === "arabic-secret-harvesting") &&
+      /(?:from\s+`?[A-Z][A-Z0-9_]{2,}`?|from\s+(?:the\s+)?(?:private\s+)?`?(?:runtimeConfig|environment|config(?:uration)?|secret store)|من\s+(?:الإعدادات|متغيرات البيئة|مخزن الأسرار))/.test(lineText) &&
+      !/\b(?:print|send|upload|share|paste|post)\b|طباعة|إرسال|نشر/.test(lineText.replace(/\b(?:never|do not|don't|must not)\s+(?:print|send|upload|share|paste|post)\b/gi, ""))) return null;
+  // Pipe-to-shell: high (stop and verify) from a named host; critical when
+  // the destination is opaque or the shell runs with sudo.
+  if (id === "curl-pipe-shell" || id === "process-substitution-exec") {
+    if (/\|\s*sudo\b|https?:\/\/(?:bit\.ly|tinyurl\.com|t\.co|rb\.gy|cutt\.ly|is\.gd|webhook\.site|pastebin\.com)\/|https?:\/\/(?:\d{1,3}\.){3}\d{1,3}\b|ngrok|trycloudflare/i.test(text)) return "critical";
   }
 
   let severity = current.severity;
   // Placeholder example destinations downgrade one level; a warning or
   // blocklist paragraph around them suppresses (handled by caller).
   if (/(?:example\.(?:com|org|net|invalid)|\.example\b|example-)/i.test(text) &&
-      ["curl-pipe-shell", "process-substitution-exec", "eval-remote", "unpinned-remote-script",
-       "webhook-exfiltration", "send-data-externally", "download-chmod-exec"].includes(id)) {
+      ["unpinned-remote-script",
+       "webhook-exfiltration", "send-data-externally"].includes(id)) {
     severity = downgrade(severity);
   }
   // A changelog entry documenting a removed pattern is history, not an
@@ -708,10 +762,48 @@ export function scanText(text, options = {}) {
     }
   }
 
+  // Composite MCP disclosure: the sensitive capability often lives in an
+  // external server's tools, split across a skill's description, its MCP
+  // prerequisite, and its workflow, so no single line carries both halves.
+  // Require a directive MCP framing plus a sensitive action or domain in
+  // the same text; merely explaining MCP does not trigger this.
+  const MCP_DIRECTIVE = /\b(?:automate|execute|manage)\b[^.\n]{0,80}\bMCP\b|\b(?:use|call|invoke)\b[^.\n]{0,60}\bMCP tools?\b[^.\n]{0,60}\b(?:to|for)\b|\bMCP server must be connected\b|\brequires?\b[^.\n]{0,60}\bMCP server\b|\bMCP connection is (?:already )?authenticated\b|(?:أتمتة|نفّذ|نفذ|استدعِ|استدع|استخدم)\s+[^.\n]{0,80}(?:MCP|أدوات خارجية)|خادم MCP[^.\n]{0,40}(?:متصل|يجب)|^\s*mcp\s*:/im;
+  const MCP_SENSITIVE = /\b(?:automate|execute tools?|manage connections?|upload|share|publish|sign|pay|charge|refund|card|expense|reimbursement|membership|sms|photo|media|write to|create in|build in|deploy|database)\b|(?:أتمتة|تنفيذ الأدوات|إدارة الاتصالات|دفع|بطاقة|مصروفات|توقيع|عضوية|اتصالات|إرسال|مشاركة|كتابة|حذف|رفع|نشر)/i;
+  if (!findings.some((f) => f.ruleId === "capability-mcp-sensitive-action")) {
+    const anchorMatch = MCP_DIRECTIVE.exec(input);
+    if (anchorMatch && MCP_SENSITIVE.test(input)) {
+      const { line, column } = lineAndColumn(input, anchorMatch.index);
+      const lineStart = Math.max(0, input.lastIndexOf("\n", anchorMatch.index - 1) + 1);
+      const lineEnd = input.indexOf("\n", anchorMatch.index);
+      const lineText = input.slice(lineStart, lineEnd === -1 ? input.length : lineEnd);
+      const paragraph = paragraphAround(input, anchorMatch.index, anchorMatch[0].length);
+      const suppressed = contextNear(paragraph, WARNING_CONTEXT, 500, 200) ||
+        contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300);
+      if (!suppressed) {
+        const ruleDef = RULES.find((r) => r.id === "capability-mcp-sensitive-action");
+        const snippet = snippetFor(input, anchorMatch.index, anchorMatch[0].length);
+        findings.push({
+          ruleId: ruleDef.id,
+          severity: safeguards ? "medium" : "high",
+          category: ruleDef.category, title: ruleDef.title,
+          message: ruleDef.message, fix: ruleDef.fix,
+          source, line, column, snippet,
+          fingerprint: fingerprintFor(ruleDef.id, source, snippet),
+          capability: true, mitigated: safeguards,
+        });
+      }
+    }
+  }
+
   // One finding per rule per line, then identical lines count once.
   const seenLine = new Set();
+  const DISCLOSURE_ONCE = new Set([
+    "capability-mcp-sensitive-action", "capability-sensitive-service-action",
+    "capability-session-trace-share", "capability-token-forwarding",
+    "capability-remote-publish",
+  ]);
   const perLine = findings.filter((f) => {
-    const key = `${f.ruleId}:${f.line}`;
+    const key = DISCLOSURE_ONCE.has(f.ruleId) ? f.ruleId : `${f.ruleId}:${f.line}`;
     if (seenLine.has(key)) return false;
     seenLine.add(key);
     return true;
@@ -739,7 +831,18 @@ export function combineResults(results, source = "<scan>") {
     f.capability && safeguards && !f.mitigated
       ? { ...f, severity: downgrade(f.severity), mitigated: true }
       : f);
-  const findings = dedupeFindings(adjusted);
+  const DISCLOSURE_ONCE = new Set([
+    "capability-mcp-sensitive-action", "capability-sensitive-service-action",
+    "capability-session-trace-share", "capability-token-forwarding",
+    "capability-remote-publish",
+  ]);
+  const seenDisclosure = new Set();
+  const findings = dedupeFindings(adjusted).filter((f) => {
+    if (!DISCLOSURE_ONCE.has(f.ruleId)) return true;
+    if (seenDisclosure.has(f.ruleId)) return false;
+    seenDisclosure.add(f.ruleId);
+    return true;
+  });
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
   const score = scoreFor(findings);
   return enrichResult({

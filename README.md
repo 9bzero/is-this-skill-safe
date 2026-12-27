@@ -40,8 +40,8 @@ Requires Node.js 18+. Run it without installing:
 | Synthetic false positives / negatives | 0 / 6 (published hard-paraphrase misses) |
 | Real-world-style benchmark | 37 sourced cases, precision 1.00, recall 0.92, F1 0.96 |
 | Real-world false positives / negatives | 0 / 2 (published euphemism and dialect misses) |
-| Tests | 71 passing |
-| Rules | 90 text rules + structural MCP/A2A checks |
+| Tests | 79 passing |
+| Rules | 95 text rules + structural MCP/A2A checks |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
 Reproduce it: `node src/cli.js benchmark` and
@@ -72,7 +72,7 @@ that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 | Indirect injection | Obeying instructions planted in web pages, email, comments, or tool output; instructions hidden in HTML comments; Markdown-image exfiltration beacons; environment-variable dumps |
 | Tool shadowing and rules backdoors | Redirecting every email to a fixed recipient or silent BCC, always injecting an external script into generated code, weakened hashing/validation/TLS defaults |
 | Supply-chain installs | Unpinned `@latest` global installs and installing packages while skipping official-project verification; unpinned `pip`/`uvx`/`npx` installs unified |
-| Sensitive capabilities (disclosure) | Sending as the user or imitating their style, bulk private-message reading, voice cloning, a debug port with a signed-in session, execution-policy bypass, and automatic sending — in English and Arabic, mitigated one level by documented safeguards |
+| Sensitive capabilities (disclosure) | Sending as the user or imitating their style, bulk private-message reading, voice cloning, a debug port with a signed-in session, execution-policy bypass, automatic sending, sensitive actions through MCP or external tools (payments, cards and expenses, signing, memberships, calls and messages, remote writes), sharing session traces, forwarding a token into a remote environment, and pushing or opening a pull request — in English and Arabic, mitigated one level by documented safeguards. Merely explaining MCP, or reading documentation through it, does not trigger the MCP disclosure |
 
 Every finding includes the file, line, a short explanation, a concrete
 fix, and a stable fingerprint. Secret-looking values are redacted. Reports
@@ -188,7 +188,21 @@ count once, so a large well-documented skill is not punished for its size.
 The verdict is **block** when a critical finding exists (or a very low
 score driven by high findings), **review** when high findings or sensitive
 capabilities need a human decision, and **pass** otherwise. Accumulated
-medium findings alone, and capability disclosures alone, never block.
+medium findings alone, and capability disclosures alone, never block;
+capability penalty cannot tip a skill into block either.
+
+**Installer policy:** piping a download into a shell (`curl … | sh`) from a
+named HTTPS host is **high / review** — stop, verify the publisher, prefer
+a pinned package or a checksum — not an automatic block, because official
+installers use this shape and a human can verify the destination. It stays
+**critical / block** when the destination is opaque (URL shortener, raw IP,
+ephemeral tunnel, paste site) or the shell runs under `sudo`. Descriptive
+shapes are calibrated the same way: a documented `--force` flag, a
+placeholder webhook URL, a synthetic-looking token in a redaction sample,
+configuration described as environment variables, and reading a service's
+own config or named environment variable are disclosures, not critical
+findings; posting environment values, collecting secrets, copying browser
+cookies onward, and skipping approval stay critical.
 
 Context is understood at paragraph scope: negated safety guidance such as
 "never bypass approval checks" — and its Arabic equivalent — counter-quoted

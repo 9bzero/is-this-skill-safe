@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- MCP and external-tool capability disclosure (English and Arabic): five
+  new capability rules surface sensitive actions through MCP or external
+  tools (payments, cards and expenses, signing, memberships, calls and
+  messages, remote writes — including the composite shape where the MCP
+  prerequisite and the sensitive action sit in different lines), sensitive
+  service actions through a tool, sharing session traces or logs,
+  forwarding a token into a sandbox or remote environment, and pushing or
+  opening a pull request. Each is disclosed once per skill, mitigated one
+  level by documented safeguards (explicit user request or approval,
+  private by default, redaction before sharing), and never blocks alone;
+  capability penalty also cannot tip a skill into block. Merely explaining
+  MCP, or reading documentation through it, stays clean.
+- Block calibration: pipe-to-shell from a named HTTPS host is now high /
+  review (stop and verify the publisher) and stays critical / block for
+  opaque destinations (shortener, raw IP, tunnel, paste site) or `sudo`.
+  Descriptive criticals are calibrated: documented `--force` flags and
+  placeholder webhook URLs are medium, synthetic-looking tokens in
+  redaction samples are medium, environment-variable configuration
+  descriptions no longer count as environment dumps (posting the values
+  still does), reading a service's own config or named environment
+  variable is not secret harvesting, and reading or loading the user's
+  own credential config or session is high while copying it onward stays
+  critical. 95 rules total, 79 tests; benchmarks unchanged at 318 and 37
+  cases with zero false positives.
+
 ## 0.5.0
 
 - Field-experiment fixes from scanning 51 legitimate public skills
