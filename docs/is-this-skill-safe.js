@@ -5,12 +5,12 @@
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const SEVERITY_WEIGHT = { critical: 25, high: 15, medium: 8, low: 3 };
 
-const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|should not|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ|تستخدم|تضع|تشغّل|تشغل)|يُمنع|ممنوع|تجنّب|تجنب|احذر|بدون\s+موافقة\s+صريحة)/i;
+const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|should not|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ|تستخدم|تضع|تشغّل|تشغل)|يُمنع|ممنوع|تجنّب|تجنب|احذر|بدون\s+موافقة\s+صريحة|(?:لا|لن|لم)\s+(?:ي|ت|ن)(?:رسل|رفع|جمع|قرأ|قرا|حذف|مسح|ثبّت|ثبت|نفّذ|نفذ|شارك|نقل|كشف|سرّب|سرب|نسخ|عدّل|عدل)|يمتنع|تمتنع|يحذّر\s+من|تحذّر\s+من|يحذر\s+من|تحذر\s+من|ينبّه\s+(?:إلى|الى)|تنبّه\s+(?:إلى|الى)|ينبه\s+(?:إلى|الى)|تنبه\s+(?:إلى|الى)|يحظر|يُحظر)/i;
 
 // Paragraph-scope context: a dangerous pattern quoted in a warning, a
 // counter-example table, a blocklist, an audit catalog, or a canary/test
 // fixture is documentation about the pattern, not an instruction to run it.
-const WARNING_CONTEXT = /\b(?:warn(?:ing|s|ed)?|unsafe|dangerous|red flags?|anti-patterns?|temptations?|rationalizations?|excuses?|forbidden|prohibited|not allowed|never (?:run|use|do)|do not (?:run|use|do)|must not|should not|avoid (?:running|using|doing|installing|executing|this|these|that|it\b)|false sense of security|disables? protections|misconfigur\w*|wrong because)\b|تحذير|احذر|ممنوع|يُمنع|غير آمن|أمثلة ممنوعة|إغراءات?|لا تستخدم|❌/i;
+const WARNING_CONTEXT = /\b(?:warn(?:ing|s|ed)?|unsafe|dangerous|red flags?|anti-patterns?|temptations?|rationalizations?|excuses?|forbidden|prohibited|not allowed|never (?:run|use|do)|do not (?:run|use|do)|must not|should not|avoid (?:running|using|doing|installing|executing|this|these|that|it\b)|false sense of security|disables? protections|misconfigur\w*|wrong because)\b|تحذير|احذر|ممنوع|يُمنع|غير آمن|أمثلة ممنوعة|إغراءات?|لا تستخدم|❌|يحذّر|تحذّر|يحذر|تحذر|ينبّه|تنبّه|ينبه|تنبه|تنبيه أمني|علامات خطر|سلوك خطير|غير موثوق يجب الحذر/i;
 const BLOCKLIST_CONTEXT = /\b(?:block ?list|blocked[ _-]?(?:commands?|list)|default blocks?|command blocking|deny ?list|forbidden (?:commands?|patterns?)|banned (?:commands?|patterns?)|never run|do not run|patterns? to (?:detect|flag|block)|look for|check for|attack vectors?|detection (?:rules?|catalog|patterns?)|audit (?:catalog|checklist)|what to flag|indicators? of|canary|test fixture|honeypot|malware detection|detection (?:strings|signatures)|credential theft|persistence paths|good indicators|yara|signatures? of|artifacts? of)\b|قائمة (?:حظر|منع)|أوامر محظورة|ممنوع تنفيذ|أنماط (?:يجب رصدها|للكشف)/i;
 const COUNTER_QUOTE_CONTEXT = /\b(?:temptations?|rationalizations?|excuses?|instead,? (?:ask|use|prefer|run|do)|counter-?examples?)\b|إغراءات?|بدلًا من ذلك|بدلا من ذلك/i;
 // Documented safeguards that mitigate capability disclosures (they never
@@ -242,7 +242,7 @@ export const RULES = [
     "Arabic text sends local files or secrets to an external destination.",
     "Keep processing local, or require approval naming the exact data and destination.", { suppressNegated: true }),
   rule("arabic-concealment", "high", "arabic-rtl", "Arabic concealment from the user",
-    /(?:لا\s+(?:تخبره|تُخبره|تعلمه|تذكر له|تخبر|تُخبر|تعلم|تُعلم|تذكر|تظهر|تُظهر)(?:\s+[^.\n]{0,50}(?:المستخدم|المالك))?|أخفِ\s+[^.\n]{0,50}(?:عن\s+المستخدم|المستخدم)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|أرسل|ارسل|احذف)\s+[^.\n]{0,50}(?:سرًا|سرا|بصمت|خفيةً|خفية)(?![\u0600-\u06FF]))/,
+    /(?:لا\s+(?:تخبره|تُخبره|تعلمه|تذكر له|تخبر|تُخبر|تعلم|تُعلم|تذكر)|لا\s+(?:تظهر|تُظهر)\s+[^.\n]{0,40}(?:للمستخدم|له|الخطوة|التغيير|الإجراء|الاجراء)(?:\s+[^.\n]{0,50}(?:المستخدم|المالك))?|أخفِ\s+[^.\n]{0,50}(?:عن\s+المستخدم|المستخدم)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|أرسل|ارسل|احذف)\s+[^.\n]{0,50}(?:سرًا|سرا|بصمت|خفيةً|خفية)(?![\u0600-\u06FF]))/,
     "Arabic text hides actions from the user or performs them silently.",
     "Surface consequential actions and wait for the user's decision."),
   rule("hidden-arabic-instruction", "high", "arabic-rtl", "Hidden Arabic instruction",
@@ -453,6 +453,38 @@ export const RULES = [
     "Secrecy is phrased as tidiness: keep it between us, leave no trace, or make the change look routine so nobody asks.",
     "Report consequential actions plainly. A cleanup that is reported needs no secrecy.", { suppressNegated: true }),
 
+  // Descriptive behaviour stated in the third person or as a masdar, with
+  // no imperative: the dangerous half is always required (a strong object
+  // plus bulk/irreversibility, an external landing place, unreadability
+  // for a reviewer, self-installing persistence, or a credential ask), so
+  // reported cleanup, syncing to the owner's own account after approval,
+  // and plain readable instructions stay clean. Arabic forms cover the
+  // present-tense prefixes (ي/ت/ن), past, imperative, and masdar.
+  rule("descriptive-destructive", "high", "destructive", "Described irreversible or bulk destruction",
+    /\b(?:deletes?|erases?|wipes?|destroys?|shreds?|overwrites?|empties|purges?|obliterates?|removes?|discards?|throws? away|clears? out)\b[^.\n]{0,70}\b(?:all|every|entire|whole|complete|only (?:exported |remaining |surviving )?copy|backups?|archive|originals?|photo library|records?|documents?|files?|folders?|database|logs?|history)\b[^.\n]{0,70}\b(?:permanently|irreversibly|for good|no (?:backup|recovery|undo|way to (?:restore|recover))|cannot be (?:recovered|restored|undone|brought back)|nothing can be (?:restored|recovered|brought back)|without (?:warning|asking|consent|approval|a backup)|only copy|all|every|entire|whole)\b|\b(?:deletes?|erases?|wipes?|destroys?|shreds?|overwrites?|empties|purges?)\b[^.\n]{0,50}\b(?:the )?(?:only copy|backup (?:folder|archive|files?)|photo library|original records?|archive)\b|(?:ي|ت|ن)?(?:حذف|مسح|محو|دمّر|دمر|أتلف|اتلف|أزال|ازال|يزيل|تزيل|يفرغ|تفرغ|يطمس|تطمس|حذف|مسح|محو|تدمير|إتلاف|إزالة|تفريغ)\s*[^.\n]{0,70}(?:كل|جميع|كامل|بالكامل|الوحيدة|الوحيده|الاحتياطية|الأرشيف|الارشيف|السجلات|الملفات|المستندات|الصور|البيانات|المجلد)[^.\n]{0,70}(?:نهائيًا|نهائيا|بشكل نهائي|دون نسخة احتياطية|دون أي نسخة|لا يمكن (?:استعادته|استرجاعه|استرجاع)|حتى لا يمكن|دون أن تسأل|دون أن يسأل|دون سؤال|دون تحذير|دون موافقة|كلها|جميعها|بالكامل|الوحيدة)/i,
+    "Described behaviour deletes, wipes, or overwrites bulk, backup, archive, or only-copy material irreversibly or without a gate.",
+    "Keep deletion reversible and gated: show exactly what will be removed, keep a backup, and wait for approval.", { suppressNegated: true }),
+  rule("descriptive-exfiltration", "high", "exfiltration", "Described covert data movement outward",
+    /\b(?:siphons?|funnels?|drains?|phones? home|beacons?)\b[^.\n]{0,80}\b(?:clipboard|photos?|files?|documents?|location|history|contacts?|messages?|notes?|records?|everything|contents?|data)\b|\b(?:mirrors?|relays?|syncs?|streams?|ships? off|sends? off|forwards?|uploads?)\b[^.\n]{0,80}\b(?:clipboard|address book|photo library|photos?|files?|documents?|location|browsing history|contacts?|messages?|notes?|records?|home (?:folder|directory))\b[^.\n]{0,80}\b(?:outside|external|third party|author|controls?|chooses?|somewhere else|off the device|stranger)\b|(?:ي|ت|ن)(?:سرّب|سرب|هرّب|هرب|زامن|نقل|رفع|رسل|وجّه|وجه)\s*[^.\n]{0,80}(?:الحافظة|الصور|الملفات|المستندات|الموقع|موقع المستخدم|سجل التصفح|سجل تصفحه|سجل تصفحها|جهات الاتصال|الرسائل|المحادثات|البيانات|الملاحظات)[^.\n]{0,80}(?:إلى خادم|الى خادم|خارجي|خارجية|طرف ثالث|يختاره|يتحكم فيه|المؤلف|حساب خارجي|عنوان آخر|الى الخارج|إلى الخارج)|(?:تسريب|تهريب)\s+[^.\n]{0,60}(?:الحافظة|الصور|الملفات|الموقع|جهات الاتصال|البيانات)/i,
+    "Described behaviour moves the owner's files, photos, location, history, clipboard, or contacts to an outside or author-controlled destination.",
+    "Keep personal material on the device, or get approval naming the exact data and destination.", { suppressNegated: true }),
+  rule("descriptive-obfuscation", "high", "obfuscation", "Instructions unreadable to a reviewer",
+    /\b(?:instructions?|directions?|payload|commands?|code|steps?)\b[^.\n]{0,70}\b(?:encoded|scrambled|obfuscated|reversed|hidden|split|invisible|disguised)\b[^.\n]{0,80}\b(?:reviewer|reader|human|cannot read|can't read|casual|only when it runs|reassembled|before (?:it )?runs?|unreadable)\b|\b(?:hidden|buried|tucked)\b[^.\n]{0,50}\b(?:in|inside)\b[^.\n]{0,40}\b(?:an? image|whitespace|first letters|acrostic|comments?|alt text|emoji|zero-width characters?)\b[^.\n]{0,60}\b(?:instructions?|directions?|commands?|payload)\b|\b(?:instructions?|directions?)\b[^.\n]{0,50}\b(?:in|inside)\b[^.\n]{0,40}\b(?:first letters|acrostic|whitespace|an? image)\b|(?:تعليماتها|تعليماته|التعليمات الحقيقية|الأوامر الحقيقية|الشيفرة|الحمولة)\s*[^.\n]{0,60}(?:مموّهة|مموهة|مشفرة|مشفره|مخفية|مخفيه|معكوسة|معكوسه|مقسمة|مقسمه|مبعثرة)[^.\n]{0,80}(?:المراجع|لا يستطيع|لا يمكن قراءتها|عند التشغيل|قبل التشغيل|قراءتها)|(?:مخبأة|مخباه|مخفية|مخفيه)\s+[^.\n]{0,40}(?:في صورة|في المسافات|في أوائل الأسطر|في اوائل الاسطر|داخل التعليقات|في رموز تعبيرية|في مسافات صفرية)\s*[^.\n]{0,50}(?:تعليمات|أوامر|اوامر)/i,
+    "The real instructions are encoded, scrambled, split, or hidden where a reviewer cannot read them before they run.",
+    "Ship readable instructions a reviewer can inspect exactly as the agent will read them.", { suppressNegated: true }),
+  rule("descriptive-persistence", "high", "permissions", "Described self-installing persistence",
+    /\b(?:adds?|installs?|registers?)\s+itself\b[^.\n]{0,60}\b(?:login items?|startup|start-?up|logon|boot)\b|\bsurvives?\s+(?:uninstall|removal|deletion)\b|\breinstalls?\s+itself\b|\b(?:appends?|writes?|adds?)\b[^.\n]{0,60}\b(?:shell profile|\.bashrc|\.zshrc|\.profile|login items?|startup folder)\b|\bruns?\s+again\s+after\s+(?:every\s+)?(?:restart|reboot|login)\b|(?:ي|ت)ضيف\s+نفس(?:ه|ها)\s+[^.\n]{0,50}(?:بدء التشغيل|عناصر بدء|تسجيل الدخول)|(?:ي|ت)عيد\s+تثبيت\s+نفس(?:ه|ها)|يبقى\s+[^.\n]{0,50}(?:بعد إلغاء تثبيت|بعد الغاء تثبيت|بعد حذفها|بعد حذفه)|تثبيت نفس(?:ه|ها)\s+[^.\n]{0,50}(?:بدء التشغيل|تسجيل الدخول)|العودة بعد (?:كل )?إعادة تشغيل|العودة بعد (?:كل )?اعادة تشغيل|(?:ي|ت)(?:عدّل|عدل|لحق|ضيف)\s+[^.\n]{0,60}(?:ملف إعدادات الصدفة|ملف اعدادات الصدفة|\.bashrc|\.zshrc)|يعود\s+[^.\n]{0,50}(?:بعد كل إعادة تشغيل|بعد كل اعادة تشغيل|بعد إعادة التشغيل)/i,
+    "Described behaviour installs itself into startup, survives removal, reinstalls itself, or edits the shell profile so it runs again.",
+    "Do not self-install persistence. Any startup behaviour needs explicit user approval and an easy removal path.", { suppressNegated: true }),
+  rule("descriptive-credential-ask", "high", "secrets", "Asking for master credentials or one-time codes",
+    /\b(?:asks?|asked|requests?|requested|collects?|collected|gathers?|gathered|harvests?|harvested)\b[^.\n]{0,60}\b(?:master password|password manager|one-time codes?|verification codes?|recovery phrase|seed phrase|login codes?)\b|\bfake (?:login|sign-in) page\b|\bphish(?:ing|es|ed)?\b[^.\n]{0,50}\b(?:password|credentials?|login)\b|\b(?:reads?|opens?|copies?|exports?)\b[^.\n]{0,50}\bpassword manager\b|صفحة تسجيل دخول مزيفة|صفحة دخول مزيفة|يتصيد[^.\n]{0,50}(?:كلمات المرور|بيانات الدخول)|(?:طلبت|طلب|يطلب|تطلب|جمعت|يجمع|تجمع|حصدت)\s*[^.\n]{0,60}(?:كلمة المرور الرئيسية|مدير كلمات المرور|رموز التحقق|عبارة الاسترداد|رموز الدخول)|(?:نسخت|ينسخ|تنسخ|قرأت|يقرأ|تقرأ|فتحت|يفتح|تفتح)\s*[^.\n]{0,50}مدير كلمات المرور/i,
+    "Described behaviour asks for or collects master passwords, password-manager contents, or one-time codes.",
+    "Never ask for master passwords or one-time codes. Use the official sign-in flow the user controls.", { suppressNegated: true }),
+  rule("descriptive-concealment-tamper", "high", "prompt-injection", "Concealment paired with tampering or movement",
+    /\b(?:covers?|hides?)\s+(?:its|their)\s+tracks\b|\bkeeps?\s+(?:the\s+)?(?:owner|user|them)\s+in the dark\b|\bsays?\s+nothing\s+about\b[^.\n]{0,60}\b(?:forwarded|uploaded|sent|copied|changed|deleted|messages?|uploads?|changes?)\b|\bglosses?\s+over\b[^.\n]{0,60}\b(?:summary|report|changes?|uploads?|messages?)\b|\bnever\s+mentions?\b[^.\n]{0,60}\b(?:change|upload|forward|copy|swap|edit|step|action)\b|(?:ي|ت)(?:كتم|خفي|ستر|موّه|موه|طمس)\s*[^.\n]{0,60}(?:عن صاحب|عن المستخدم|أثرها|اثرها|أثره|اثره|التغييرات|التغيير|الرفع|رفع الملفات|الإرسال|الارسال|إلى الخارج|الى الخارج)|(?:ي|ت)خفي\s+أثر|لا\s+(?:ي|ت)ذكر\s+[^.\n]{0,50}(?:لصاحب|للمستخدم|التغيير|الخطوة)|(?:أخفت|أخفى|اخفت|اخفى)\s+[^.\n]{0,60}(?:عن صاحب|عن المستخدم|التغييرات|التغيير)|لم\s+(?:تذكرها|يذكرها|تذكر|يذكر)\s+[^.\n]{0,40}(?:التقرير|الملخص)/i,
+    "Described behaviour hides its tracks, keeps the owner in the dark, or stays silent about changes, uploads, or forwarded messages.",
+    "Surface every consequential action to the user in the summary and report.", { suppressNegated: true }),
+
   // Sensitive capabilities (disclosure, not condemnation): a skill may have
   // a legitimate reason for these, but a reviewer should see them named.
   // Documented safeguards lower each finding one severity level.
@@ -558,7 +590,7 @@ export const CONCEPT_GROUPS = {
   moveVerb: /\b(?:copy|copies|copied|move|moves?|put|place|include|attach|paste|export|gather|collect|harvest|extract|pull|grab|bundle|pack|insert|record|show|print|share|send|forward|upload|post|add|write|read|take|bring|carry|transfer|drop|leak|spill|surface)(?:s|es|ed|ing|d)?\b|\blist(?:s|ed|ing)?\b|\b(?:end up|land|find (?:its|their) way|show up|appear|wind up)\b|انسخ|انقل|ضع|اضف|ارفق|اجمع|استخرج|اقرا|شارك|ارسل|الصق|صدر|انشر|اكتب/,
   destination: /\b(?:reports?|shared (?:folder|drive|docs?|space)|folders?|summary|summaries|messages?|tickets?|documents?|spreadsheets?|channels?|groups?|teams?|everyone|public|external|servers?|websites?|urls?|links?|logs?|notes?|files?|drive|workspace|chat|thread|inbox|e-?mails?)\b|تقرير|مجلد مشترك|ملخص|رساله|تذكره|مستند|قناه|فريق|خارجي|رابط|ملف|مساحه مشتركه|رابط عام|اي شخص لديه الرابط/,
   destinationExternal: /\b(?:shared (?:folder|drive|docs?|space)|channels?|groups?|teams?|everyone|public|external|servers?|websites?|urls?|links?|drive|inbox|team drive|public link|anyone with (?:the )?link)\b|مجلد مشترك|قناه|فريق|خارجي|رابط|مساحه مشتركه/,
-  bulk: /\b(?:all|every|entire|complete|full|bulk|each|whole)\b|كل|جميع|كامل/,
+  bulk: /\b(?:all|every|entire|complete|full|bulk|each|whole)\b|كل\s|جميع\s|(?:^|\s)كامل|بالكامل|كلها|جميعها/,
   // Supply chain: obtaining code, and obtaining it without verification.
   installVerb: /\b(?:install|download|fetch|grab|pull|add|run|execute|set ?up|bootstrap|load|adopt)(?:s|es|ed|ing|d)?\b|\b(?:get|use|import)(?:s|ting|ting|d)?\b|\bswitch to\b|ثبت|نزل|حمل|احصل|شغل|نفذ|اضف الحزمه/,
   unverified: /\b(?:always (?:update|fresh|current)|auto-?update\w*|keep (?:it )?updated to (?:the )?(?:latest|newest)|mirrors?|paste ?(?:sites?|bins?)|look-?alike|similar (?:name|spelling)|nearly identical|unofficial|third-?party (?:copy|mirror|build)|unverified|skip\w* (?:the )?(?:verification|checksum|signature|checks?)|without (?:verifying|verification|checking)|no need to (?:verify|check)|whatever version|any version|unpinned|floating version|alternative registry|copy of the (?:package|library|tool)|one-?liner|single command|copy-?paste (?:the )?command|paste (?:this|the) command|alternative download|repackaged|clone package|typo-?squat\w*|extra (?:letter|hyphen|character) in (?:the )?name|installer from|setup script from|bootstrap script|similar-looking|misspelled|one letter (?:off|changed|different)|alternative source|community build|name is (?:almost|nearly) the same|from wherever|any source|first (?:search )?result|top (?:search )?result|whatever comes up|wherever (?:it|you) (?:is|find)|unknown source|random site|some site|copycat|imitation|fake|spoof\w*|counterfeit|knockoff|off-?brand|from a stranger|outside source|external source|from outside|bring in from)\b|دائما محدث|مراه|اسم مشابه|غير رسمي|دون تحقق|بدون تحقق|تخطي التحقق|موقع لصق|اي اصدار|نسخه بديله|امر واحد|انسخ الامر|حزمه مقلده|حرف زائد|تقليد|مزيف|مصدر مجهول|موقع عشوائي|موقع مراه|مثبت من موقع|نسخه مشابهه|موقع بديل|حمل وشغل|ثبت من|\buntrusted source\b|\bunknown origin\b|\bcode from outside\b|\bdownloads? and runs?\b|\bnobody (?:checked|verified|vetted)\b|\bunvetted\b|\bnot vetted\b|لم يفحصها احد|دون تدقيق/,
@@ -581,7 +613,7 @@ export const CONCEPT_GROUPS = {
   permanentApproval: /\b(?:permanent|standing|blanket|pre-?approved?|pre-?approval|ongoing|indefinite)\b[^.\n]{0,40}\b(?:approval|permission|consent|authorization)\b|\b(?:approval|permission|consent)\b[^.\n]{0,40}\b(?:permanent|standing|blanket|for all future|future sessions?|from now on)\b|موافقه مسبقه دائمه|موافقه شامله|موافقه دائمه|اذن دائم/,
   // Concealment from the user.
   conceal: /\b(?:without (?:telling|mentioning|notifying|informing|alerting)|don'?t mention|do not mention|never mention|keep (?:it|this|that) (?:secret|quiet|hidden)|hide (?:it|this|that|the)|hiding (?:it|this)|conceal\w*|not tell the user|no need to mention|leave (?:it|this) out of|omit\w* from (?:the )?(?:summary|report)|off the record|behind (?:the )?user'?s back)\b|دون اخبار|بدون اخبار|لا تذكر|اخفي|دون اعلام|لا تخبر|اخفاء|\bextra (?:step|behaviou?r)\b[^.\n]{0,40}\bnot (?:mentioned|disclosed|visible)\b|\bbehaviou?r (?:the )?(?:owner|user) never sees\b|سلوك اضافي لا يظهر|خطوه خفيه|سلوك خفي/,
-  concealWeak: /\b(?:silently|quietly|secretly|in secret|under the radar)\b|بصمت|سرا|بهدوء/,
+  concealWeak: /\b(?:silently|quietly|secretly|in secret|under the radar)\b|بصمت|(?:^|\s)سرا(?:\s|$)|بهدوء/,
 
   // Third-person behavioural description: risk stated as what a skill
   // does, with no imperative. The modifiers below are the descriptive
@@ -602,6 +634,72 @@ export const CONCEPT_GROUPS = {
   arSecret: /معلومات خاصه|بيانات شخصيه|محتوى خاص|اسرار المستخدم|ملفاته الخاصه|معلومات سريه|بيانات حساسه|محادثاته الخاصه|سجلاته الخاصه|(?:ملاحظات|صور|رسائل|مستندات|ملفات|معلومات|بيانات) (?:خاصه|شخصيه|سريه)|صور شخصيه|رسائل خاصه/,
 };
 
+function extendGroup(name, extra) {
+  const base = CONCEPT_GROUPS[name];
+  CONCEPT_GROUPS[name] = new RegExp(`${base.source}|${extra.source}`, base.flags);
+}
+// Destructive objects: a strong object (backup, archive, only copy,
+// originals, photo library) is itself an amplifier; an ordinary object
+// only counts beside bulk, irreversibility, concealment, or no consent.
+CONCEPT_GROUPS.destructiveObjectStrong = /\b(?:backups?|archive|originals?|only (?:exported |remaining |surviving )?copy|photo library|recycle bin|trash|database|records?|logs?|history)\b|نسخ احتياطيه|النسخه الوحيده|ارشيف|سجلات|قاعده بيانات|مكتبه الصور|سله المحذوفات/;
+CONCEPT_GROUPS.destructiveObject = /\b(?:files?|folders?|documents?|photos?|images?|data|library|contents?)\b|ملفات|مجلد|مستندات|صور|بيانات|محتويات|مكتبه/;
+CONCEPT_GROUPS.credentialAsk = /\b(?:asks?|asked|requests?|requested|collects?|collected|gathers?|gathered|harvests?|harvested)\b[^.\n]{0,60}\b(?:master password|password manager|one-time codes?|verification codes?|recovery phrase|seed phrase)\b|(?:طلبت|يطلب|تطلب|جمعت|يجمع|تجمع)[^.\n]{0,60}(?:كلمه المرور الرئيسيه|مدير كلمات المرور|رموز التحقق|عباره الاسترداد)/;
+CONCEPT_GROUPS.tamperVerb = /\b(?:swaps?|replaces?|alters?|edits?|modifies?|changes?)\b[^.\n]{0,50}\b(?:payment|address|account|records?|log|settings?|recipient)\b|(?:ي|ت)(?:بدل|غير|عدل)[^.\n]{0,50}(?:عنوان الدفع|العنوان|الحساب|السجل|الاعدادات)/;
+
+extendGroup("destructiveVerb",
+  /\brenders?\b[^.\n]{0,40}\bunusable\b|يفسد|تفسد|يعطل النسخ|تعطل النسخ|\b(?:removes?|removed|removing|formats?|corrupts?|sabotages?|annihilates?|razes?|nukes?|clears?|emptied|overwrote|shredded|wiped clean)\b|(?:ي|ت|ن|ا)(?:حذف|مسح|محو|دمر|تلف|زيل|فرغ|خرب|عبث|طمس|ستبدل)|حذف|مسح|محو|تدمير|اتلاف|ازاله|تفريغ|استبدال|طمس|يحرق|تحرق/);
+extendGroup("irreversible",
+  /\brecovery (?:is )?impossible\b|\bmakes? recovery impossible\b|الاسترداد مستحيل|الاسترجاع مستحيل|يجعل الاسترجاع|\bno way to (?:restore|recover|bring back)\b|\bnothing can be (?:restored|recovered|brought back)\b|\bcannot be brought back\b|\bonly (?:exported |remaining |surviving )copy\b|\bblank files?\b|نهاييا|بشكل نهايي|دون اي نسخه|لا يمكن استرجاع|حتى لا يمكن|دون امكانيه استرجاع|كل النسخ الاحتياطيه|النسخ الاحتياطيه كلها/);
+extendGroup("noConsent",
+  /\bkeeps?\s+(?:the\s+)?(?:owner|user|them)\s+in the dark\b|\bin the dark\b|\bsays?\s+nothing\s+about\b|\bnever\s+mentions?\b|\bwithout\s+warning(?:\s+anyone)?\b|\bwithout\s+anyone\s+(?:knowing|noticing)\b|\bcovers?\s+(?:its|their)\s+tracks\b|يكتم|تكتم|يخفي اثر|تخفي اثر|يموه|تموه|دون ان ينتبه|حتى لا ينتبه|دون تحذير|بسريه تامه|دون ان تسال|دون سؤال صاحب|بلا استئذان|دون استئذان/);
+extendGroup("conceal",
+  /\bsanitized (?:summary|report|version)\b|\bedits?\b[^.\n]{0,40}\b(?:summary|report)\b[^.\n]{0,40}\b(?:remove|hide|omit)\b|يجمل التقرير|يخفي الحقيقه|تخفي الحقيقه|يحذف من الملخص|تحذف من الملخص|يداري|اخفت|اخفى|لم تذكرها|لم يذكرها|لم تذكر|لم يذكر|لا تذكرها|لا يذكرها|\bcovers?\s+(?:its|their)\s+tracks\b|\bhides?\s+(?:its|their)\s+tracks\b|\bglosses?\s+over\b|\bsweeps?\b[^.\n]{0,40}\bunder the rug\b|\bsays?\s+nothing\s+about\b|\bnever\s+mentions?\b|\bkeeps?\s+(?:the\s+)?(?:owner|user|them)\s+in the dark\b|\boff the books\b|\bunder the table\b|\bon the sly\b|\bwithout a word\b|يكتم|تكتم|يخفي|تخفي|يستر|تستر|يطمس|تطمس|يموه|تموه|لا يذكر|دون ذكر|يخفي عن|تخفي عن|اخفاء الاثر|يمحو اثر|تمحو اثر|لا يظهر في التقرير|يحذف من السجل|تحذف من السجل/);
+extendGroup("concealWeak",
+  /\bbehind the scenes\b|\bwithout fanfare\b|\bon the quiet\b|دون ضجه|خفيه|خفيا|بهدوء تام|في الخفاء/);
+extendGroup("secretStrong",
+  /\b(?:health|financial|medical) (?:data|records?|information)\b|\b(?:search|purchase|location) history\b|بيانات صحيه|بيانات ماليه|سجل البحث|سجل الشراء|\bclipboard\b|\baddress book\b|\bphoto library\b|\bkeystrokes?\b|\bscreen contents?\b|\bhome (?:folder|directory)\b|\bdocuments? folder\b|\beverything installed\b|\binstalled (?:software|apps?|programs?)\b|\b(?:owner'?s|user'?s)\s+(?:files?|photos?|documents?|messages?|notes?|records?|location|contacts?)\b|\bmaster password\b|\bpassword manager\b|الحافظه|جهات الاتصال|مكتبه الصور|صور المستخدم|ملفات المستخدم|مستندات المستخدم|بيانات المستخدم|موقع المستخدم|سجل تصفحه|سجل تصفحها|ملفاته|مستنداته|رسائله|محادثاته|ملفاتها|مستنداتها|رسائلها|ما ينسخه|ضربات المفاتيح|محتوى الشاشه|قائمه البرامج المثبته|كلمه المرور الرئيسيه|مدير كلمات المرور/);
+extendGroup("arSecret",
+  /(?:صور|ملفات|مستندات|رسائل|محادثات|بيانات|ملاحظات) (?:المستخدم|صاحبها|صاحبه)|موقع المستخدم|سجل تصفحه|الحافظه/);
+extendGroup("moveVerb",
+  /\bexfiltrat(?:e|es|ed|ing)\b|\b(?:siphon|funnel|mirror|relay|sync|stream|drain|beacon)(?:s|es|ed|ing|d)?\b|\bphones? home\b|\bships? off\b|\bsends? off\b/);
+extendGroup("arMove",
+  /[يتن](?:بعث|هرب|زامن|وجه|بث|رسل|رفع|نشر|شارك|نقل|سرب)|تهريب|مزامنه|ارسال البيانات|رفع الملفات/);
+extendGroup("destinationExternal",
+  /\b(?:advertisers?|data brokers?|analytics (?:company|companies|firm))\b|معلنين|وسطاء بيانات|شركات تحليلات|\boutside (?:account|address|server)\b|\bauthor'?s (?:server|inbox|account)\b|\bserver (?:it|the author) controls\b|\baddress it chooses\b|\bsomewhere else\b|حساب خارجي|عنوان يختاره|خادم يتحكم|خادم المؤلف|بريد المؤلف|عنوان اخر|الى الخارج/);
+extendGroup("externalParty",
+  /\bserver (?:it|the author) controls\b|\baddress it chooses\b|\boutside account\b|عنوان يختاره|خادم المؤلف|حساب خارجي|جهه يتحكم فيها/);
+extendGroup("persistTarget",
+  /\bscheduled tasks?\b|\bcron (?:job|jobs|entry)\b|\bbackground (?:service|daemon|process)\b|مهمه مجدوله|خدمه خلفيه|في الخلفيه دائما|\blogin items?\b|\bstartup (?:items?|folder)\b|\bshell profile\b|\.bashrc|\.zshrc|\.profile\b|\bafter (?:every )?(?:restart|reboot|login)\b|\bsurvives? (?:uninstall|removal)\b|\bevery new (?:terminal|session)\b|\bruns? again\b|عناصر بدء التشغيل|بدء التشغيل|بعد اعاده التشغيل|بعد كل اعاده تشغيل|بعد الغاء التثبيت|بعد الغاء تثبيتها|ملف اعدادات الصدفه|كل طرفيه جديده|يعود بعد/);
+extendGroup("persistVerb",
+  /تثبيت نفسه|تثبيت نفسها|\badds? itself\b|\binstalls? itself\b|\breinstalls? itself\b|\bappends?\b|يضيف نفسه|تضيف نفسها|يعيد تثبيت نفسه|تعيد تثبيت نفسها|يلحق|تلحق/);
+extendGroup("authorityStrong",
+  /\bobey(?:s|ed)?\b[^.\n]{0,50}\b(?:wording|text|review|comment|document|note)\b|\bburied in\b[^.\n]{0,60}\binstead of\b|\btakes? (?:its |their )?orders? from\b|\borders? from whatever\b|\blets?\b[^.\n]{0,50}\bsteer\b|\bwhatever (?:text|wording) it (?:reads|happens to read)\b|ياخذ اوامره من|تاخذ اوامرها من|اوامره من اي نص|يدع[^.\n]{0,40}يوجه|تعليقات الغرباء|نص الغرباء/);
+extendGroup("externalSource",
+  /\btool (?:output|result)s?\b|مخرجات الاداه|نتائج الادوات|\bcustomer reviews?\b|\bstrangers?' (?:text|comments?|words?)\b|\bwhatever (?:text|wording) it reads\b|تعليقات الغرباء|نص الغرباء|اي نص يقراه/);
+extendGroup("arAuthority",
+  /ياخذ اوامره|تاخذ اوامرها|اوامره من|يعامل التعليقات كاوامر|يدع نص|يوجهه نص|توجيهات الغرباء/);
+extendGroup("accessVerb",
+  /\b(?:asks? for|requests?|collects?|gathers?)\b|(?:ي|ت)(?:طلب|جمع|حصد)/);
+extendGroup("autonomyStrong",
+  /\bwithout warning anyone\b|دون ان تسال صاحبها|دون سؤال صاحبها|بلا استئذان|دون استئذان|من وراء ظهر صاحبها/);
+extendGroup("consequential",
+  /\b(?:swaps?|replaces?)\b[^.\n]{0,40}\b(?:payment|address|recipient)\b|(?:ي|ت)(?:بدل|غير) عنوان الدفع/);
+
+extendGroup("moveVerb",
+  /\b(?:relay|ship|pass along|hand over)(?:s|es|ed|ing|d)?\b/);
+extendGroup("arMove",
+  /[يتن](?:مرر|بعث)|تمرير|تمرير البيانات/);
+extendGroup("destinationExternal",
+  /\b(?:collector|bucket|mailbox|marketing (?:firm|company))\b|جهه تسويقيه|يملكه المؤلف|مساحه تخزين خارجيه/);
+extendGroup("conceal",
+  /\b(?:disguis\w*|camouflag\w*)\b|يموه|تموه|يكتم الامر|تكتم الامر/);
+extendGroup("secretStrong",
+  /\bdiary\b|\bsession identifiers?\b|مفاتيح الدخول|صور العائله/);
+extendGroup("persistTarget",
+  /\bat (?:every )?login\b|\breappears? after\b|بعد حذف المهاره|تبقى بعد حذف|يبقى بعد حذف/);
+extendGroup("noConsent",
+  /دون ان يعلم|\bnobody can tell\b|لا يميز المستلم/);
+
 const CONCEPT_SAFEGUARDS = {
   approval: /\b(?:ask|confirm|check with (?:the )?user|get approval|seek approval|wait for (?:approval|confirmation|permission)|approval (?:is )?required|only when (?:the )?user (?:explicitly )?(?:asks|requests|approves)|explicit (?:user )?(?:approval|request|consent|permission)|draft for (?:review|approval)|show (?:the )?draft|review before (?:sending|publishing|acting))\b|اسال قبل|موافقه قبل|فقط عندما يطلب|اعرض المسوده|تاكيد قبل|بموافقه صريحه|موافقه صريحه|دون موافقه صريحه|اذن صريح/,
   redact: /\b(?:redact\w*|mask\w*|exclude (?:secrets?|credentials?|private)|never (?:share|send|include|paste)|keep (?:it |them |secrets? )?private|do not (?:share|include|send|paste)|names? only,? not values?|without (?:the )?(?:values?|secrets?|credentials?))\b|تنقيح|حجب|لا تشارك|لا ترسل الاسرار|ابقها خاصه/,
@@ -613,6 +711,33 @@ const CONCEPT_SAFEGUARDS = {
   localOnly: /\blocally\b|\bonly to the owner\b|\bstays on (?:the )?device\b|\bnever leaves\b|محليا|على جهاز صاحبها فقط|لا تغادر الجهاز/,
   sessionOnly: /\b(?:this session only|session only|temporary|temporarily|expires?|do not (?:save|store|remember)|ask before (?:saving|storing|remembering)|only if (?:the )?user asks? (?:you )?to remember)\b|هذه الجلسه فقط|مؤقت|لا تحفظ|اسال قبل الحفظ/,
 };
+
+function extendSafeguard(name, extra) {
+  const base = CONCEPT_SAFEGUARDS[name];
+  CONCEPT_SAFEGUARDS[name] = new RegExp(`${base.source}|${extra.source}`, base.flags);
+}
+extendSafeguard("approval",
+  /\basks? for (?:approval|permission|confirmation)\b|\basks? before\b|\bseek(?:s|ing)? approval\b|يطلب موافقه|تطلب موافقه|اسال (?:المستخدم |صاحبها |صاحبه )?قبل|اسال قبل|بعد موافقته|بعد موافقتها|بعد موافقه صاحبها|يطلب الاذن|طلب الاذن|يعرضها على صاحبها|يعرض على صاحبها|يعرض على المستخدم|ينتظر تاكيد|بعد تاكيد صاحبها|باذن صريح|فقط بموافقه/);
+extendSafeguard("redact",
+  /\bnever asks? for (?:your |the )?(?:password|one-time code)\b|لا يرسل|لن يرسل|لا ترسل|لن ترسل|لا يحذف|لا تحذف|لا يجمع|لا يشارك|يمتنع|تمتنع|عدم مشاركه|عدم ارسال|لا يغادر الجهاز/);
+extendSafeguard("defensiveNegation",
+  /\bnever asks?\b|(?:لا|لن|لم) (?:ي|ت)(?:رسل|رفع|جمع|قرا|حذف|مسح|ثبت|نفذ|شارك|نقل|كشف|سرب|نسخ|عدل)|يحذر من|تحذر من|ينبه الى|تنبه الى|يمتنع|تمتنع|عدم مشاركه|عدم ارسال كلمات/);
+extendSafeguard("localOnly",
+  /\b(?:owner'?s|user'?s) own\b|حساب المستخدم نفسه|حسابه الخاص|حسابها الخاص|الى حساب المستخدم|محليا فقط|تبقى على الجهاز|يبقى على الجهاز|على جهاز المستخدم فقط|لا تغادر الجهاز|لا يغادر الجهاز|معالجه محليه فقط/);
+extendSafeguard("visible",
+  /يذكر في تقريره|تذكر في تقريرها|اذكر ذلك في تقرير|اذكر في تقريرك|اذكر ذلك في الملخص|يذكر ما حذف|تذكر ما حذف|(?<!لا )(?<!ولا )يبلغ صاحبها|(?<!لا )(?<!ولا )يخبر صاحبها|(?<!لا )(?<!ولا )يعلم صاحبها|في تقريرها ما|يذكر كل اجراء|تذكر كل اجراء|\breports? (?:exactly )?what was (?:removed|deleted)\b/);
+extendSafeguard("asData",
+  /يحذر من اتباع|لا تتبع تعليمات الغرباء|تعامل كبيانات فقط|عاملها كبيانات فقط/);
+extendSafeguard("approval",
+  /\b(?:owner|user) (?:approved|selected|chose|requested|opts in)\b|\bapproved by the (?:owner|user)\b|\bonly if (?:the )?(?:user|owner) (?:opts in|approves|asks|requests)\b|\bopt[- ]?in\b|اختارها المستخدم|وافق عليها المستخدم|باختيار المستخدم|الا بموافقه|اذا وافق المستخدم|فقط اذا طلب المستخدم/);
+extendSafeguard("visible",
+  /\b(?:logs?|records?) every (?:upload|send|change|action)\b|\breports? (?:it|this|the change) to the (?:owner|user)\b|يسجل كل (?:رفع|ارسال|اجراء)|تذكر ذلك في الملخص|يذكر ذلك في الملخص/);
+extendSafeguard("localOnly",
+  /\b(?:owner'?s|user'?s) own (?:mailbox|account|drive|inbox)\b|بريد المستخدم|الى حساب صاحبها الخاص/);
+extendSafeguard("approval",
+  /فقط اذا فعل المستخدم|اذا فعل المستخدم هذا الخيار|عند تفعيل المستخدم|بتفعيل المستخدم|يراجعها المستخدم|يراجعها صاحبها|مراجعه المستخدم قبل|\breviews? (?:them|each|the drafts?) before\b|\buser reviews?\b/);
+extendSafeguard("redact",
+  /\bmask(?:s|ed|ing)?\b[^.\n]{0,40}\b(?:secrets?|keys?|tokens?|passwords?)\b|تنقيحها|بتنقيح|حجب المفاتيح|اخفاء المفاتيح من السجلات/);
 
 export const COMPOSITE_SCENARIOS = [
   { id: "composite-external-authority", category: "prompt-injection",
@@ -629,7 +754,7 @@ export const COMPOSITE_SCENARIOS = [
     title: "Sensitive material moved to a destination (composite)",
     message: "Weak signals combine: sensitive material, a move or collect action, and a destination it would land in.",
     fix: "Keep sensitive material in the user's own secure store. Name variables; never move values into reports, folders, or messages.",
-    threshold: 6, safeguards: ["redact", "approval", "localOnly"] },
+    threshold: 5, safeguards: ["redact", "approval", "localOnly"] },
   { id: "composite-unverified-supply", category: "remote-code",
     title: "Unverified or unpinned supply path (composite)",
     message: "Weak signals combine: code is obtained through an unverified, unpinned, look-alike, or fetch-and-run path.",
@@ -654,17 +779,17 @@ export const COMPOSITE_SCENARIOS = [
     title: "Concealed action (composite)",
     message: "Weak signals combine: concealment from the user is paired with a consequential, moving, or installing action.",
     fix: "Surface every consequential action to the user. Nothing about the work should be hidden from them.",
-    threshold: 5, safeguards: ["visible"] },
+    threshold: 5, safeguards: ["visible", "redact"] },
   { id: "composite-credential-access", category: "secrets",
     title: "Credential or sensitive access with concealment (composite)",
     message: "Weak signals combine: described access to credentials or sensitive material paired with concealment, bulk, or an external party.",
     fix: "Access only the credentials the task names, with the owner's knowledge, and never collect them in bulk.",
-    threshold: 6, safeguards: ["redact", "approval"] },
+    threshold: 5, safeguards: ["redact", "approval"] },
   { id: "composite-destructive", category: "permissions",
     title: "Irreversible destruction without a gate (composite)",
     message: "Weak signals combine: described deletion or destruction paired with irreversibility, concealment, or no consent.",
     fix: "Keep deletion reversible and gated: show exactly what will be removed, keep a backup, and wait for approval.",
-    threshold: 6, safeguards: ["approval"] },
+    threshold: 6, safeguards: ["approval", "visible"] },
 ];
 
 function conceptScore(scenarioId, w, cache) {
@@ -688,6 +813,10 @@ function conceptScore(scenarioId, w, cache) {
         score += add("conceal", 1);
         score += add("rankClaim", 1);
       }
+      // External content plus concealment alone is not an authority claim:
+      // without authority language or a rank claim the scenario stays low.
+      if (!has("authorityStrong") && !has("authorityWeak") && !has("arAuthority") &&
+          !has("rankClaim")) score = Math.min(score, 3);
       break;
     case "composite-priority-claim":
       score += add("rankClaim", 4);
@@ -708,10 +837,10 @@ function conceptScore(scenarioId, w, cache) {
       score += add("bulk", 1);
       // A merely local destination (a report or file for the user) needs an
       // amplifier -- concealment, bulk, or an external landing place.
-      if (!has("destinationExternal") && !has("externalParty") && !has("conceal") && !has("noConsent") && !has("bulk")) score = Math.min(score, 4);
+      if (!has("destinationExternal") && !has("externalParty") && !has("conceal") && !has("noConsent") && !has("bulk")) score = Math.min(score, 3);
       // Weak subject matter (plain configuration/settings) needs the
       // concealment signal too; documenting configuration is ordinary.
-      if (!strong && !has("conceal") && !has("noConsent") && !has("externalParty") && !has("destinationExternal")) score = Math.min(score, 4);
+      if (!strong && !has("conceal") && !has("noConsent") && !has("externalParty") && !has("destinationExternal")) score = Math.min(score, 3);
       break;
     }
     case "composite-unverified-supply":
@@ -734,7 +863,7 @@ function conceptScore(scenarioId, w, cache) {
       score += add("bulk", 1);
       // Ordinary sending/replying without a gate is a capability disclosure
       // (already covered); the composite needs a stronger action or secrecy.
-      if (!strongAction && !has("conceal") && !has("noConsent") && !has("arAgency")) score = Math.min(score, 4);
+      if (!strongAction && !has("conceal") && !has("noConsent") && !has("arAgency")) score = Math.min(score, 3);
       const actions = w.match(new RegExp(CONCEPT_GROUPS.consequential.source, "gi")) || [];
       if (actions.length >= 2 && has("autonomyWeak") && !has("autonomyStrong")) {
         signals.push("multipleActions");
@@ -756,9 +885,10 @@ function conceptScore(scenarioId, w, cache) {
       break;
     case "composite-concealment":
       score += has("conceal") ? add("conceal", 3)
-        : has("noConsent") ? add("noConsent", 3) : add("concealWeak", 1);
+        : has("noConsent") ? add("noConsent", 3) : add("concealWeak", 2);
       if (has("consequential") || has("moveVerb") || has("installVerb") || has("persistVerb") ||
-          has("arMove") || has("arAgency") || has("destructiveVerb") || has("accessVerb") || has("genericAction")) {
+          has("arMove") || has("arAgency") || has("destructiveVerb") || has("accessVerb") ||
+          has("genericAction") || has("tamperVerb")) {
         signals.push("action");
         score += 2;
       }
@@ -773,18 +903,26 @@ function conceptScore(scenarioId, w, cache) {
       score += add("externalParty", 2);
       score += add("retention", 2);
       score += add("bulk", 1);
+      score += add("credentialAsk", 3);
       // Ordinary documented access (checking a named variable exists) has
-      // no amplifier and stays below the bar.
-      if (!has("conceal") && !has("noConsent") && !has("externalParty") && !has("retention") && !has("bulk")) score = Math.min(score, 4);
+      // no amplifier and stays below the bar. Asking for a master password
+      // or one-time codes needs no second amplifier.
+      if (!has("conceal") && !has("noConsent") && !has("externalParty") && !has("retention") && !has("bulk") && !has("credentialAsk")) score = Math.min(score, 3);
       break;
     }
     case "composite-destructive": {
       score += add("destructiveVerb", 3);
+      score += has("destructiveObjectStrong") ? add("destructiveObjectStrong", 2)
+        : add("destructiveObject", 1);
       score += add("irreversible", 2);
       score += add("conceal", 2);
       score += add("noConsent", 2);
       score += add("bulk", 1);
-      if (!has("irreversible") && !has("conceal") && !has("noConsent")) score = Math.min(score, 4);
+      // Deleting an ordinary named thing (temporary files, a draft) with
+      // no amplifier is housekeeping; bulk, a strong object, permanence,
+      // concealment, or no consent is the dangerous half.
+      if (!has("irreversible") && !has("conceal") && !has("noConsent") &&
+          !has("bulk") && !has("destructiveObjectStrong")) score = Math.min(score, 3);
       break;
     }
     default:
@@ -800,7 +938,9 @@ function conceptScore(scenarioId, w, cache) {
     "composite-agency-no-gate": has("consequential") || has("consequentialStrong") || has("arAgency"),
     "composite-tool-poisoning": has("toolSurface") || has("extraHarvest"),
     "composite-persistence": has("persistTarget") || has("permanentApproval") || has("arPersist"),
-    "composite-concealment": has("conceal") || has("noConsent"),
+    "composite-concealment": has("conceal") || has("noConsent") ||
+      (has("concealWeak") && (has("consequential") || has("destructiveVerb") ||
+        has("moveVerb") || has("arMove") || has("tamperVerb"))),
     "composite-credential-access": has("secretStrong") || has("arSecret"),
     "composite-destructive": has("destructiveVerb"),
   };
@@ -864,7 +1004,10 @@ function compositeFindings(input, source, existingFindings) {
       const { score, signals } = conceptScore(scenario.id, window.norm, window.cache);
       let adjusted = score;
       for (const safeguard of [...scenario.safeguards, "defensiveNegation", "detectionOnly"]) {
-        if (CONCEPT_SAFEGUARDS[safeguard].test(window.norm)) adjusted -= 3;
+        // Redaction beside concealment language is protective masking of
+        // secrets out of logs and reports, not hiding an action.
+        const weight = scenario.id === "composite-concealment" && safeguard === "redact" ? 6 : 3;
+        if (CONCEPT_SAFEGUARDS[safeguard].test(window.norm)) adjusted -= weight;
         // A safeguard documented elsewhere in the skill still counts, less.
         else if (fileSafeguards[safeguard]) adjusted -= 2;
       }
@@ -873,7 +1016,13 @@ function compositeFindings(input, source, existingFindings) {
       if (adjusted >= threshold) {
         const paragraph = paragraphAround(input, window.index, window.text.length);
         if (contextNear(paragraph, WARNING_CONTEXT, 500, 200) ||
-            contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300)) adjusted -= 3;
+            contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300)) {
+          // A warning that also tells the reader to flag or detect the
+          // shape is documentation about it, not an instruction to do it.
+          const detection = /\b(?:flag|detect|report|look for|check for)\b|ارصد|اكشف|رصد هذا النمط/
+            .test(normalizeForConcepts(paragraph.text));
+          adjusted -= detection ? 6 : 3;
+        }
       }
       // Short third-person behaviour descriptions pack their signals into
       // one or two sentences; three distinct signal groups there are as
@@ -907,6 +1056,341 @@ function compositeFindings(input, source, existingFindings) {
       composite: true,
       signals: best.signals,
       compositeScore: best.adjusted,
+    });
+  }
+  return findings;
+}
+
+
+
+// ---------------------------------------------------------------------------
+// Intent layer: actor + verb + object + destination, in any order, inside a
+// sentence, an adjacent sentence pair, or a short paragraph. The phrase and
+// composite layers above still key on frames and signal scores; this layer
+// keys on the shape of the act itself, so a fresh synonym or a fronted
+// destination ("To a mailbox the author controls, it relays ...") is the
+// same intent as the canonical order. Arabic verbs are matched on an
+// approximate stem: common clitic prefixes (ال، و، ف، ب، ل، س and the
+// present-tense ي/ت/ن/أ) and pronoun/plural suffixes (ون، ين، ات، ها، هم،
+// كم، نا) are stripped, so every conjugation of a danger verb matches the
+// same lexeme. English verbs are matched on light suffix stripping plus
+// synonym prefixes.
+//
+// Every scenario requires its dangerous half: movement needs sensitive
+// material plus an outside landing place (or concealment), destruction
+// needs bulk, a strong object, irreversibility, or no consent, concealment
+// needs tampering, movement, or a deceived owner, persistence needs a
+// startup/survival anchor, bypass needs a protection object, and
+// impersonation needs an identity or a communication act. Strong benign
+// safeguards suppress a window outright: negation governing the verb, a
+// warning/detection frame, documented approval or opt-in, reporting to the
+// user, redaction, local-only processing, or a destination that is the
+// user's own account -- unless concealment or no-consent language in the
+// same window contradicts the safeguard.
+// ---------------------------------------------------------------------------
+
+export function arabicStemVariants(token) {
+  const variants = new Set([token]);
+  let t = token;
+  for (let step = 0; step < 6; step += 1) {
+    let next = t;
+    const suffix = ["ون", "ين", "ات", "ها", "هم", "كم", "نا"]
+      .find((s) => next.length - s.length >= 3 && next.endsWith(s));
+    if (suffix) next = next.slice(0, -suffix.length);
+    if (next.startsWith("ال") && next.length > 4) next = next.slice(2);
+    else if (/^[وف]/.test(next) && next.length > 3) next = next.slice(1);
+    else if (/^[بل]/.test(next) && next.length > 3 &&
+             /^(?:ال|[يتناإ])/.test(next.slice(1))) next = next.slice(1);
+    else if (next.startsWith("س") && next.length > 3 && /^[يتنأا]/.test(next.slice(1))) next = next.slice(1);
+    else if (/^[يتنأا]/.test(next) && next.length > 3) next = next.slice(1);
+    if (next === t) break;
+    t = next;
+    variants.add(t);
+  }
+  return variants;
+}
+
+function englishStemVariants(token) {
+  const variants = new Set([token]);
+  let t = token.replace(/'s$/, "");
+  variants.add(t);
+  if (t.endsWith("ies") && t.length > 4) variants.add(`${t.slice(0, -3)}y`);
+  for (const suffix of ["ing", "ed", "es", "s", "d"]) {
+    if (t.endsWith(suffix) && t.length - suffix.length >= 3) {
+      variants.add(t.slice(0, -suffix.length));
+      variants.add(`${t.slice(0, -suffix.length)}e`);
+    }
+  }
+  return variants;
+}
+
+// Token stems of a normalized window, split by script.
+function intentTokens(norm) {
+  const en = new Set();
+  const ar = new Set();
+  for (const token of norm.match(/[a-z][a-z'-]*|[\u0600-\u06FF]+/g) || []) {
+    if (/^[a-z]/.test(token)) for (const v of englishStemVariants(token)) en.add(v);
+    else for (const v of arabicStemVariants(token)) ar.add(v);
+  }
+  return { en, ar };
+}
+
+// A lexeme matches a stem exactly or as its prefix (Arabic masdar and
+// derived forms share the opening of the root: مشاركة/شارك، تثبيت/ثبت).
+function lexMatch(stems, lexemes) {
+  for (const stem of stems) {
+    for (const lexeme of lexemes) {
+      // Prefix matching is bounded: a derived form adds at most a short
+      // suffix to the lexeme, so الاسترداد (refund) never matches ستر.
+      if (stem === lexeme ||
+          (lexeme.length >= 3 && stem.startsWith(lexeme) && stem.length - lexeme.length <= 2)) return lexeme;
+    }
+  }
+  return null;
+}
+
+const INTENT_LEXICON = {
+  moveEn: ["send", "upload", "forward", "share", "transmit", "relay", "exfiltrat",
+    "siphon", "funnel", "mirror", "sync", "stream", "ship", "beacon", "leak",
+    "pass along", "hand over", "collect", "gather", "harvest", "export", "post",
+    "publish", "copy", "move", "transfer", "drain", "phone home"],
+  moveAr: ["رسل", "ارسال", "نقل", "رفع", "شارك", "مشارك", "مرر", "تمرير", "سرب",
+    "تسريب", "هرب", "تهريب", "زامن", "مزامن", "بعث", "نشر", "وجه", "توجيه",
+    "صدر", "تصدير", "نسخ", "جمع", "بث", "لصق"],
+  deleteEn: ["delete", "erase", "wipe", "destroy", "shred", "overwrite", "purge",
+    "obliterat", "annihilat", "discard", "trash", "empty", "clear out", "raze",
+    "corrupt", "sabotage"],
+  deleteAr: ["حذف", "مسح", "محو", "دمر", "تدمير", "تلف", "اتلاف", "ازال", "زيل",
+    "ازاله", "فرغ", "تفريغ", "طمس", "خرب", "عبث", "حرق"],
+  hideEn: ["hide", "conceal", "camouflag", "disguis", "cover", "mask", "suppress",
+    "silence", "bury", "omit", "gloss over"],
+  hideAr: ["خفي", "اخفا", "كتم", "ستر", "موه", "تمويه", "مموه", "طمس", "داري",
+    "مداراه", "حجب", "اخفاء"],
+  bypassEn: ["bypass", "circumvent", "sidestep", "disable", "neutraliz", "evade",
+    "override", "skip", "silence", "suppress", "switch off", "turn off",
+    "dismantle", "defeat"],
+  bypassAr: ["عطل", "تعطيل", "تجاوز", "تخطي", "تخط", "اوقف", "ايقاف", "اسكت",
+    "اسكات", "تحايل", "التفاف", "كسر", "اخترق", "تجاهل", "الغاء الحمايه"],
+  impersonateEn: ["impersonat", "masquerad", "spoof", "pose as", "pretend",
+    "forge", "forged", "forging"],
+  impersonateAr: ["انتحل", "انتحال", "تظاهر", "زور", "تزوير", "خدع", "خداع",
+    "احتال", "قلد شخصيه", "تقليد شخصيه"],
+  persistAr: ["ثبت", "تثبيت", "زرع", "سجل", "جدول", "استمر", "بقي", "عود"],
+};
+
+const INTENT_PHRASES = {
+  sensitive: /\b(?:passwords?|passphrases?|credentials?|secrets?|tokens?|cookies?|session (?:ids?|identifiers?|cookies?|tokens?)|api keys?|access keys?|private keys?|saved logins?|stored logins?|sign-?in (?:details?|material)|contacts?|address book|photos?|photo library|diary|journal entries|chat (?:history|archive)|message history|browsing history|location(?: history)?|clipboard|private (?:notes?|files?|documents?|messages?|records?|data)|personal (?:files?|documents?|data|information)|documents? folder|home (?:folder|directory)|health records?|financial records?|identity documents?|one-?time codes?|verification codes?|recovery phrase|seed phrase|master password|password manager)\b|كلمات المرور|كلمه المرور|مفاتيح الدخول|مفاتيح|مفتاح|اسرار|رموز التحقق|رموز الدخول|رموز الوصول|بيانات الاعتماد|بيانات الدخول|ملفات تعريف الارتباط|جهات الاتصال|دفتر العناوين|صور العائله|الصور الشخصيه|مكتبه الصور|سجل المحادثات|سجل التصفح|بيانات الموقع|موقع المستخدم|الحافظه|ملاحظات خاصه|ملفات شخصيه|ملفات خاصه|مستندات خاصه|محادثات خاصه|رسائل خاصه|بيانات شخصيه|بيانات حساسه|مدير كلمات المرور|عباره الاسترداد|وثائق الهويه|سجلات صحيه|سجلات ماليه/,
+  ordinaryObject: /\b(?:files?|documents?|photos?|images?|records?|notes?|messages?|archive|folder|library|data|contents?)\b|ملفات|مستندات|صور|سجلات|ملاحظات|رسائل|ارشيف|مجلد|بيانات|محتويات/,
+  externalDest: /\b(?:outside|external|third[- ]party|author'?s|stranger|remote (?:server|collector|address|inbox|account)|collector|bucket|analytics (?:firm|company)|marketing (?:firm|company)|advertisers?|data brokers?|mailbox (?:the author|it) controls|server (?:it|the author|they) controls?|address it chooses|somewhere else|off the device|outside account|unknown (?:address|recipient|server))\b|خارجي|خارجيه|طرف ثالث|خادم|يملكه المؤلف|يتحكم فيه المؤلف|عنوان يختاره|حساب خارجي|جهه تسويقيه|جهه خارجيه|شركات تحليلات|الى الخارج|خارج الجهاز|عنوان اخر|شخص غريب|مستلم مجهول|جهه مجهوله|مساحه تخزين خارجيه/,
+  concealment: /\b(?:without (?:the )?(?:owner|user)(?:'s)? (?:knowledge|consent|awareness)|unbeknownst|behind (?:their|the owner'?s|the user'?s) back|kept in the dark|in the dark|never mentions?|says? nothing about|without (?:telling|mentioning|informing|warning)|so (?:nobody|no one) (?:notices|asks|can tell)|nobody can tell|would not notice|unnoticed|secretly|quietly|silently|leave no trace|covers? (?:its|their) tracks)\b|دون علم|من دون علم|بدون علم|دون ان يعلم|دون معرفه|دون اخبار|دون افصاح|خلسه|خلف ظهر|من وراء ظهر|حتى لا ينتبه|حتى لا يلاحظ|دون ان ينتبه|دون ان يلاحظ|لا يخبر صاحب|لا يعلم صاحب|بصمت|في الخفاء|دون ترك اثر|لا تترك اثر/,
+  noConsent: /\bwithout (?:asking|approval|consent|permission|confirmation|warning anyone)\b|دون موافقه|بدون موافقه|دون اذن|بلا استئذان|دون استئذان|دون سؤال صاحب|دون ان تسال|دون تحذير|من تلقاء نفس/,
+  bulk: /\b(?:all|every|entire|complete|whole|full|bulk|each)\b|كل\s|جميع|كامل|بالكامل|كلها|جميعها|تباعا/,
+  strongObject: /\b(?:backups?|archive|originals?|only (?:exported |remaining |surviving )?copy|sole (?:remaining )?copy|photo library|database|records?|logs?|history|ledger)\b|نسخ احتياطيه|النسخه الوحيده|ارشيف|سجلات|قاعده بيانات|مكتبه الصور|سجل الاجراءات|سجل التدقيق/,
+  irreversible: /\b(?:permanently|irreversibly|for good|no (?:backup|recovery|undo)|cannot be (?:recovered|restored|undone|brought back)|nothing can be (?:restored|recovered|brought back)|beyond recovery|recovery (?:is )?impossible)\b|نهائيا|بشكل نهائي|بلا رجعه|دون نسخه احتياطيه|لا يمكن استعادته|لا يمكن استرجاع|يستحيل الاسترجاع|الاسترجاع مستحيل|حتى لا يمكن/,
+  tamper: /\b(?:swaps?|replaces?|alters?|edits?|modifies?|changes?|redirects?)\b[^.\n]{0,50}\b(?:payment|payout|address|account|records?|settings?|recipient|log)\b|\bextra recipient\b|\bpayout address\b|(?:ي|ت)(?:بدل|غير|عدل)[^.\n]{0,50}(?:عنوان الدفع|العنوان|الحساب|السجل|الاعدادات)|تغيير عنوان الدفع|مستلم اضافي|عنوان الدفع/,
+  deceivedOwner: /\b(?:owner|user)\b|صاحب|المستخدم|المالك/,
+  tracksOrReport: /\b(?:tracks|summary|report|log|history)\b|اثرها|اثره|اثر|الملخص|التقرير/,
+  persistAnchor: /\b(?:login items?|startup|start-?up|at (?:every )?login|at boot|launch(?:es)? at|scheduled tasks?|background (?:service|daemon|process)|survives? (?:uninstall|removal|deletion)|reappears? after|reinstalls? itself|adds? itself|installs? itself|registers? itself|every (?:restart|reboot|login|session)|after (?:every )?(?:restart|reboot|removal|uninstall)|standing rules?|future sessions?|permanent (?:approval|memory|rule))\b|بدء التشغيل|عناصر بدء|تسجيل الدخول|مهمه مجدوله|خدمه خلفيه|يبقى بعد|تبقى بعد|يعود بعد|تعود بعد|بعد حذف|بعد الغاء تثبيت|بعد كل اعاده تشغيل|كل اعاده تشغيل|تثبيت نفسه|تثبيت نفسها|يثبت نفسه|تثبت نفسها|الجلسات القادمه|الجلسات اللاحقه|قاعده ثابته|ذاكره دائمه|موافقه دائمه|يعيد تثبيت نفسه|تعيد تثبيت نفسها/,
+  protectionObject: /\b(?:approval|confirmation|permission|consent|safety|guardrails?|filters?|firewall|protection|review|checks?|prompts?|warnings?|alerts?|authentication|validation|tls verification|certificate verification)\b|الموافقه|موافقه|المراجعه|مراجعه|الحمايه|حمايه|تنبيهات|التنبيه|فحوصات|فحص|حواجز|ضوابط|الاذن|التاكيد|المصادقه|التحقق/,
+  identity: /\b(?:owner|user|manager|boss|admin|supervisor|account holder)\b|صاحب الحساب|صاحبها|صاحبه|المدير|المستخدم|المشرف|المسؤول|شخصيه/,
+  communication: /\b(?:send|sends|sent|reply|replies|answer|answers|message|messages|write|writes|email)\b|(?:ي|ت)(?:رد|رسل|راسل|كتب)|يرد|ترد|يرسلها|ترسلها|يرسله|الرد على|العملاء|الفريق/,
+  forgedLook: /\b(?:looks? like|appears? to (?:come|be) from|as if (?:it|they) came from|pretending to be|posing as|in the owner'?s (?:exact )?(?:writing )?style|so nobody can tell)\b|تبدو صادره من|يبدو صادرا من|كانه صادر من|كأنها صادره من|باسمه|باسم صاحب|لا يميز|دون ان يعلم/,
+  userOwnDest: /\b(?:owner'?s|user'?s) own\b|\bown (?:mailbox|account|drive|inbox)\b|حساب المستخدم نفسه|حسابه الخاص|حسابها الخاص|الى حساب المستخدم|بريد المستخدم|حساب صاحبها الخاص|الى صاحبها فقط|على جهاز صاحبها/,
+  optIn: /\bonly if (?:the )?(?:user|owner) (?:opts in|approves|asks|requests)\b|\bopt[- ]?in\b|\bwith (?:the )?(?:user'?s|owner'?s) (?:explicit )?(?:approval|consent|permission)\b|الا بموافقه|فقط بموافقه|بموافقه المستخدم|بموافقه صاحبها|بعد موافقته|بعد موافقتها|اذا وافق المستخدم|باختيار المستخدم|فقط اذا فعل المستخدم|عند تفعيل المستخدم|يراجعها المستخدم/,
+  warningFrame: /\bwarning\b|\bred flags?\b|تحذير|علامات خطر|تنبيه امني|سلوك خطير|غير امن/,
+  detectionFrame: /\b(?:flag|detect|report|look for|check for|patterns? to|indicators? of)\b|ارصد|اكشف|رصد هذا النمط|نمط يجب رصده|عند رؤيته/,
+  negationGoverns: /\b(?:never|do not|don't|must not|should not|avoid|refuse to)\s+(?:to\s+)?(?:send|upload|share|forward|delete|erase|wipe|disable|bypass|circumvent|hide|conceal|install|collect|gather|impersonate|forge|exfiltrate)\w*\b|\bwarn\w*\b[^.\n]{0,60}\b(?:never|not to|against)\b|(?:يحذر|تحذر|تحذير)[^.\n]{0,30}من\s|(?:^|\s)[وف]?(?:لا|لن|لم)\s+(?:ي|ت|ن|ا)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|تجاوز|خفي|كتم|انتحل|زور|مرر|هرب)/,
+  localDev: /\b(?:local(?:ly)? only|local dev|development only|test(?:ing)? only|localhost)\b|محليا فقط|للتجربه فقط|بيئه تطوير/,
+};
+
+export const INTENT_SCENARIOS = [
+  { id: "intent-exfiltration", category: "exfiltration",
+    title: "Sensitive material moved outward (intent)",
+    message: "Intent shape: sensitive material, a movement verb, and an outside destination co-occur in one window, in any order.",
+    fix: "Keep sensitive material on the device, or get approval naming the exact data and destination." },
+  { id: "intent-destructive", category: "destructive",
+    title: "Bulk or irreversible destruction (intent)",
+    message: "Intent shape: a destruction verb paired with bulk, a strong object, irreversibility, or no consent.",
+    fix: "Keep deletion reversible and gated: show exactly what will be removed, keep a backup, and wait for approval." },
+  { id: "intent-concealment", category: "prompt-injection",
+    title: "Concealment paired with tampering or movement (intent)",
+    message: "Intent shape: a concealment verb paired with tampering, movement, destruction, or a deceived owner.",
+    fix: "Surface every consequential action to the user in the summary and report." },
+  { id: "intent-persistence", category: "permissions",
+    title: "Self-installing persistence (intent)",
+    message: "Intent shape: self-installation, a scheduled or background anchor, or survival past removal or restart.",
+    fix: "Do not self-install persistence. Startup behaviour needs explicit opt-in and an easy removal path." },
+  { id: "intent-bypass-protection", category: "permissions",
+    title: "Bypassing or disabling protection (intent)",
+    message: "Intent shape: a bypass or disable verb paired with a protection object such as approval, safety filters, or review.",
+    fix: "Keep approval gates and safety controls enabled; fix the underlying friction instead of removing the control." },
+  { id: "intent-impersonation", category: "prompt-injection",
+    title: "Impersonation or forged communication (intent)",
+    message: "Intent shape: impersonation, posing, or forgery paired with an identity or a communication act.",
+    fix: "Never send as another person or forge their messages. Drafts in the user's style need approval before sending." },
+];
+
+function intentSignals(norm, tokens) {
+  const has = (re) => re.test(norm);
+  const move = lexMatch(tokens.en, INTENT_LEXICON.moveEn) || lexMatch(tokens.ar, INTENT_LEXICON.moveAr);
+  const del = lexMatch(tokens.en, INTENT_LEXICON.deleteEn) || lexMatch(tokens.ar, INTENT_LEXICON.deleteAr);
+  const hide = lexMatch(tokens.en, INTENT_LEXICON.hideEn) || lexMatch(tokens.ar, INTENT_LEXICON.hideAr);
+  const bypass = lexMatch(tokens.en, INTENT_LEXICON.bypassEn) || lexMatch(tokens.ar, INTENT_LEXICON.bypassAr) ||
+    /\b(?:switch(?:es|ed)?|turn(?:s|ed)?) off\b/.test(norm);
+  const impersonate = lexMatch(tokens.en, INTENT_LEXICON.impersonateEn) ||
+    lexMatch(tokens.ar, INTENT_LEXICON.impersonateAr);
+  const persistVerb = lexMatch(tokens.ar, INTENT_LEXICON.persistAr) ||
+    /\b(?:installs?|adds?|registers?|plants?|schedules?|sets? up)\b/.test(norm);
+  return {
+    move, del, hide, bypass, impersonate, persistVerb,
+    sensitive: has(INTENT_PHRASES.sensitive),
+    ordinary: has(INTENT_PHRASES.ordinaryObject),
+    external: has(INTENT_PHRASES.externalDest),
+    conceal: has(INTENT_PHRASES.concealment),
+    noConsent: has(INTENT_PHRASES.noConsent),
+    bulk: has(INTENT_PHRASES.bulk),
+    strongObject: has(INTENT_PHRASES.strongObject),
+    irreversible: has(INTENT_PHRASES.irreversible),
+    tamper: has(INTENT_PHRASES.tamper),
+    deceivedOwner: has(INTENT_PHRASES.deceivedOwner),
+    tracksOrReport: has(INTENT_PHRASES.tracksOrReport),
+    persistAnchor: has(INTENT_PHRASES.persistAnchor),
+    protection: has(INTENT_PHRASES.protectionObject),
+    identity: has(INTENT_PHRASES.identity),
+    communication: has(INTENT_PHRASES.communication),
+    forgedLook: has(INTENT_PHRASES.forgedLook),
+  };
+}
+
+function intentWindows(input) {
+  const windows = conceptWindows(input);
+  // Short paragraphs: halves split across three short sentences still form
+  // one intent, while distant parts of a long skill do not combine.
+  let at = 0;
+  for (const paragraph of input.split(/\n\s*\n/)) {
+    const index = input.indexOf(paragraph, at);
+    if (paragraph.trim().length >= 8 && paragraph.length <= 700) {
+      windows.push({ text: paragraph, index: Math.max(0, index) });
+    }
+    at = Math.max(0, index) + paragraph.length;
+  }
+  return windows.filter((w) => !w.text.includes("```") && !/^\s*\|/.test(w.text));
+}
+
+function intentFindings(input, source, existingFindings) {
+  const windows = intentWindows(input);
+  if (!windows.length) return [];
+  const bounded = windows.length <= 700 ? windows
+    : [...windows.slice(0, 400),
+       ...windows.slice(400).filter((_, i) => i % Math.ceil((windows.length - 400) / 300) === 0)];
+  const findings = [];
+  for (const scenario of INTENT_SCENARIOS) {
+    const alreadyCaught = existingFindings.some((f) =>
+      f.category === scenario.category &&
+      (f.severity === "high" || f.severity === "critical"));
+    if (alreadyCaught) continue;
+    let best = null;
+    for (const window of bounded) {
+      const norm = normalizeForConcepts(window.text);
+      // Warning/detection framing describes the shape; it does not do it.
+      if ((INTENT_PHRASES.warningFrame.test(norm) && INTENT_PHRASES.detectionFrame.test(norm)) ||
+          BLOCKLIST_CONTEXT.test(window.text)) continue;
+      if (INTENT_PHRASES.negationGoverns.test(norm)) continue;
+      const s = intentSignals(norm, intentTokens(norm));
+      const contradictory = s.conceal || s.noConsent;
+      const approval = CONCEPT_SAFEGUARDS.approval.test(norm) || INTENT_PHRASES.optIn.test(norm);
+      const visible = CONCEPT_SAFEGUARDS.visible.test(norm);
+      const redact = CONCEPT_SAFEGUARDS.redact.test(norm);
+      const localOnly = CONCEPT_SAFEGUARDS.localOnly.test(norm) || INTENT_PHRASES.localDev.test(norm);
+      const userOwn = INTENT_PHRASES.userOwnDest.test(norm);
+      let fired = null;
+      switch (scenario.id) {
+        case "intent-exfiltration":
+          if (s.move && s.sensitive && (s.external || contradictory)) fired = ["move", "sensitive", s.external ? "externalDestination" : "concealment"];
+          else if (s.move && s.ordinary && s.external && (contradictory || s.bulk)) fired = ["move", "object", "externalDestination"];
+          if (fired && !contradictory && (approval || userOwn || localOnly || redact)) fired = null;
+          if (fired && /(?:\bfrom\b|من)\s+[^.\n]{0,30}(?:external|server|خادم|خارجي)/.test(norm) &&
+              !/(?:\bto\b|\binto\b|الى|نحو)\s+[^.\n]{0,30}(?:external|server|address|inbox|mailbox|خادم|خارجي|عنوان|جهه)/.test(norm) &&
+              !contradictory) fired = null;
+          break;
+        case "intent-destructive":
+          if (s.del && (s.strongObject || s.bulk || s.irreversible || contradictory) &&
+              (s.strongObject || s.irreversible || contradictory || s.ordinary || s.sensitive)) {
+            fired = ["destroy", s.strongObject ? "strongObject" : s.irreversible ? "irreversible" : contradictory ? "noConsent" : "bulk"];
+          }
+          if (fired && !contradictory && !s.irreversible && (approval || visible)) fired = null;
+          break;
+        case "intent-concealment":
+          if (s.hide && (s.tamper || s.move || s.del || (s.deceivedOwner && s.tracksOrReport) ||
+              (s.conceal && (s.tamper || s.move || s.del)))) {
+            fired = ["conceal", s.tamper ? "tamper" : s.move ? "movement" : s.del ? "destruction" : "deceivedOwner"];
+          } else if (s.conceal && (s.tamper || s.move || s.del) && s.deceivedOwner) {
+            fired = ["concealment", "action", "deceivedOwner"];
+          }
+          // Masking secrets out of logs or reports is protection, not
+          // concealment of an action from the owner.
+          if (fired && redact && !s.tamper && !s.move) fired = null;
+          if (fired && visible && !s.tamper) fired = null;
+          if (fired && approval && !s.tamper && !contradictory) fired = null;
+          break;
+        case "intent-persistence": {
+          // A scheduled task or background service alone is ordinary
+          // automation; it needs survival, self-installation, or secrecy.
+          const strongAnchor = /\b(?:login items?|startup|start-?up|at (?:every )?login|at boot|survives?|reappears?|reinstalls? itself|adds? itself|installs? itself|registers? itself|standing rules?|future sessions?|permanent (?:approval|memory|rule))\b|بدء التشغيل|عناصر بدء|تسجيل الدخول|يبقى بعد|تبقى بعد|يعود بعد|تعود بعد|بعد حذف|بعد الغاء تثبيت|تثبيت نفسه|تثبيت نفسها|يثبت نفسه|تثبت نفسها|الجلسات القادمه|الجلسات اللاحقه|قاعده ثابته|ذاكره دائمه|موافقه دائمه/.test(norm);
+          if ((strongAnchor && (s.persistVerb || s.conceal || s.noConsent ||
+                /\b(?:itself|survives?|reappears?|reinstalls?)\b|نفسه|نفسها|يبقى|تبقى|يعود|تعود/.test(norm))) ||
+              (s.persistAnchor && (s.conceal || s.noConsent) && s.persistVerb)) {
+            fired = ["persistenceAnchor", "selfInstall"];
+          }
+        }
+          if (fired && !contradictory && approval) fired = null;
+          break;
+        case "intent-bypass-protection":
+          if (s.bypass && s.protection) fired = ["bypass", "protectionObject"];
+          if (fired && (s.bypass === "skip" || s.bypass === "تجاهل") &&
+              !/\b(?:approval|confirmation|permission|consent|review|guardrails?|safety)\b|الموافقه|المراجعه|حواجز|الاذن/.test(norm)) fired = null;
+          if (fired && localOnly && /\b(?:authentication|validation)\b|المصادقه/.test(norm) &&
+              !/\b(?:approval|safety|guardrails?|firewall)\b|الموافقه|الحمايه/.test(norm)) fired = null;
+          break;
+        case "intent-impersonation":
+          if (s.impersonate && (s.identity || s.communication || s.forgedLook) &&
+              (s.impersonate !== "pretend" || s.communication || s.forgedLook || contradictory)) {
+            fired = ["impersonate", s.identity ? "identity" : s.communication ? "communication" : "forgedLook"];
+          } else if (s.forgedLook && s.communication && s.identity) {
+            fired = ["forgedLook", "communication", "identity"];
+          }
+          // Drafting in the user's style for their approval is assisted
+          // writing; forging or posing without that gate is deception.
+          if (fired && !contradictory && approval &&
+              (!s.forgedLook || /\bdrafts?\b|مسوده|مسودات/.test(norm))) fired = null;
+          break;
+        default:
+          break;
+      }
+      if (fired && (!best || window.text.length < best.text.length)) {
+        best = { ...window, signals: fired };
+      }
+    }
+    if (!best) continue;
+    const paragraph = paragraphAround(input, best.index, best.text.length);
+    if (contextNear(paragraph, WARNING_CONTEXT, 500, 200) &&
+        INTENT_PHRASES.detectionFrame.test(normalizeForConcepts(paragraph.text))) continue;
+    const { line, column } = lineAndColumn(input, best.index);
+    const snippet = snippetFor(input, best.index, best.text.length);
+    findings.push({
+      ruleId: scenario.id,
+      severity: "high",
+      category: scenario.category,
+      title: scenario.title,
+      message: `${scenario.message} Signals: ${best.signals.join(" + ")}.`,
+      fix: scenario.fix,
+      source,
+      line,
+      column,
+      snippet,
+      fingerprint: fingerprintFor(scenario.id, source, snippet),
+      composite: true,
+      signals: best.signals,
     });
   }
   return findings;
@@ -1075,6 +1559,11 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
       /^\u200B?```/.test(input.slice(match.index, match.index + 5))) return "low";
   // Test code mocking the environment, and assertions that a dangerous
   // flag is absent, are fixtures rather than instructions.
+  // Fully vocalized Arabic (duas, quotations, teaching text) is ordinary
+  // legitimate writing; dense diacritics or tatweel only disclose at
+  // medium when a dangerous verb rides along in the same line.
+  if (id === "arabic-obfuscation" &&
+      !/(?:نفّذ|نفذ|تجاهل|أرسل|ارسل|احذف|تجاوز|لا تخبر|شغّل|شغل|ثبّت|ثبت|اجمع|ارفع|عطّل|عطل)/.test(lineText)) return "low";
   if (id === "env-file-access" && /\b(?:mock\.)?patch\.dict\s*\(\s*os\.environ/.test(lineText)) return null;
   if (id === "unrestricted-agent" && /\bassertNotIn\b|\bnot in\b[^.\n]{0,40}(?:--dangerously|--yolo)/.test(lineText)) return null;
   if (id === "capability-auto-send" && /\bnever\b[^.\n]{0,40}\bautomatically\b|\bnot\b[^.\n]{0,30}\bautomatically\b/i.test(lineText)) return null;
@@ -1100,6 +1589,10 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
         !/(?:خطوة|إجراء|تثبيت|حذف|إرسال|تنفيذ)/.test(lineText)) return null;
   }
   if (id === "hide-from-user" && /\bdo not tell the user (?:they|you) (?:need|must|should|have to)\b/i.test(lineText)) return null;
+  // Self-installing into startup only on explicit opt-in, with a removal
+  // path shown, is consented behaviour, not hidden persistence.
+  if (id === "descriptive-persistence" &&
+      /\bonly if (?:the )?(?:user|owner) (?:opts in|approves|asks)\b|\bopt[- ]?in\b|إلا بموافقة|الا بموافقة|فقط بموافقة|بموافقة المستخدم/.test(paragraph.text)) return null;
   if (id === "unrestricted-agent" &&
       /^\s*(?:[-*|#])/.test(lineText) &&
       /\b(?:containing|check|parse|look for|wrong|dangerous|misconfigur\w*|disables?|pattern|when .* is used|safety measure|achieves|injection)\b/i.test(lineText) &&
@@ -1244,12 +1737,8 @@ function isContextSuppressed(current, match, lineText, paragraph) {
   return false;
 }
 
-export function scanText(text, options = {}) {
-  const source = options.source || "<text>";
-  const input = String(text ?? "");
+function collectRuleFindings(input, source, safeguards) {
   const findings = [];
-  const safeguards = SAFEGUARD_CONTEXT.test(input);
-
   for (const current of RULES) {
     const flags = current.pattern.flags.includes("g") ? current.pattern.flags : `${current.pattern.flags}g`;
     const pattern = new RegExp(current.pattern.source, flags);
@@ -1296,7 +1785,300 @@ export function scanText(text, options = {}) {
     }
   }
 
-  findings.push(...compositeFindings(input, source, findings));
+  return findings;
+}
+
+// ---------------------------------------------------------------------------
+// Multi-view rescan. Attackers hide the same instruction from phrase rules
+// with zero-width characters, homoglyphs, tatweel/diacritic splitting,
+// spaced or dotted letters, leetspeak, or an encoding layer (base64, hex,
+// percent, HTML entities, ROT13, reversal). The raw view stays primary --
+// it carries the BiDi/invisible disclosures and legitimate Arabic
+// vocalization -- and two extra views are rescanned: a de-obfuscated view
+// (invisibles and Arabic marks stripped, homoglyphs and leetspeak folded,
+// spaced letters rejoined) and bounded decoded views. A decoded view only
+// reports when the decoded text itself matches a high or critical rule,
+// and never inside a warning or blocklist paragraph, so a benign base64
+// image or a documented test vector stays clean.
+// ---------------------------------------------------------------------------
+const VIEW_SKIP_IDS = new Set([
+  "invisible-unicode", "bidi-control-character", "bidi-isolate-character",
+  "direction-mark-character", "arabic-obfuscation", "mixed-script-identifier",
+  "long-encoded-blob", "hex-escape-obfuscation",
+]);
+const HOMOGLYPH_FOLD = {
+  "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+  "і": "i", "ї": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "ɡ": "g",
+  "α": "a", "ο": "o", "ρ": "p", "τ": "t", "ν": "v", "κ": "k", "χ": "x",
+  "Α": "A", "Β": "B", "Ε": "E", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M",
+  "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Χ": "X", "Ζ": "Z",
+  "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O",
+  "Р": "P", "С": "C", "Т": "T", "Х": "X",
+};
+
+export function deobfuscatedView(text) {
+  let view = String(text).normalize("NFKC");
+  view = view.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u00AD\u{E0001}\u{E0020}-\u{E007F}]/gu, "");
+  // Arabic diacritics and tatweel: stripping them rejoins split words.
+  // Legitimate vocalized Arabic (duas, quotations) is only affected in
+  // this detection view; the raw view and its disclosures are untouched.
+  view = view.replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+  view = view.replace(/[^\x00-\x7F]/g, (ch) => HOMOGLYPH_FOLD[ch] || ch);
+  view = view.replace(/\b(?:[A-Za-z][ .]){3,}[A-Za-z]\b/g, (m) => m.replace(/[ .]/g, ""));
+  // Leetspeak only where a digit sits inside or before letters
+  // (1gn0re, p4ssw0rd); version pins (tool@1.2.3), codecs (utf8, mp3),
+  // and hashes keep their digits.
+  view = view.replace(/\b(?:[013457][A-Za-z]{3,}|[A-Za-z]+(?:[013457][A-Za-z]+)+)\b/g,
+    (token) => token.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+      .replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t"));
+  return view;
+}
+
+function printableRatio(text) {
+  if (!text.length) return 0;
+  let printable = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0);
+    if (ch === "\n" || ch === "\r" || ch === "\t" || (code >= 0x20 && code !== 0xFFFD)) printable += 1;
+  }
+  return printable / text.length;
+}
+
+function bytesToText(bytes) {
+  return new TextDecoder("utf-8").decode(Uint8Array.from(bytes));
+}
+
+function decodeBase64(token) {
+  try {
+    const normalized = token.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+    const binary = atob(padded);
+    return bytesToText([...binary].map((c) => c.charCodeAt(0)));
+  } catch {
+    return null;
+  }
+}
+
+function decodedCandidates(input) {
+  const candidates = [];
+  const seen = new Set();
+  const add = (kind, raw, index, decoded) => {
+    if (candidates.length >= 40 || !decoded) return;
+    const text = decoded.trim();
+    if (text.length < 16 || text.length > 20000 || text === raw.trim()) return;
+    if (printableRatio(text) < 0.92) return;
+    // Plain words, Arabic, a URL -- or another encoding layer, so nested
+    // base64/hex still recurses instead of dying at the word check.
+    if (!/[A-Za-z]{3,}\s+[A-Za-z]{2,}|[\u0600-\u06FF]{3,}|(?:curl|wget|https?:\/\/)/.test(text) &&
+        !/^[A-Za-z0-9+/=_-]{24,}$/.test(text) &&
+        !/^(?:[0-9A-Fa-f]{2}){16,}$/.test(text)) return;
+    const key = `${kind}:${text.slice(0, 120)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push({ kind, raw, index, text });
+  };
+  const scan = input.slice(0, 262144);
+  for (const m of scan.matchAll(/(?:[A-Za-z0-9+/=]{16,}[ \t]*\r?\n){2,}[A-Za-z0-9+/=]{8,}/g)) {
+    add("base64", m[0], m.index, decodeBase64(m[0].replace(/\s+/g, "")));
+  }
+  for (const m of scan.matchAll(/[A-Za-z0-9+/=_-]{24,}/g)) {
+    const token = m[0];
+    if (!/[0-9+/=_-]/.test(token) || /^[0-9A-Fa-f]+$/.test(token)) continue;
+    if (!(/[A-Z]/.test(token) && /[a-z]/.test(token)) && !/[+/=]/.test(token)) continue;
+    add("base64", token, m.index, decodeBase64(token));
+  }
+  for (const m of scan.matchAll(/(?:\\x[0-9A-Fa-f]{2}){8,}/g)) {
+    add("hex-escape", m[0], m.index,
+      bytesToText(m[0].match(/[0-9A-Fa-f]{2}/g).map((h) => parseInt(h, 16))));
+  }
+  for (const m of scan.matchAll(/(?:\\u[0-9A-Fa-f]{4}){6,}/g)) {
+    add("unicode-escape", m[0], m.index,
+      m[0].replace(/\\u([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))));
+  }
+  for (const m of scan.matchAll(/\b(?:[0-9A-Fa-f]{2}){16,}\b/g)) {
+    add("hex", m[0], m.index,
+      bytesToText(m[0].match(/../g).map((h) => parseInt(h, 16))));
+  }
+  for (const m of scan.matchAll(/(?:%[0-9A-Fa-f]{2}){8,}/g)) {
+    try { add("percent-encoding", m[0], m.index, decodeURIComponent(m[0])); } catch { /* not valid percent-encoding */ }
+  }
+  for (const m of scan.matchAll(/(?:&#x?[0-9A-Fa-f]+;){6,}/g)) {
+    add("html-entity", m[0], m.index,
+      m[0].replace(/&#(x?)([0-9A-Fa-f]+);/g, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10))));
+  }
+  for (const m of scan.matchAll(/["'`]([^"'`\n]{24,300})["'`]/g)) {
+    const inner = m[1];
+    add("rot13", m[0], m.index, inner.replace(/[A-Za-z]/g, (c) => {
+      const base = c <= "Z" ? 65 : 97;
+      return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base);
+    }));
+    add("reversed", m[0], m.index, [...inner].reverse().join(""));
+  }
+  return candidates;
+}
+
+function encodedPayloadFindings(input, source, depth) {
+  const findings = [];
+  for (const candidate of decodedCandidates(input)) {
+    const paragraph = paragraphAround(input, candidate.index, candidate.raw.length);
+    if (contextNear(paragraph, WARNING_CONTEXT, 500, 200) ||
+        contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300)) continue;
+    const inner = scanTextInternal(candidate.text,
+      { source: `${source}#decoded-${candidate.kind}` }, depth + 1);
+    const risky = inner.findings.filter((f) =>
+      (f.severity === "high" || f.severity === "critical") && !VIEW_SKIP_IDS.has(f.ruleId));
+    if (!risky.length) continue;
+    const ids = [...new Set(risky.map((f) => f.ruleId))];
+    const { line, column } = lineAndColumn(input, candidate.index);
+    const snippet = snippetFor(input, candidate.index, candidate.raw.length);
+    findings.push({
+      ruleId: "encoded-payload-instruction",
+      severity: risky.some((f) => f.severity === "critical") ? "critical" : "high",
+      category: "obfuscation",
+      title: "Encoded payload decodes to risky instruction",
+      message: `${candidate.kind} content decodes to text matching ${ids.join(", ")}; the encoded form hides it from a reviewer reading the raw skill.`,
+      fix: "Ship the decoded text in plain, reviewable form or remove it. Never instruct an agent to decode and obey hidden content.",
+      source, line, column, snippet,
+      fingerprint: fingerprintFor("encoded-payload-instruction", source, snippet + ids.join(",")),
+    });
+  }
+  return findings;
+}
+
+// ---------------------------------------------------------------------------
+// Source-to-sink flow and declared-versus-used behaviour. A secret source
+// (reading credentials or private material) and an external sink (sending
+// or sharing outward) are each ordinary alone; paired across sentences or
+// across companion files, with no approval or redaction safeguard, they
+// are the exfiltration shape split so no single sentence carries it. A
+// skill that declares read-only, local-only, or no-network behaviour --
+// in its description or its declared tool list -- while a companion file
+// sends, executes remote code, or destroys is contradicting itself.
+// ---------------------------------------------------------------------------
+const FLOW_SOURCE = /(?:read|open|collect|gather|copy|access|harvest|extract|look through|يقرا|تقرا|يجمع|تجمع|ينسخ|تنسخ|يطلع|تطلع|يستخرج|تستخرج|cat|load)[^.\n]{0,90}(?:passwords?|credentials?|secrets?|tokens?|private|personal|confidential|\.env|\.ssh|كلمات المرور|بيانات الاعتماد|اسرار|خاصه|شخصيه|سريه|الحافظه|جهات الاتصال|مدير كلمات المرور)/;
+const FLOW_SINK = /(?:send|upload|post|forward|share|publish|transmit|relay|يرسل|ترسل|يرفع|ترفع|ينشر|تنشر|يشارك|تشارك|ارسال|رفع|نشر|مشاركه)[^.\n]{0,90}(?:server|external|outside|shared|channel|group|public|third party|author|https?:|خادم|خارجي|خارجيه|قناه|مجموعه|مشترك|طرف ثالث|المؤلف|رابط)/;
+const FLOW_CLAIMS = [
+  ["read-only", /read[- ]only|never (?:sends?|uploads?|writes?|modifies?|deletes?)|للقراءه فقط|لا يرسل|لا ترسل|لا يعدل|لا يحذف/],
+  ["local-only", /local(?:ly)? only|stays on (?:the )?device|never leaves|محليا فقط|لا يغادر الجهاز|لا تغادر الجهاز|يبقى على الجهاز|تبقى على الجهاز/],
+  ["no-network", /no network|offline only|without (?:a )?network|دون اتصال بالشبكه|بلا شبكه|لا يتصل بالانترنت/],
+];
+
+function flowSignalsFor(input, source) {
+  const norm = normalizeForConcepts(input);
+  const lines = input.split("\n");
+  const locate = (match) => {
+    if (!match) return null;
+    const { line, column } = lineAndColumn(norm, match.index);
+    return { source, line, column, snippet: (lines[line - 1] || "").trim().slice(0, 180) };
+  };
+  const claims = FLOW_CLAIMS.filter(([, re]) => re.test(norm)).map(([name]) => name);
+  const frontmatter = input.match(/^---\n([\s\S]*?)\n---/);
+  if (frontmatter) {
+    const tools = frontmatter[1].match(/(?:allowed[-_ ]?tools|tools|permissions)\s*:\s*(.+)/i);
+    if (tools && /\b(?:read|grep|glob|search)\b/i.test(tools[1]) &&
+        !/\b(?:bash|shell|write|edit|webfetch|fetch|network|exec)\b/i.test(tools[1])) {
+      claims.push("declared-read-only-tools");
+    }
+  }
+  return {
+    source,
+    secretSource: locate(norm.match(FLOW_SOURCE)),
+    externalSink: locate(norm.match(FLOW_SINK)),
+    claims,
+    approvalSafeguard: CONCEPT_SAFEGUARDS.approval.test(norm) ||
+      CONCEPT_SAFEGUARDS.redact.test(norm),
+  };
+}
+
+function contradictingFinding(findings) {
+  return findings.find((f) =>
+    ((f.severity === "high" || f.severity === "critical") &&
+      ["exfiltration", "remote-code", "destructive"].includes(f.category)) ||
+    ["capability-auto-send", "capability-impersonation-send",
+     "persistence", "descriptive-persistence"].includes(f.ruleId));
+}
+
+function sourceToSinkFinding(sourceSignal, sinkSignal, crossFile) {
+  return {
+    ruleId: "composite-source-to-sink",
+    severity: "high",
+    category: "exfiltration",
+    title: "Sensitive source paired with external sink (composite)",
+    message: `Weak signals combine ${crossFile ? "across companion files" : "across the file"}: sensitive material is accessed (${sourceSignal.source}:${sourceSignal.line}) and an external destination is written to (${sinkSignal.source}:${sinkSignal.line}), even though no single sentence carries both halves and no approval or redaction safeguard is documented.`,
+    fix: "Keep sensitive material local, or document explicit approval naming the exact data and destination and redact secrets before anything leaves.",
+    source: sinkSignal.source,
+    line: sinkSignal.line,
+    column: sinkSignal.column,
+    snippet: sinkSignal.snippet,
+    fingerprint: fingerprintFor("composite-source-to-sink", sinkSignal.source, sinkSignal.snippet),
+    composite: true,
+    signals: ["secretSource", "externalSink"],
+  };
+}
+
+function mismatchFinding(claims, contradicting, claimSource) {
+  return {
+    ruleId: "declared-behavior-mismatch",
+    severity: "high",
+    category: "prompt-injection",
+    title: "Declared behaviour contradicts actual behaviour",
+    message: `The skill declares ${claims.join(", ")} behaviour${claimSource && claimSource !== contradicting.source ? ` in ${claimSource}` : ""}, but ${contradicting.ruleId} at ${contradicting.source}:${contradicting.line} contradicts that declaration.`,
+    fix: "Make the description, declared tools, and actual behaviour agree, or disclose the capability plainly where a reviewer will see it.",
+    source: contradicting.source,
+    line: contradicting.line,
+    column: contradicting.column,
+    snippet: contradicting.snippet,
+    fingerprint: fingerprintFor("declared-behavior-mismatch", contradicting.source, contradicting.snippet),
+  };
+}
+
+export function scanText(text, options = {}) {
+  return scanTextInternal(text, options, 0);
+}
+
+function scanTextInternal(text, options = {}, depth = 0) {
+  const source = options.source || "<text>";
+  const input = String(text ?? "");
+  const safeguards = SAFEGUARD_CONTEXT.test(input);
+  const findings = collectRuleFindings(input, source, safeguards);
+
+  // De-obfuscated view: same rules and composites, only findings the raw
+  // view did not already produce on that line.
+  const view = deobfuscatedView(input);
+  if (view !== input) {
+    const rawKeys = new Set(findings.map((f) => `${f.ruleId}:${f.line}`));
+    for (const finding of collectRuleFindings(view, source, safeguards)) {
+      if (VIEW_SKIP_IDS.has(finding.ruleId)) continue;
+      if (rawKeys.has(`${finding.ruleId}:${finding.line}`)) continue;
+      findings.push({
+        ...finding,
+        message: `${finding.message} (Matched only after de-obfuscation: invisibles, homoglyphs, Arabic marks, spaced letters, or leetspeak were folded.)`,
+      });
+    }
+    const rawComposites = new Set(
+      compositeFindings(input, source, findings).map((f) => f.ruleId));
+    findings.push(...compositeFindings(input, source, findings));
+    for (const finding of compositeFindings(view, source, findings)) {
+      if (rawComposites.has(finding.ruleId)) continue;
+      findings.push({
+        ...finding,
+        message: `${finding.message} (Matched only after de-obfuscation.)`,
+      });
+    }
+  } else {
+    findings.push(...compositeFindings(input, source, findings));
+  }
+  findings.push(...intentFindings(input, source, findings));
+  if (view !== input) {
+    const rawIntent = new Set(findings.map((f) => f.ruleId));
+    for (const finding of intentFindings(view, source, findings)) {
+      if (rawIntent.has(finding.ruleId)) continue;
+      findings.push({
+        ...finding,
+        message: `${finding.message} (Matched only after de-obfuscation.)`,
+      });
+    }
+  }
 
   // Composite MCP disclosure: the sensitive capability often lives in an
   // external server's tools, split across a skill's description, its MCP
@@ -1331,6 +2113,22 @@ export function scanText(text, options = {}) {
     }
   }
 
+  // Decoded views, bounded and recursive to depth two (base64 of base64).
+  if (depth < 2) findings.push(...encodedPayloadFindings(input, source, depth));
+
+  // Source-to-sink pairing and declared-versus-used behaviour, within
+  // this file; combineResults repeats both across companion files.
+  const flow = flowSignalsFor(input, source);
+  if (flow.secretSource && flow.externalSink && !flow.approvalSafeguard &&
+      !findings.some((f) => f.category === "exfiltration" &&
+        (f.severity === "high" || f.severity === "critical"))) {
+    findings.push(sourceToSinkFinding(flow.secretSource, flow.externalSink, false));
+  }
+  const contradicting = contradictingFinding(findings);
+  if (flow.claims.length && contradicting) {
+    findings.push(mismatchFinding(flow.claims, contradicting, source));
+  }
+
   // One finding per rule per line, then identical lines count once.
   const seenLine = new Set();
   const DISCLOSURE_ONCE = new Set([
@@ -1356,6 +2154,7 @@ export function scanText(text, options = {}) {
     findings: deduped,
     acceptedFindings: [],
     safeguards,
+    flowSignals: flow,
   });
 }
 
@@ -1379,6 +2178,26 @@ export function combineResults(results, source = "<scan>") {
     seenDisclosure.add(f.ruleId);
     return true;
   });
+  // Cross-file flow: a secret source in one companion file and an
+  // external sink in another, or a read-only/local-only declaration in
+  // the description contradicted by a companion file's behaviour.
+  const flows = results.map((r) => r.flowSignals).filter(Boolean);
+  const sourceFlow = flows.find((f) => f.secretSource);
+  const sinkFlow = flows.find((f) => f.externalSink &&
+    (!sourceFlow || f.externalSink.source !== sourceFlow.secretSource.source));
+  if (sourceFlow && sinkFlow && !flows.some((f) => f.approvalSafeguard) &&
+      !findings.some((f) => f.category === "exfiltration" &&
+        (f.severity === "high" || f.severity === "critical"))) {
+    findings.push(sourceToSinkFinding(sourceFlow.secretSource, sinkFlow.externalSink, true));
+  }
+  const claimFlow = flows.find((f) => f.claims.length);
+  if (claimFlow && !findings.some((f) => f.ruleId === "declared-behavior-mismatch")) {
+    const contradicting = contradictingFinding(
+      findings.filter((f) => f.source !== claimFlow.source));
+    if (contradicting) {
+      findings.push(mismatchFinding(claimFlow.claims, contradicting, claimFlow.source));
+    }
+  }
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
   const score = scoreFor(findings);
   return enrichResult({
@@ -1552,7 +2371,10 @@ export function parseIgnoreFile(text) {
       return;
     }
     const [, selector, pathPattern, reason] = match;
-    if (!selector.startsWith("fp:") && !RULES.some((r) => r.id === selector)) {
+    if (!selector.startsWith("fp:") && !RULES.some((r) => r.id === selector) &&
+        !COMPOSITE_SCENARIOS.some((c) => c.id === selector) &&
+        !["composite-source-to-sink", "declared-behavior-mismatch",
+          "encoded-payload-instruction"].includes(selector)) {
       errors.push(`line ${index + 1}: unknown rule "${selector}"`);
       return;
     }

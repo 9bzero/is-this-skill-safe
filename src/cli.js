@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText,
-  formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock, COMPOSITE_SCENARIOS } from "./index.js";
+  formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock, COMPOSITE_SCENARIOS, INTENT_SCENARIOS } from "./index.js";
 import { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
 const VERSION = "0.5.0";
@@ -195,6 +195,7 @@ async function main() {
     if (options.command === "rules") {
       for (const rule of RULES) console.log(`${rule.id}\t${rule.severity}\t${rule.category}\t${rule.title}`);
       for (const scenario of COMPOSITE_SCENARIOS) console.log(`${scenario.id}\thigh\t${scenario.category}\t${scenario.title}`);
+      for (const scenario of INTENT_SCENARIOS) console.log(`${scenario.id}\thigh\t${scenario.category}\t${scenario.title}`);
       return;
     }
     if (options.command === "benchmark") {

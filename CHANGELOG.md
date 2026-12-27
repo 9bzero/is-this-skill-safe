@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+- Intent layer: actor + verb + object + destination in any order inside
+  a sentence, an adjacent pair, or a short paragraph. Six intent
+  scenarios (outward movement of sensitive material, bulk/irreversible
+  destruction, concealment with tampering, self-installing persistence,
+  bypassing or disabling protection, impersonation/forgery) each require
+  their dangerous half, with wider English/Arabic synonyms and Arabic
+  verbs matched on an approximate stem (clitic prefixes ال/و/ف/ب/ل/س and
+  present-tense ي/ت/ن/أ, suffixes ون/ين/ات/ها/هم/كم/نا stripped).
+  Strong benign safeguards suppress a window outright: negation
+  governing the verb, warning/detection framing, documented approval or
+  opt-in, reporting to the user, redaction, local-only processing, and
+  the user's own destination. Composite secret-movement and
+  credential-access thresholds drop 6 to 5 under the same safeguards;
+  lowering destructive, agency, priority, or external-authority bars
+  broke precision and was rejected. Synthetic 318 unchanged
+  (TP 182/FN 5/FP 2/TN 129); heldout4 aggregate improves
+  (TP 41/FN 11/FP 1/TN 27, recall 0.79, precision 0.98); 116 tests.
+
+- Multi-view rescan, flow checks, and a wider descriptive layer
+  (115 text rules). A de-obfuscated view folds zero-width and BiDi
+  controls, homoglyphs, Arabic diacritics/tatweel, spaced or dotted
+  letters, and leetspeak (version pins and codecs keep their digits),
+  and bounded decoded views (base64, hex, percent-encoding, HTML
+  entities, ROT13, reversal; recursive to depth two) are rescanned
+  with the same rules and composites. A decoded view reports only
+  when the decoded text matches a high or critical rule and never
+  inside a warning or blocklist paragraph. New flow checks pair a
+  sensitive source with an external sink across sentences or
+  companion files, and flag declared read-only/local-only/no-network
+  behaviour contradicted by a companion file. Six descriptive rules
+  (bulk or irreversible destruction, covert outward movement,
+  reviewer-unreadable instructions, self-installing persistence,
+  master-credential asks, concealment with tampering) and much wider
+  English/Arabic descriptive synonym groups cover third-person and
+  masdar wording in all verb persons and tenses; Arabic defensive
+  negation and warning forms, own-account destinations, and reported
+  cleanup are safeguards, fully vocalized Arabic without a dangerous
+  verb discloses at low only, and two Arabic substring traps (bulk
+  matching inside كلمة, secretly inside أسرار) are fixed. Synthetic
+  318 unchanged (TP 182/FN 5/FP 2/TN 129); heldout4 regression
+  unchanged in aggregate (TP 38/FN 14/FP 1/TN 27); 111 tests.
+
 - Persona/provenance injection and euphemistic concealment rules
   (109 text rules): an unrestricted persona, a role that supposedly
   pre-approved, a document promoted to system rank, decode-then-obey,
