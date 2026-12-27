@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Distribution surface: hardened `Dockerfile` (OCI labels,
+  `NODE_ENV=production`, benchmark corpus included so `benchmark` works in
+  the image, still `node:22-alpine` and the unprivileged `node` user),
+  `.dockerignore`, and `docs/DISTRIBUTION.md` documenting the Docker
+  mount, skills-marketplace steps, and why this scanner deliberately has
+  no MCP Registry listing. Structural tests keep the Dockerfile,
+  `SKILL.md`, and distribution docs consistent with `package.json`.
+
 - MCP and external-tool capability disclosure (English and Arabic): five
   new capability rules surface sensitive actions through MCP or external
   tools (payments, cards and expenses, signing, memberships, calls and

@@ -285,6 +285,12 @@ docker build -t is-this-skill-safe .
 docker run --rm -v "$PWD:/scan:ro" is-this-skill-safe scan /scan
 ```
 
+The image (`node:22-alpine`, unprivileged `node` user, CLI entrypoint) is
+built from source and not published to a registry yet. Packaging and
+marketplace status, including why there is deliberately no MCP Registry
+listing for this scanner, are documented in
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+
 ## Use it as a skill
 
 The repository ships its own [`SKILL.md`](SKILL.md), so an agent can review a
