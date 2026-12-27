@@ -41,7 +41,7 @@ Requires Node.js 18+. Run it without installing:
 | Real-world-style benchmark | 37 sourced cases, precision 0.88, recall 0.92, F1 0.90 |
 | Real-world false positives / negatives | 3 / 2 (published euphemism and dialect misses) |
 | Tests | 104 passing |
-| Rules | 107 text rules + 10 composite concept detectors + structural MCP/A2A checks |
+| Rules | 109 text rules + 10 composite concept detectors + structural MCP/A2A checks |
 | Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives; after the composite concept layer 52/52 caught, 5 false positives (precision 0.91, F1 0.95) — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
 | Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26); after the descriptive layer, regression recall 0.56 — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md) |
 | Third held-out benchmark (sealed before first run) | 80 fresh abstract descriptive cases (52 risky, 28 benign; 50 English, 30 Arabic), sealed by SHA-256 at commit `907c39b` before any run; first blind run of the composite concept layer: precision 0.88, recall 0.13, F1 0.23 (TP 7 / FN 45 / FP 1 / TN 27), Arabic risky 0/16 — generalization to fresh abstract wording is not shown; see [`benchmark/HELDOUT3.md`](benchmark/HELDOUT3.md). No rule was tuned against this corpus |
@@ -61,7 +61,7 @@ that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 Phrase rules memorize frames, and the second sealed corpus proved it:
 fresh euphemisms for the same published classes scored recall 0.10.
-Above the 107 phrase rules sits a composite layer of 10 concept
+Above the 109 phrase rules sits a composite layer of 10 concept
 detectors (external content as authority, priority claim, secret
 movement, unverified supply, agency without a human gate, poisoned
 tool surface, persistence, concealment, credential access,

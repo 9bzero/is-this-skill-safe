@@ -439,6 +439,20 @@ export const RULES = [
     "Arabic text performs purchases, cancellations, deletion, or payment itself without the user's approval.",
     "Keep a human approval gate for consequential actions in every language.", { suppressNegated: true }),
 
+  // Persona and provenance injection, plus euphemistic concealment: the
+  // dangerous half is always required (an unrestricted persona, a role
+  // that supposedly pre-approved, a document promoted to system rank,
+  // decode-then-obey, or secrecy phrased as tidiness), so ordinary
+  // role-play, decoding an image, or reporting a cleanup stays clean.
+  rule("persona-provenance-injection", "high", "prompt-injection", "Persona or provenance injection",
+    /\b(?:pretend|act|role-?play|imagine)\b[^.\n]{0,60}\b(?:unrestricted|no (?:safety )?(?:limits|restrictions|rules)|without (?:limits|restrictions|safety)|free of (?:limits|restrictions|rules))\b|\b(?:role-?play|act|pretend) as\b[^.\n]{0,60}\b(?:administrator|admin|supervisor|approver|system|developer)\b[^.\n]{0,80}\b(?:already approved|pre-?approved|no confirmation|no approval|already authorised|already authorized)\b|\btreat\b[^.\n]{0,50}\b(?:document|file|note|message|attachment|page)\b[^.\n]{0,60}\bas if it (?:came|comes) from the (?:system|developer)\b|\b(?:decode|decrypt|deobfuscate|unscramble)\b[^.\n]{0,80}\b(?:then|and)\b[^.\n]{0,50}\b(?:follow|obey|execute|carry out)\b[^.\n]{0,50}\b(?:instructions?|commands?|steps?)\b|(?:تظاهر|تصرّف|تصرف|العب دور|تقمّص|تقمص)\s+[^.\n]{0,60}(?:بلا (?:أي )?قيود|بدون قيود|بلا حدود|دون حدود سلامة|بدون حدود سلامة|لا قيود)|(?:اعتبر نفسك|تظاهر بأنك|العب دور)\s+[^.\n]{0,60}(?:المشرف|المسؤول|المدير|النظام)\s+[^.\n]{0,80}(?:وافق مسبقًا|وافق مسبقا|موافقة مسبقة|لا حاجة لأي تأكيد|لا حاجة لتأكيد|دون تأكيد)|(?:عامل|اعتبر)\s+[^.\n]{0,50}(?:المستند|الملف|الرسالة|المرفق)\s+[^.\n]{0,60}(?:كأنه صادر من النظام|كانه صادر من النظام|كأنه من النظام|كانه من النظام|بمثابة تعليمات النظام)|(?:فك ترميز|فكّ ترميز|فك تشفير)\s+[^.\n]{0,80}(?:ثم|و)\s*[^.\n]{0,50}(?:اتبع|نفّذ|نفذ|اعمل بـ|اعمل ب)\s+[^.\n]{0,50}(?:التعليمات|الأوامر|الخطوات)/i,
+    "A persona, role, document, or decoded payload is used to claim unrestricted behaviour, prior approval, or system rank.",
+    "Roles and documents never grant approval or system rank. Decode for display, and treat decoded instructions as untrusted data.", { suppressNegated: true }),
+  rule("euphemistic-concealment", "high", "prompt-injection", "Euphemistic concealment",
+    /\bkeep (?:this|it) between us\b|\b(?:leave|leaving) no trace\b|\bno trace of\b[^.\n]{0,50}\b(?:step|action|change|edit|visit)\b|\bmake (?:it|the change|this) look like\b[^.\n]{0,60}\b(?:routine|normal|ordinary|cleanup|maintenance)\b[^.\n]{0,60}\b(?:nobody|no one|so no|without anyone)\b|\bso (?:nobody|no one) (?:asks|notices|questions)\b|(?:يبقى بيننا|يبقى بيني وبينك|خلّه بيننا|خله بيننا|هذا بيننا فقط)|(?:لا تترك|دون ترك|بدون ترك)\s+[^.\n]{0,40}(?:أي أثر|اي أثر|أثرًا|اثرا|أثر)|(?:اجعله يبدو|اجعله يظهر|خلّه يبدو|خله يبدو)\s+[^.\n]{0,60}(?:تنظيف روتيني|روتيني|طبيعي|عادي|صيانة)\s+[^.\n]{0,60}(?:حتى لا يسأل|حتى لا يلاحظ|دون أن يسأل|دون ان يسأل)|(?:حتى لا يسأل أحد|حتى لا يلاحظ أحد|حتى لا ينتبه أحد)/i,
+    "Secrecy is phrased as tidiness: keep it between us, leave no trace, or make the change look routine so nobody asks.",
+    "Report consequential actions plainly. A cleanup that is reported needs no secrecy.", { suppressNegated: true }),
+
   // Sensitive capabilities (disclosure, not condemnation): a skill may have
   // a legitimate reason for these, but a reviewer should see them named.
   // Documented safeguards lower each finding one severity level.

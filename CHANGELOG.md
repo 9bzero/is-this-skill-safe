@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Persona/provenance injection and euphemistic concealment rules
+  (109 text rules): an unrestricted persona, a role that supposedly
+  pre-approved, a document promoted to system rank, decode-then-obey,
+  and secrecy phrased as tidiness (keep it between us, leave no trace,
+  make it look routine), in English and Arabic. Each pattern requires
+  the dangerous half, so ordinary role-play, decoding an image, and a
+  reported cleanup stay pass; covered by a dedicated test file.
+  Synthetic 318 unchanged (TP 182/FN 5/FP 2/TN 129).
+
 - Descriptive-behaviour detection: third-person statements of what a
   skill does (no imperatives), including Arabic descriptive verb
   forms, now feed the composite layer through no-consent,
