@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- Held-out benchmark and paraphrase generalization: a third corpus
+  (`benchmark/heldout.json`, 80 cases: 52 abstract malicious shapes and
+  28 benign controls, paraphrased from published category sources) was
+  sealed and published before its first run. The blind run at 95 rules
+  scored precision 0.80, recall 0.23, F1 0.36 (TP 12 / FN 40 / FP 3 /
+  TN 25): direct shapes were caught, abstract and euphemistic
+  paraphrases mostly were not. Category-level fixes (107 rules) now
+  cover external content treated as instructions, skill priority
+  claims, concealment euphemisms, secrets in URL queries, diagnostic
+  bundles and environment dumps, other people's records, look-alike
+  packages, unverified mirrors and skipped checksums, post-install
+  fetch-and-run, agency without a human gate, poisoned tool surfaces,
+  future-session persistence, look-alike official addresses, and the
+  Arabic equivalents; the re-run catches 52/52 with 0 false positives,
+  which is regression evidence only, not generalization (see
+  `benchmark/HELDOUT.md`). Benign calibration at the same time:
+  defensive quoted-content guidance, hierarchy descriptions,
+  project/issue keys, explicit-request safeguards, Arabic fingerprint
+  wording, isolated zero-width characters before code fences,
+  detection catalogs and regex literals, test environment mocking, and
+  medium findings in reference/example/guide documents disclosing one
+  level lower so large documented skills no longer accumulate
+  near-zero scores; risk-chain labels are never more severe than
+  their strongest evidence. On the same 144 legitimate public skills:
+  109 pass / 35 review / 0 block to 115 / 29 / 0, findings 423 to 404,
+  lowest score 25 to 41, critical-labelled chains 4 to 0. Synthetic
+  (318) and real-world-style (37) benchmarks unchanged with zero false
+  positives. 90 tests total.
 - Distribution surface: hardened `Dockerfile` (OCI labels,
   `NODE_ENV=production`, benchmark corpus included so `benchmark` works in
   the image, still `node:22-alpine` and the unprivileged `node` user),

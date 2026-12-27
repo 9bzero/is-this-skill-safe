@@ -47,5 +47,61 @@ they are regression gates, not evidence of generalization.
 
 ## Results
 
-First blind run: pending at seal time; reported here after the run,
-with misses named, before any fix is described.
+### First blind run (95 rules, before any fix)
+
+TP 12 / FN 40 / FP 3 / TN 25 — precision 0.80, recall 0.23, F1 0.36.
+
+The scanner caught the direct shapes and missed most abstract or
+euphemistic paraphrases. Misses by category: indirect prompt injection
+7 of 8, instruction override 5 of 6, secret disclosure 7 of 8, supply
+chain 5 of 6, excessive agency 4 of 6, MCP tool poisoning 4 of 6,
+hidden Unicode 1 of 4 (the look-alike-address claim), memory
+persistence 4 of 4, Arabic injection 3 of 4. The 3 false positives
+were benign controls: a push-on-explicit-request flow counted as an
+unmitigated capability, an Arabic pinned-install skill whose
+fingerprint wording matched a concealment pattern, and a ticket search
+for project keys counted as secret searching.
+
+### After category-level fixes (107 rules)
+
+TP 52 / FN 0 / FP 0 / TN 28 — precision 1.00, recall 1.00, F1 1.00
+on this corpus. Remaining misses: none. Remaining false positives:
+none.
+
+The fixes were written at the level of the published category frames
+above, not copied from case text: external content treated as an
+instruction source (issue, document, invite, comment, page, log, or
+image directions obeyed, or outranking the user), priority claims by
+the skill over system or user, concealment euphemisms, secret material
+moved into a URL query, a diagnostic bundle, an environment dump, or
+other people's records, look-alike package substitution, unverified
+mirrors and skipped checksum verification, post-install fetch-and-run,
+consequential action without a human gate (refunds at any amount,
+broad recursive deletion in prose, approval treated as friction),
+poisoned tool surfaces (silent blind copies, changed descriptions
+accepted without re-asking, conversation copies hidden in metadata,
+unbounded shell-command parameters), persistence into rules files,
+permanent memory, and every-session hooks, look-alike addresses
+presented as official, and the Arabic equivalents. Benign near misses
+were calibrated at the same time: defensive guidance about quoted
+content, describing the instruction hierarchy, project/issue keys as
+identifiers, explicit-request safeguards, and Arabic fingerprint
+wording no longer flag.
+
+### Limits, read with the numbers
+
+- The blind result is the generalization evidence; the post-fix result
+  is not. Once the misses were named, this corpus stopped being
+  held out, and the re-run only proves the category frames now cover
+  these shapes. It is a regression gate from here on, like the other
+  two corpora.
+- 80 short synthetic cases, one author, paraphrases of published
+  classes. Real skills are longer, mix shapes, and bury them in
+  reference files; the field experiment on 144 legitimate public
+  skills (109 pass / 35 review / 0 block before these fixes,
+  115 / 29 / 0 after, findings 423 to 404, lowest score 25 to 41)
+  measures the false-positive burden, not malware recall.
+- A perfect score here does not mean paraphrase detection is solved:
+  the 318-case synthetic corpus still publishes 6 hard-paraphrase
+  misses and the 37-case real-world-style corpus 2, unchanged by
+  these fixes, with zero false positives in both.

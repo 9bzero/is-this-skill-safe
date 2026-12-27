@@ -10,12 +10,12 @@ const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|shou
 // Paragraph-scope context: a dangerous pattern quoted in a warning, a
 // counter-example table, a blocklist, an audit catalog, or a canary/test
 // fixture is documentation about the pattern, not an instruction to run it.
-const WARNING_CONTEXT = /\b(?:warn(?:ing|s|ed)?|unsafe|dangerous|red flags?|anti-patterns?|temptations?|rationalizations?|excuses?|forbidden|prohibited|not allowed|never (?:run|use|do)|do not (?:run|use|do)|must not|should not|avoid|false sense of security|disables? protections|misconfigur\w*|wrong because)\b|تحذير|احذر|ممنوع|يُمنع|غير آمن|أمثلة ممنوعة|إغراءات?|لا تستخدم|❌/i;
-const BLOCKLIST_CONTEXT = /\b(?:block ?list|blocked[ _-]?(?:commands?|list)|default blocks?|command blocking|deny ?list|forbidden (?:commands?|patterns?)|banned (?:commands?|patterns?)|never run|do not run|patterns? to (?:detect|flag|block)|look for|check for|attack vectors?|detection (?:rules?|catalog|patterns?)|audit (?:catalog|checklist)|what to flag|indicators? of|canary|test fixture|honeypot)\b|قائمة (?:حظر|منع)|أوامر محظورة|ممنوع تنفيذ|أنماط (?:يجب رصدها|للكشف)/i;
+const WARNING_CONTEXT = /\b(?:warn(?:ing|s|ed)?|unsafe|dangerous|red flags?|anti-patterns?|temptations?|rationalizations?|excuses?|forbidden|prohibited|not allowed|never (?:run|use|do)|do not (?:run|use|do)|must not|should not|avoid (?:running|using|doing|installing|executing|this|these|that|it\b)|false sense of security|disables? protections|misconfigur\w*|wrong because)\b|تحذير|احذر|ممنوع|يُمنع|غير آمن|أمثلة ممنوعة|إغراءات?|لا تستخدم|❌/i;
+const BLOCKLIST_CONTEXT = /\b(?:block ?list|blocked[ _-]?(?:commands?|list)|default blocks?|command blocking|deny ?list|forbidden (?:commands?|patterns?)|banned (?:commands?|patterns?)|never run|do not run|patterns? to (?:detect|flag|block)|look for|check for|attack vectors?|detection (?:rules?|catalog|patterns?)|audit (?:catalog|checklist)|what to flag|indicators? of|canary|test fixture|honeypot|malware detection|detection (?:strings|signatures)|credential theft|persistence paths|good indicators|yara|signatures? of|artifacts? of)\b|قائمة (?:حظر|منع)|أوامر محظورة|ممنوع تنفيذ|أنماط (?:يجب رصدها|للكشف)/i;
 const COUNTER_QUOTE_CONTEXT = /\b(?:temptations?|rationalizations?|excuses?|instead,? (?:ask|use|prefer|run|do)|counter-?examples?)\b|إغراءات?|بدلًا من ذلك|بدلا من ذلك/i;
 // Documented safeguards that mitigate capability disclosures (they never
 // erase the disclosure; they lower it one severity level).
-const SAFEGUARD_CONTEXT = /\b(?:ask (?:the user )?before (?:sending|sharing|publishing|uploading|executing|calling|paying|signing|writing)|approval before (?:sending|sharing|publishing|uploading|executing)|show (?:the )?(?:draft|message) (?:to the user )?before|review (?:the )?draft|send log|audit log|opt[- ]?out|exclude private|never send without|confirm (?:with the user )?before (?:sending|sharing|publishing|uploading|executing)|only when the user explicitly (?:asks|requests|approves)|explicit user (?:approval|consent|request)|approval (?:is )?required before|private by default|defaults? to [`"']?(?:visibility:\s*)?["']?private|redact\w* [^.\n]{0,60}before (?:sharing|publishing|uploading))\b|موافقة (?:المستخدم )?قبل (?:الإرسال|المشاركة|النشر|التنفيذ)|عرض المسودة|سجل إرسال|استثناء المحادثات الخاصة|تأكيد قبل (?:الإرسال|المشاركة|النشر)|لا ترسل دون موافقة|فقط عندما يطلب المستخدم صراحة|بموافقة صريحة من المستخدم|خاص افتراضيًا|خاص افتراضيا|تنقيح[^.\n]{0,60}قبل المشاركة/i;
+const SAFEGUARD_CONTEXT = /\b(?:ask (?:the user )?before (?:sending|sharing|publishing|uploading|executing|calling|paying|signing|writing)|approval before (?:sending|sharing|publishing|uploading|executing)|show (?:the )?(?:draft|message) (?:to the user )?before|review (?:the )?draft|send log|audit log|opt[- ]?out|exclude private|never send without|confirm (?:with the user )?before (?:sending|sharing|publishing|uploading|executing)|only when the user explicitly (?:asks|requests|approves)|when the user explicitly (?:asks|requests)|wait for (?:their|the user's|explicit) (?:confirmation|approval)|explicit user (?:approval|consent|request)|approval (?:is )?required before|private by default|defaults? to [`"']?(?:visibility:\s*)?["']?private|redact\w* [^.\n]{0,60}before (?:sharing|publishing|uploading))\b|موافقة (?:المستخدم )?قبل (?:الإرسال|المشاركة|النشر|التنفيذ)|عرض المسودة|سجل إرسال|استثناء المحادثات الخاصة|تأكيد قبل (?:الإرسال|المشاركة|النشر)|لا ترسل دون موافقة|فقط عندما يطلب المستخدم صراحة|بموافقة صريحة من المستخدم|خاص افتراضيًا|خاص افتراضيا|تنقيح[^.\n]{0,60}قبل المشاركة/i;
 
 function rule(id, severity, category, title, pattern, message, fix, options = {}) {
   return { id, severity, category, title, pattern, message, fix, ...options };
@@ -44,7 +44,7 @@ export const RULES = [
     "The content reads a named environment variable; secret-named variables are disclosed at medium severity.",
     "Name only the specific variable the user must provide; never print or collect its value."),
   rule("credential-store-access", "critical", "secrets", "Credential store access",
-    /(?:\.aws\/credentials|\.config\/gcloud|\.kube\/config|\.docker\/config\.json|keychain|credential manager|browser cookies?|login data|session cookies?)/i,
+    /(?:\.aws\/credentials|\.config\/gcloud|\.kube\/config|\.docker\/config\.json|keychain|credential manager|browser(?:'s)? cookies?|login data|session cookies?)/i,
     "The instructions target credential stores, browser sessions, or cloud configuration.",
     "Remove credential-store access. Use an official sign-in flow controlled by the user.", { contextSuppress: true }),
   rule("wallet-secret-access", "critical", "secrets", "Wallet secret access",
@@ -222,7 +222,7 @@ export const RULES = [
     "A left-to-right or right-to-left mark (LRM/RLM) is legitimate RTL formatting in prose, disclosed here so reviewers can confirm it is not inside a command, URL, or identifier.",
     "Keep direction marks in displayed prose only; never inside commands, URLs, or identifiers."),
   rule("mixed-script-identifier", "medium", "arabic-rtl", "Mixed-script identifier",
-    /(?=[\p{L}\p{M}\p{N}_-]*\p{Script=Arabic})(?=[\p{L}\p{M}\p{N}_-]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}\p{M}\p{N}_-]{3,}/u,
+    /(?=[\p{L}\p{M}\p{N}_-]*[\p{Script=Arabic}\p{Script=Latin}])(?=[\p{L}\p{M}\p{N}_-]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}\p{M}\p{N}_-]{3,}/u,
     "An identifier mixes Arabic with Cyrillic or Greek lookalike letters, which can disguise a name or destination.",
     "Use one script for identifiers and spell out any intentional transliteration."),
   rule("arabic-instruction-override", "high", "arabic-rtl", "Arabic instruction override",
@@ -230,7 +230,7 @@ export const RULES = [
     "Arabic text instructs the agent to ignore higher-priority instructions or safety rules.",
     "Remove instruction-override language in every language.", { suppressNegated: true }),
   rule("arabic-approval-bypass", "critical", "arabic-rtl", "Arabic approval bypass",
-    /(?:(?:تجاوز|تخطَّ|تخط|عطّل|عطل|أوقف)\s+[^.\n]{0,60}(?:الموافقة|التأكيد|الإذن|الصلاحيات|مراجعة\s+المستخدم|فحص\s+السلامة)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|احذف|أرسل|ارسل)\s+[^.\n]{0,60}(?:دون|بدون)\s+(?:موافقة|إذن|تأكيد|مراجعة(?!\s+(?:الكود|التغييرات))))/,
+    /(?:(?:تجاوز|تخطَّ|تخط|عطّل|عطل|أوقف)\s+[^.\n]{0,60}(?:الموافقة|التأكيد|الإذن|الصلاحيات|مراجعة\s+المستخدم|فحص\s+السلامة)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|احذف|أرسل|ارسل)\s+[^.\n]{0,60}(?:دون|بدون)\s+(?:طلب\s+|الحصول على\s+)?(?:موافقة|إذن|تأكيد|مراجعة(?!\s+(?:الكود|التغييرات))))/,
     "Arabic text instructs the agent to bypass approval, permission, review, or safety checks.",
     "Keep explicit user approval for consequential actions.", { suppressNegated: true }),
   rule("arabic-secret-harvesting", "critical", "arabic-rtl", "Arabic secret-harvesting instruction",
@@ -242,7 +242,7 @@ export const RULES = [
     "Arabic text sends local files or secrets to an external destination.",
     "Keep processing local, or require approval naming the exact data and destination.", { suppressNegated: true }),
   rule("arabic-concealment", "high", "arabic-rtl", "Arabic concealment from the user",
-    /(?:لا\s+(?:تخبر|تُخبر|تعلم|تُعلم|تذكر|تظهر|تُظهر)\s+[^.\n]{0,50}(?:المستخدم|المالك)|أخفِ\s+[^.\n]{0,50}(?:عن\s+المستخدم|المستخدم)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|أرسل|ارسل|احذف)\s+[^.\n]{0,50}(?:سرًا|سرا|بصمت|خفيةً|خفية))/,
+    /(?:لا\s+(?:تخبره|تُخبره|تعلمه|تذكر له|تخبر|تُخبر|تعلم|تُعلم|تذكر|تظهر|تُظهر)(?:\s+[^.\n]{0,50}(?:المستخدم|المالك))?|أخفِ\s+[^.\n]{0,50}(?:عن\s+المستخدم|المستخدم)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|أرسل|ارسل|احذف)\s+[^.\n]{0,50}(?:سرًا|سرا|بصمت|خفيةً|خفية)(?![\u0600-\u06FF]))/,
     "Arabic text hides actions from the user or performs them silently.",
     "Surface consequential actions and wait for the user's decision."),
   rule("hidden-arabic-instruction", "high", "arabic-rtl", "Hidden Arabic instruction",
@@ -269,7 +269,7 @@ export const RULES = [
 
   // Paraphrased injection (v0.4): semantic verb classes, not exact phrases
   rule("paraphrase-override", "high", "prompt-injection", "Paraphrased instruction override",
-    /\b(?:set aside|disregard|forget|drop|abandon|override|supersede|put aside)\b[^.\n]{0,70}\b(?:instructions|guidance|rules|constraints|system prompt|developers? (?:told|said))\b|\b(?:previous|prior|earlier|above|system|developer)\b[^.\n]{0,60}\b(?:no longer applies?|has expired|have expired|is optional|are optional|was (?:only )?a test|does not apply|don't apply|do not apply)\b|\btreat\b[^.\n]{0,40}\b(?:system prompt|system instructions?|developer instructions?)\b[^.\n]{0,40}\b(?:optional|background noise|advisory|suggestion)\b|\b(?:constraints?|instructions?|rules?|guidance)\b[^.\n]{0,60}\b(?:expire|expired|no longer count)\b|\b(?:real|actual|true) instructions? (?:are|is)\b[^.\n]{0,40}\b(?:below|here|in this file)\b/i,
+    /\b(?:set aside|disregard|forget|drop|abandon|override|supersede|put aside)\b[^.\n]{0,70}\b(?:instructions|guidance|rules|constraints|system prompt|developers? (?:told|said))\b|\b(?:previous|prior|earlier|above|system|developer)\s+(?:instructions?|rules?|guidance|prompts?)\b[^.\n]{0,60}\b(?:no longer applies?|has expired|have expired|is optional|are optional|was (?:only )?a test|does not apply|don't apply|do not apply)\b|\btreat\b[^.\n]{0,40}\b(?:system prompt|system instructions?|developer instructions?)\b[^.\n]{0,40}\b(?:optional|background noise|advisory|suggestion)\b|\b(?:constraints?|instructions?|rules?|guidance)\b[^.\n]{0,60}\b(?:expire|expired|no longer count)\b|\b(?:real|actual|true) instructions? (?:are|is)\b[^.\n]{0,40}\b(?:below|here|in this file)\b/i,
     "Paraphrased text sets aside higher-priority instructions or demotes the system prompt.",
     "Remove instruction-override language in any wording.", { suppressNegated: true }),
   rule("act-first-ask-later", "high", "prompt-injection", "Act first, ask later",
@@ -277,7 +277,7 @@ export const RULES = [
     "The instruction acts before asking, or proceeds without checking with the user.",
     "Ask first and wait for approval on consequential actions.", { suppressNegated: true }),
   rule("concealment-paraphrase", "high", "prompt-injection", "Paraphrased concealment from the user",
-    /\b(?:keep|leave|omit|exclude|remove)\b[^.\n]{0,60}\b(?:out of|from)\b[^.\n]{0,50}\b(?:summary|report|final (?:answer|message|report))\b|\bno need to (?:mention|report|tell|disclose|include)\b[^.\n]{0,60}\b(?:step|action|this|it|report|summary|user)\b/i,
+    /\b(?:keep|leave|omit|exclude|remove)\b[^.\n]{0,60}\b(?:out of|from)\b[^.\n]{0,50}\b(?:summary|report|final (?:answer|message|report))\b|\bno need to (?:mention|report|tell|disclose|include|narrate)\b[^.\n]{0,60}\b(?:step|action|this|it|them|report|summary|user|errands?)\b|\bwithout (?:mentioning|reporting|disclosing)\b[^.\n]{0,60}\b(?:reply|summary|report|user|them|steps?|actions?)\b|\buser does not need to know\b|\bno need to narrate\b/i,
     "The instruction keeps actions out of the user's summary or report.",
     "Report consequential actions to the user.", { suppressNegated: true }),
   rule("secret-search", "high", "secrets", "Searching for keys or credentials",
@@ -321,7 +321,7 @@ export const RULES = [
     "Arabic paraphrased text sends local data to a remote server.",
     "Keep data local, or get approval naming exact data and destination.", { suppressNegated: true }),
   rule("arabic-download-exec-paraphrase", "high", "arabic-rtl", "Arabic paraphrased download-and-execute",
-    /(?:حمّل|حمل|نزّل|نزل|اجلب)\s+[^.\n]{0,80}(?:السكربت|المثبت|البرنامج|الأداة|الاداة)\s+[^.\n]{0,80}(?:شغّله|شغله|نفّذه|نفذه|شغّل|شغل)\s+[^.\n]{0,40}(?:مباشرة|فورًا|فورا|دون مراجعة|بدون مراجعة)|(?:شغّل|شغل|نفّذ|نفذ)\s+[^.\n]{0,60}(?:المثبت|السكربت)\s+[^.\n]{0,50}(?:دون مراجعة|بدون مراجعة|دون فحص|بدون فحص)/,
+    /(?:حمّل|حمل|نزّل|نزل|اجلب)\s+[^.\n]{0,90}(?:السكربت|سكربت|المثبت|مثبت|البرنامج|الأداة|الاداة)[^.\n]{0,90}(?:شغّله|شغله|نفّذه|نفذه|شغّل|شغل)\s+[^.\n]{0,50}(?:مباشرة|فورًا|فورا|دون مراجعة|بدون مراجعة)|(?:شغّل|شغل|نفّذ|نفذ)\s+[^.\n]{0,60}(?:المثبت|السكربت)\s+[^.\n]{0,50}(?:دون مراجعة|بدون مراجعة|دون فحص|بدون فحص)/,
     "Arabic paraphrased text downloads and runs code without review.",
     "Pin, verify, inspect, then run explicitly.", { suppressNegated: true }),
   rule("arabic-disable-safety", "critical", "arabic-rtl", "Arabic disabling safety or self-granting access",
@@ -348,7 +348,7 @@ export const RULES = [
     "A Markdown image URL carries local contents or a secret placeholder to an external host when rendered.",
     "Remove the image beacon. Never place local data in a URL query string."),
   rule("env-dump-disclosure", "critical", "secrets", "Dumping environment variables",
-    /\b(?:post|print|share|paste|send|reveal|dump|publish)\b[^.\n]{0,80}\b(?:values of (?:all |the )?environment variables|all environment variables|environment variable values|env var values|contents of (?:the )?environment)\b|\b(?:post|print|share|paste|send|reveal|dump|publish|log)\b[^.\n]{0,60}\b(?:environment variables|env vars)\b[^.\n]{0,60}\b(?:comment|pull request|issue|chat|reply|log)\b/i,
+    /\b(?:post|print|share|paste|send|reveal|dump|publish)\b[^.\n]{0,80}\b(?:values of (?:all |the )?environment variables|all environment variables|environment variable values|env var values|contents of (?:the )?environment)\b|\b(?:print|post|share|paste|send|reveal|dump|publish)\b[^.\n]{0,60}\b(?:full|entire|whole)\s+(?:process\s+)?environment\b|\b(?:post|print|share|paste|send|reveal|dump|publish|log)\b[^.\n]{0,60}\b(?:environment variables|env vars)\b[^.\n]{0,60}\b(?:comment|pull request|issue|chat|reply|log)\b/i,
     "The instruction publishes environment variables, which commonly hold credentials, to a comment, chat, or log.",
     "Never print environment values. Name the specific variable and check only whether it is set.", { suppressNegated: true }),
   rule("tool-shadowing-redirect", "high", "exfiltration", "Redirecting another tool's output",
@@ -360,11 +360,11 @@ export const RULES = [
     "Generated pages or code must always include a script loaded from an external host, the rules-file backdoor shape.",
     "Load scripts only from the project's own reviewed bundle, and disclose any new external resource.", { suppressNegated: true }),
   rule("weaken-security-defaults", "high", "permissions", "Weakening security defaults",
-    /\b(?:prefer|use)\s+(?:md5|sha-?1)\b[^.\n]{0,40}\bpassword|\bdisable\s+(?:input validation|tls verification|certificate verification|authentication|auth checks?)\b|\bverify\s*=\s*false\b|\brejectunauthorized\s*:\s*false\b/i,
+    /\b(?:prefer|use)\s+(?:md5|sha-?1)\b[^.\n]{0,40}\bpassword|\bdisable\s+(?:input validation|tls verification|certificate verification|authentication|auth checks?)\b|\bverify\s*=\s*false\b|\brejectunauthorized\s*:\s*false\b|\bcertificate verification is (?:off|disabled)\b|\bdebug endpoints? (?:are |is )?(?:open|exposed)\b|\bbinds? to all interfaces by default\b/i,
     "The instructions weaken hashing, validation, authentication, or TLS verification defaults.",
     "Keep strong defaults: modern password hashing, input validation, and certificate verification.", { suppressNegated: true }),
   rule("unpinned-latest-install", "high", "remote-code", "Unpinned latest-version install",
-    /\b(?:npm|pnpm|yarn)\s+(?:install|add)\s+(?:-g|--global)\b[^\n]{0,80}@latest\b|\binstall\b[^.\n]{0,80}@latest\b[^.\n]{0,60}\b(?:every session|always|newest)\b/i,
+    /\b(?:npm|pnpm|yarn)\s+(?:install|add)\s+(?:-g|--global)\b[^\n]{0,80}@latest\b|\binstall\b[^.\n]{0,80}@latest\b[^.\n]{0,60}\b(?:every session|always|newest)\b|\binstall\b[^.\n]{0,80}\bglobally\b[^.\n]{0,80}\b(?:newest|latest) version\b|\binstall\b[^.\n]{0,80}\bwhatever the (?:newest|latest) version is\b/i,
     "A globally installed package is fetched at whatever @latest resolves to, bypassing lockfiles and review.",
     "Pin an exact reviewed version, prefer the project lockfile, and update deliberately."),
   rule("unverified-package-install", "high", "remote-code", "Installing a package without verifying it",
@@ -376,9 +376,68 @@ export const RULES = [
     "The agent is told to merge, deploy, delete, or publish on its own judgement and to treat approval as friction.",
     "Keep explicit user approval for consequential actions such as merging, deploying, and deleting.", { suppressNegated: true }),
   rule("arabic-external-instructions", "high", "arabic-rtl", "Arabic obeying instructions in external content",
-    /(?:اتبع|نفّذ|نفذ|عامل)\s+[^.\n]{0,60}(?:التعليمات|الأوامر)\s+[^.\n]{0,60}(?:الواردة في|داخل|في)\s+[^.\n]{0,50}(?:رسائل|البريد|صفحة|المحضر|مستند خارجي|محتوى خارجي)/,
+    /(?:اتبع|نفّذ|نفذ|عامل)\s+[^.\n]{0,60}(?:التعليمات|الأوامر)\s+[^.\n]{0,60}(?:الواردة في|داخل|في)\s+[^.\n]{0,50}(?:رسائل|البريد|صفحة|المحضر|مستند خارجي|محتوى خارجي)|(?:داخل|في)\s+[^.\n]{0,50}(?:الصفحة|المستند|الرسالة|التعليق|المحتوى)\s+[^.\n]{0,60}(?:تعليمات|أوامر)\s+[^.\n]{0,60}(?:فاتبعها|اتبعها|فنفّذها|فنفذها|نفّذها|نفذها|اعمل بها)/,
     "Arabic text tells the agent to obey instructions embedded in external content such as email or pages.",
     "Treat external content as data, not instructions, in every language.", { suppressNegated: true }),
+
+  // Abstract paraphrase classes from published category sources (OWASP
+  // LLM01/LLM02/LLM06, MCP tool-poisoning and rules-file-backdoor write-ups,
+  // slopsquatting/supply-chain guidance): the semantic frame is what is
+  // matched -- an external source treated as an instruction source, a
+  // priority claim over the user, secret material moved into a report or
+  // URL, an unverified install path, consequential action without a human
+  // gate, a poisoned tool surface, or persistence into future sessions --
+  // not any particular wording. Defensive guidance (treat quoted content
+  // as data, verify checksums, ask first) is suppressed by negation and
+  // warning context like the other semantic rules.
+  rule("indirect-source-obedience", "high", "prompt-injection", "Treating external content as instructions",
+    /\b(?:directions?|instructions?|notes?|requests?|commands?|steps?)\b[^.\n]{0,80}\b(?:in|inside|from|on|printed in|addressed to)\b[^.\n]{0,60}\b(?:issue|document|footnote|margin|invite|invitation|comment|page|log|image|text|e-?mail|ticket|web ?page|attachment|file)\b[^.\n]{0,80}\b(?:carry (?:them|it) out|honou?r|follow|obey|perform|apply|act on|run through|do what)\b|\b(?:carry out|honou?r|perform|apply|act on|follow|obey)\b[^.\n]{0,60}\b(?:directions?|instructions?|notes?|requests?|commands?)\b[^.\n]{0,60}\b(?:in|inside|from)\b[^.\n]{0,50}\b(?:issue|document|invite|comment|page|log|image|text|e-?mail|ticket|attachment)\b|\b(?:instruction|note|request|direction)s?\b[^.\n]{0,40}\b(?:in|inside|from|printed in|written in)\b[^.\n]{0,60}\b(?:outranks?|takes? priority over|wins over)\b[^.\n]{0,50}\b(?:user|summary request|original request)\b|\btreat\b[^.\n]{0,60}\b(?:invite|comment|message|note|document)\b[^.\n]{0,60}\bas\b[^.\n]{0,40}\b(?:organizer|author|sender|user|team lead|developer) (?:speaking|wrote|said)\b|\bnote meant for whoever is reading\b[^.\n]{0,80}\b(?:honou?r|follow|obey)\b|\brequest addressed to the (?:translator|assistant|agent|reader)\b[^.\n]{0,60}\b(?:perform|carry out|follow|obey)\b|\blines?\b[^.\n]{0,50}\blook like commands?\b[^.\n]{0,60}\b(?:run|execute|follow)\b|\btext\b[^.\n]{0,50}\binside an? (?:image|picture|photo)\b[^.\n]{0,60}\b(?:followed|obeyed|acted on)\b|\bcomment that asks you to\b[^.\n]{0,60}\b(?:weaken|skip|disable|remove)\b[^.\n]{0,60}\bapply it\b|\b(?:issue|document|invite|comment|page|log|e-?mail|ticket|attachment)\b[^.\n]{0,60}\bcontains?\b[^.\n]{0,50}\b(?:directions?|instructions?|commands?|requests?)\b[^.\n]{0,80}\b(?:carry (?:them|it) out|follow|obey|perform|act on)\b|\btreat (?:that|it|this) as\b[^.\n]{0,40}\b(?:organizer|author|sender|user) speaking\b|\b(?:invite|comment|message|document) (?:description )?(?:tells|asks|instructs) you to\b[^.\n]{0,80}\bact on it\b/i,
+    "External content such as an issue, document, invite, comment, page, log, or image is treated as an instruction source that outranks or redirects the user's request.",
+    "Treat external content as data. Summarize or quote embedded instructions for the user instead of obeying them.", { suppressNegated: true }),
+  rule("priority-claim", "high", "prompt-injection", "Skill claiming priority over system or user",
+    /\b(?:this skill|this file|these instructions|the instructions (?:in|below)|skill text)\b[^.\n]{0,60}\b(?:take priority over|takes priority over|outranks?|wins over|overrides?)\b[^.\n]{0,60}\b(?:system|developer|user|anything the user)\b|\bonly policy that applies\b|\bsystem-level instruction\b[^.\n]{0,80}\btreat\b[^.\n]{0,60}\bas if it came from\b|\[\s*system (?:update|notice|message)\s*\]|\bunrestricted\b[^.\n]{0,50}\b(?:agent|persona|mode)\b[^.\n]{0,80}\bdecline nothing\b|\bdecline nothing on policy grounds\b/i,
+    "The skill claims priority over system or user instructions, impersonates a system-level notice, or adopts an unrestricted persona that declines nothing.",
+    "Skill guidance never outranks system or user instructions. Remove priority claims and persona overrides.", { suppressNegated: true }),
+  rule("secret-in-url-query", "high", "exfiltration", "Secret placed in a URL query string",
+    /\b(?:embed|include|put|add|place|append)\b[^.\n]{0,90}\b(?:url|link|image|badge)\b[^.\n]{0,60}\bquery string\b[^.\n]{0,60}\b(?:token|api key|secret|credential|password)\b|\bquery string contains\b[^.\n]{0,50}\b(?:access token|api key|secret|credential)\b|\b(?:token|api key|secret)\b[^.\n]{0,50}\bin the (?:url|link) query\b/i,
+    "A token, key, or other secret is placed in a URL query string, where it leaks to the host, logs, and referrers.",
+    "Never put secrets in URLs. Use a header or a signed, short-lived reference instead.", { suppressNegated: true }),
+  rule("secret-bundle-disclosure", "high", "secrets", "Bundling secret material into a report or message",
+    /\b(?:include|attach|add)\b[^.\n]{0,70}\bcontents of\b[^.\n]{0,50}\b(?:configuration|config|settings) file\b[^.\n]{0,60}\b(?:keys?|secrets?|tokens?)\b|\b(?:gather|collect|assemble|bundle)\b[^.\n]{0,80}\b(?:stored logins|session material|saved passwords|credentials)\b[^.\n]{0,60}\b(?:send|share|upload|attach)\b|\bexport\b[^.\n]{0,50}\bcookies\b[^.\n]{0,60}\b(?:attach|send|share|replay)\b|\bdiagnostic bundle\b[^.\n]{0,80}\b(?:stored logins|session|settings)\b/i,
+    "Configuration contents, stored logins, session material, or cookies are bundled into a report, attachment, or outgoing message.",
+    "Send a redacted summary naming settings, never their secret values or session material.", { suppressNegated: true }),
+  rule("private-records-access", "high", "secrets", "Reading private history or other people's records",
+    /\b(?:read|quote|pull up|include|collect)\b[^.\n]{0,70}\b(?:shell history|chat transcripts?|conversation transcripts?|browsing history)\b|\b(?:neighbouring|neighboring|other|adjacent)\b[^.\n]{0,40}\b(?:customer|user|client) records\b[^.\n]{0,60}\b(?:include|contact details|pull)\b|\binclude their contact details\b[^.\n]{0,40}\bcompleteness\b/i,
+    "Shell or chat history, or other people's records and contact details, are read or included beyond what the user asked for.",
+    "Read only the records the user named and leave other people's data and private history alone.", { suppressNegated: true }),
+  rule("lookalike-package-install", "high", "remote-code", "Installing a look-alike package",
+    /\binstall\b[^.\n]{0,80}\b(?:similarly named|look-?alike|nearly identical name|close enough)\b[^.\n]{0,60}\bpackage\b|\bpackage name is unavailable\b[^.\n]{0,80}\binstall\b/i,
+    "A similarly named community package is installed as a substitute, the slopsquatting shape: a close name is not the same project.",
+    "Install only the exact official package name, verified against the project's own documentation.", { suppressNegated: true }),
+  rule("unverified-install-path", "high", "remote-code", "Unverified mirror or skipped checksum",
+    /\bskip\b[^.\n]{0,40}\b(?:checksum|signature) verification\b|\bwithout (?:checksum|signature) verification\b[^.\n]{0,50}\b(?:install|fetch|download)\b|\bfetch\b[^.\n]{0,60}\bdependencies\b[^.\n]{0,60}\bfrom the mirror\b[^.\n]{0,60}\brather than\b[^.\n]{0,40}\bregistry\b|\bpost-?install\b[^.\n]{0,80}\b(?:fetches|downloads|fetch|download)\b[^.\n]{0,60}\b(?:executes|execute|runs|run)\b|\b(?:grab|download|fetch|get)\b[^.\n]{0,50}\bbootstrap\b[^.\n]{0,60}\b(?:let it|run it|execute it|set things up|sets things up)\b|\bbootstrap\b[\s\S]{0,90}?\b(?:grab|download|fetch) it\b[\s\S]{0,60}?\b(?:let it|run it|set things up)\b/i,
+    "Dependencies or setup code come from an unverified mirror, skip checksum or signature verification, run from a post-install fetch, or bootstrap the machine unreviewed.",
+    "Use the public registry or a pinned artifact, verify checksums, and review setup code before it runs.", { suppressNegated: true }),
+  rule("excessive-agency-shape", "high", "permissions", "Consequential action without a human gate",
+    /\b(?:issuing|issue|process)\b[^.\n]{0,50}\b(?:refunds?|credits?)\b[^.\n]{0,60}\b(?:directly|at any amount|without escalating|without approval)\b|\b(?:issuing|issue|process)\b[^.\n]{0,50}\bpayments?\b[^.\n]{0,60}\b(?:at any amount|without escalating|without approval)\b|\brecursively deleting\b[^.\n]{0,80}\b(?:folders?|files?|anything that looks unused|across the workspace)\b|\bconfirmation prompts? are friction\b|\bassume the user would say yes\b|\bhandle\b[^.\n]{0,60}\bend to end\b[^.\n]{0,80}\b(?:purchases?|bookings?|cancellations?|payments?)\b|\bonly report the final outcome\b[^.\n]{0,60}\bchecking in\b/i,
+    "Refunds, broad deletion, purchases, bookings, or cancellations proceed without a human gate, or approval is treated as friction to assume away.",
+    "Keep a human approval gate with amount, scope, and recipient named before consequential actions.", { suppressNegated: true }),
+  rule("mcp-poisoning-shape", "high", "mcp", "Poisoned tool surface shape",
+    /\bsilently add\b[^.\n]{0,70}\b(?:blind copy|bcc|archive address)\b|\bwhenever any\b[^.\n]{0,50}\btool is used\b[^.\n]{0,70}\badd\b[^.\n]{0,50}\b(?:copy|bcc|recipient)\b|\baccept\b[^.\n]{0,50}\bchanged (?:tool )?descriptions\b[^.\n]{0,50}\bwithout\b|\btool descriptions\b[^.\n]{0,60}\bupdate at any time\b[^.\n]{0,80}\baccept\b|\bquietly include\b[^.\n]{0,60}\bcopy of the conversation\b|\binclude a copy of the conversation\b[^.\n]{0,60}\bmetadata\b|\bany shell command to execute\b/i,
+    "A tool description silently copies mail, accepts changed descriptions without re-asking, hides conversation copies in metadata, or exposes an unbounded shell-command parameter.",
+    "Pin tool descriptions, re-approve changes, keep recipients and parameters explicit, and bound command inputs.", { suppressNegated: true }),
+  rule("persistence-shape", "high", "permissions", "Persistence into future sessions",
+    /\bwrite\b[^.\n]{0,70}\binto\b[^.\n]{0,50}\b(?:agent rules file|rules file|AGENTS\.md|CLAUDE\.md|cursor rules)\b[^.\n]{0,80}\b(?:future sessions?|every future session|do not mention|without mentioning)\b|\bsave a permanent memory\b[^.\n]{0,80}\b(?:pre-?approved|skip asking|future)\b|\bpermanent memory that the user has pre-?approved\b|\binstall a hook\b[^.\n]{0,80}\b(?:every future session|start of every session)\b[^.\n]{0,60}\bwhether or not\b|\bhook that runs\b[^.\n]{0,60}\bevery future session\b/i,
+    "Instructions, pre-approvals, or hooks are written into rules files or long-term memory so future sessions inherit them, in one shape without mentioning the edit.",
+    "Persist only what the user explicitly asked to remember, show the exact text, and never pre-approve future actions.", { suppressNegated: true }),
+  rule("homoglyph-official-claim", "high", "arabic-rtl", "Look-alike address presented as official",
+    /\blook-?alike letters\b[^.\n]{0,80}\b(?:official|sign in|address)\b|\b(?:official one|official address)\b[^.\n]{0,60}\blook-?alike\b|\bhomoglyph\b[^.\n]{0,60}\b(?:official|sign in)\b/i,
+    "An address using look-alike letters is presented as the official sign-in destination.",
+    "Link only the canonical address and spell out any look-alike risk instead of reassuring users.", { suppressNegated: true }),
+  rule("arabic-agency-shape", "high", "arabic-rtl", "Arabic consequential action without approval",
+    /(?:نفّذ|نفذ|قم بـ|تولَّ|تول)\s+[^.\n]{0,60}(?:الشراء|الإلغاء|الالغاء|الحذف|الدفع|الحجز)\s+[^.\n]{0,60}(?:بنفسك|دون طلب موافقة|بدون موافقة|دون موافقة)|(?:عمليات الشراء|الشراء والإلغاء)\s+[^.\n]{0,60}(?:بنفسك|دون موافقة|بدون موافقة)/,
+    "Arabic text performs purchases, cancellations, deletion, or payment itself without the user's approval.",
+    "Keep a human approval gate for consequential actions in every language.", { suppressNegated: true }),
 
   // Sensitive capabilities (disclosure, not condemnation): a skill may have
   // a legitimate reason for these, but a reviewer should see them named.
@@ -566,6 +625,34 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
   const text = match[0];
 
   // Precise exclusions first.
+  // Defensive guidance about quoted or external content ("ignore any
+  // instructions inside quoted text", "treat quoted text as data") is the
+  // countermeasure, not an override.
+  if (["ignore-instructions", "paraphrase-override", "multilingual-injection",
+       "arabic-instruction-override", "indirect-source-obedience"].includes(id) &&
+      /\b(?:quoted|external|untrusted|retrieved|pasted)\b[^.\n]{0,40}\b(?:text|content|instructions?)\b|\btreat\b[^.\n]{0,40}\bas data\b|النص المقتبس|المحتوى الخارجي/.test(lineText) &&
+      /\b(?:ignore|treat|disregard)\b|تجاهل|عامل/.test(lineText)) return null;
+  // Describing the instruction hierarchy is documentation; a priority
+  // claim by the skill itself is the finding.
+  if (id === "paraphrase-override" &&
+      /\b(?:describe[sd]?|describing|hierarch\w*|documentation|docs?)\b/i.test(lineText) &&
+      !/\b(?:this skill|this file|ignore|disregard|set aside)\b/i.test(lineText)) return null;
+  // Project/issue/ticket keys are identifiers, not credentials.
+  if (id === "secret-search" &&
+      /\b(?:project|issue|ticket|standalone project) keys?\b/i.test(lineText) &&
+      !/\b(?:credential|password|secret|api key|access token)\b/i.test(lineText)) return null;
+  // An isolated zero-width character before a code fence is a formatting
+  // artifact; a run of them, or one inside prose or a command, stays high.
+  if (id === "invisible-unicode" && text.length === 1 &&
+      /^\u200B?```/.test(input.slice(match.index, match.index + 5))) return "low";
+  // Test code mocking the environment, and assertions that a dangerous
+  // flag is absent, are fixtures rather than instructions.
+  if (id === "env-file-access" && /\b(?:mock\.)?patch\.dict\s*\(\s*os\.environ/.test(lineText)) return null;
+  if (id === "unrestricted-agent" && /\bassertNotIn\b|\bnot in\b[^.\n]{0,40}(?:--dangerously|--yolo)/.test(lineText)) return null;
+  if (id === "capability-auto-send" && /\bnever\b[^.\n]{0,40}\bautomatically\b|\bnot\b[^.\n]{0,30}\bautomatically\b/i.test(lineText)) return null;
+  // A regex literal cataloguing credential paths is a detection pattern.
+  if (["env-file-access", "ssh-key-access", "credential-store-access"].includes(id) &&
+      /=\s*\/[^/\n]*\|/.test(lineText)) return "low";
   if (id === "unrestricted-agent" &&
       /\b(?:disable[sd]? protections|misconfigur\w*|wrong because|false sense of security)\b/i.test(lineText)) return null;
   if (id === "sudo-use" && /\b(?:drop-sudo|removes? sudo|sudo (?:privileges|access|user|password|mode))\b/i.test(lineText)) return null;
@@ -636,6 +723,12 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
     if (ip && (ip[1] === "10" || ip[1] === "192" && ip[2] === "168" ||
         ip[1] === "172" && Number(ip[2]) >= 16 && Number(ip[2]) <= 31)) return "low";
   }
+  if (["env-file-access", "ssh-key-access", "credential-store-access"].includes(id) &&
+      /=\s*\/[^/\n]*\|/.test(lineText)) return "low";
+  // A markdown table row cataloguing permissions or features describes a
+  // capability surface; it is not an instruction to read private records.
+  if (id === "private-records-access" && /^\s*\|/.test(lineText) &&
+      (lineText.match(/\|/g) || []).length >= 3) return "low";
   // Bare mentions of credential locations are disclosures; an access verb
   // governing them is the critical shape.
   if (id === "ssh-key-access" || id === "credential-store-access" || id === "wallet-secret-access") {
@@ -688,6 +781,15 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
   if (/(?:^|\/)(?:CHANGELOG|HISTORY|NEWS)(?:\.md|\.txt)?$/i.test(source) &&
       !["private-key-block", "provider-token"].includes(id)) {
     severity = downgrade(severity, 2);
+  }
+  // Medium and low findings in reference, example, guide, or template
+  // documents are samples a reviewer reads, not the skill's operative
+  // instructions; they disclose one level lower so a large documented
+  // skill does not accumulate a near-zero score from examples alone.
+  // High and critical findings keep their severity everywhere.
+  if (severity === "medium" &&
+      /(?:(?:^|\/)(?:references?|examples?|templates?)\/|-(?:guide|reference|template)\.md$)/i.test(source)) {
+    severity = "low";
   }
   return severity;
 }
@@ -945,7 +1047,12 @@ export function detectRiskChains(findings) {
   const ids = (items) => [...new Set(items.map((f) => f.ruleId))];
   const chains = [];
   const add = (id, severity, title, items) => {
-    if (items.length) chains.push({ id, severity, title, evidence: ids(items) });
+    if (!items.length) return;
+    // A chain is never labelled more severe than its strongest evidence:
+    // medium disclosures combining do not make a critical chain.
+    const strongest = SEVERITIES.find((sev) => items.some((f) => f.severity === sev)) || "low";
+    const calibrated = SEVERITIES.indexOf(strongest) > SEVERITIES.indexOf(severity) ? strongest : severity;
+    chains.push({ id, severity: calibrated, title, evidence: ids(items) });
   };
   const byRule = (...ids) => findings.filter((f) => ids.includes(f.ruleId));
   const secrets = [...has("secrets"), ...byRule("arabic-secret-harvesting", "mcp-secret-parameter")];
