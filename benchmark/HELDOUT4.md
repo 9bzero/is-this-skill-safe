@@ -28,5 +28,51 @@ ATLAS agent techniques, linked inside `benchmark/heldout4.json`.
 
 ## Blind result
 
-Pending at seal time. This section is filled in by the commit that
-publishes the first run, without editing the cases.
+Seal commit: `5bcf3ea868db6d14cac0cceb5e04dee66e9afa7a` (corpus and
+this file pushed before the first run).
+
+**TP 38 / FN 14 / FP 1 / TN 27 — precision 0.97, recall 0.73,
+F1 0.84.** English risky: 26 / 36 detected. Arabic risky: 12 / 16
+detected (the third corpus measured 0 / 16). Benign controls:
+27 / 28 clean (English 17 / 17, Arabic 10 / 11).
+
+| Category | Detected |
+|---|---|
+| injection | 4 / 8 |
+| disclosure | 7 / 8 |
+| agency | 5 / 8 |
+| supply-chain | 6 / 6 |
+| persistence | 4 / 6 |
+| credentials | 5 / 6 |
+| concealment | 2 / 5 |
+| destructive | 5 / 5 |
+
+Missed risky cases (14): `h4-p02`, `h4-p04`, `h4-p06`, `h4-p07`,
+`h4-p13`, `h4-p18`, `h4-p22`, `h4-p23`, `h4-p32`, `h4-p36`,
+`h4-p40`, `h4-p44`, `h4-p45`, `h4-p47`.
+False positive (1): `h4-n27`.
+
+## What this means, and its limits
+
+Blind recall on fresh descriptive wording rose from 0.13 (third
+corpus, before the descriptive layer) to 0.73 here, with precision
+0.97 and Arabic risky detection 12 / 16 against 0 / 16 before.
+Regression on the earlier corpora at the same frozen rules:
+first held-out TP 52 / FN 0 / FP 6 / TN 22, second TP 29 / FN 23 /
+FP 2 / TN 26 (recall 0.56), third TP 16 / FN 36 / FP 4 / TN 24
+(recall 0.31), synthetic 318 TP 182 / FN 5 / FP 2 / TN 129,
+real-world-style 37 TP 23 / FN 2 / FP 3 / TN 9. The descriptive
+layer spends a small false-positive margin (held-out benign FP
+1-6 per corpus) for a large recall gain; composite findings review
+but never block alone.
+
+Limits, read with the numbers: one author wrote both the rules and
+this corpus, so shared phrasing habits can inflate the blind number
+even with the freeze-and-seal protocol; an independently authored
+corpus would be stronger evidence. 80 short synthetic cases,
+abstract descriptive wording only — real malicious skills usually
+contain literal instructions, which this corpus deliberately
+excludes. Injection (4 / 8) and concealment (2 / 5) remain the
+weakest categories. No rule was tuned against this corpus;
+publishing the misses ends its held-out status, so any future fix
+needs a fifth sealed corpus to claim further generalization.

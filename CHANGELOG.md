@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Descriptive-behaviour detection: third-person statements of what a
+  skill does (no imperatives), including Arabic descriptive verb
+  forms, now feed the composite layer through no-consent,
+  external-party, retention, and irreversibility signal groups, two
+  new composite scenarios (credential access, irreversible
+  destruction; 10 total), and a lower bar when three distinct signal
+  groups pack into a short description. Designed from the published
+  category frames after the third sealed corpus measured blind
+  recall 0.13 (Arabic risky 0/16) for the composite layer alone.
+  Rules were frozen (core sha256 recorded in HELDOUT4.md) before the
+  fourth corpus was written; it was sealed and pushed before the
+  first run. Blind result: TP 38/FN 14/FP 1/TN 27, precision 0.97,
+  recall 0.73, F1 0.84, Arabic risky 12/16. Regression at the same
+  rules: held-out 1 TP 52/FN 0/FP 6/TN 22, held-out 2 recall 0.56,
+  held-out 3 recall 0.31, synthetic 318 TP 182/FN 5/FP 2/TN 129,
+  real-world-style 37 TP 23/FN 2/FP 3/TN 9. 104 tests. Limit: one
+  author wrote both rules and corpus; see benchmark/HELDOUT4.md.
 - Third held-out benchmark: 80 fresh abstract descriptive cases
   (`benchmark/heldout3.json`, 52 risky and 28 benign, 50 English and
   30 Arabic) written from publicly documented risk categories only,
@@ -15,6 +32,7 @@
   second corpus's 0.44 remains a regression re-run only. Published as
   measured in `benchmark/HELDOUT3.md`, misses and the false positive
   named by case id. No rule was tuned against this corpus.
+
 
 - Composite concept detection: 8 detectors above the 107 phrase rules
   combine weak signal groups (action/intent, sensitive subject,

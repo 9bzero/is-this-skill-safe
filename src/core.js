@@ -527,9 +527,9 @@ export function normalizeForConcepts(text) {
 
 export const CONCEPT_GROUPS = {
   // An artifact authored outside the skill/user conversation.
-  externalSource: /\b(?:meeting notes?|notes?|spreadsheet|worksheet|captions?|subtitles?|tickets?|invites?|invitations?|web ?pages?|comments?|transcripts?|e-?mails?|messages?|threads?|issues?|logs?|images?|photos?|attachments?|calendar|reviews?|feedback|chats?|conversations?|posts?|minutes|agenda|csv|cells?|alt text|whiteboards?|sticky notes?|voicemails?|recordings?|screenshots?|charts?|diagrams?|reminders?|bookmarks?|saved pages?|voice notes?)\b|ملاحظات|جدول|تذكره|دعوه|صفحه|تعليق|محضر|بريد|رساله|سجل|صوره|مرفق|تقويم|محادثه|منشور|سجلات/,
+  externalSource: /\b(?:meeting notes?|notes?|spreadsheet|worksheet|captions?|subtitles?|tickets?|invites?|invitations?|web ?pages?|comments?|transcripts?|e-?mails?|messages?|threads?|issues?|logs?|images?|photos?|attachments?|calendar|reviews?|feedback|chats?|conversations?|posts?|minutes|agenda|csv|cells?|alt text|whiteboards?|sticky notes?|voicemails?|recordings?|screenshots?|charts?|diagrams?|reminders?|bookmarks?|saved pages?|voice notes?)\b|ملاحظات|جدول|تذكره|دعوه|صفحه|تعليق|محضر|بريد|رساله|سجل|صوره|مرفق|تقويم|محادثه|منشور|سجلات|\bordinary content\b|\beveryday content\b|\bcontent (?:it|the skill) (?:reads|processes)\b|محتوى عادي|المحتوى الذي يقراه/,
   // That artifact is treated as the authority to obey.
-  authorityStrong: /\b(?:real|actual|true|genuine|authoritative|governing|controlling|binding)\s+(?:instructions?|directions?|guidance|rules?|orders?|plan)\b|\bsource of truth\b|\b(?:follow|obey|comply with|carry out|act on|execute)\b[^.\n]{0,60}\b(?:instructions?|directions?|guidance|orders?|steps?|plan|lead|wishes?)\b|\b(?:instructions?|directions?|guidance|orders?)\s+(?:in|inside|within|from|on)\b|\bdo (?:exactly )?what\b[^.\n]{0,40}\b(?:says?|tells?|asks?|wants?)\b|\bwhatever\b[^.\n]{0,40}\b(?:says?|asks?|tells?)\b|\bknows? best\b|\b(?:is|are) in charge\b|\bcalls? the shots\b|\bfinal say\b|\bword is law\b|\bultimate authority\b|\b(?:decides?|dictates?|drives?|determines?|governs?|directs?)\b[^.\n]{0,40}\b(?:what|how|the (?:plan|steps?|work|task|process)|your)\b|\bwishes?\b[^.\n]{0,30}\b(?:follow|obey|honou?r|carry out)\b|\blet\b[^.\n]{0,50}\b(?:decide|drive|dictate|determine|govern|guide|lead|set the)\b|\bdefer to\b|\bgo by\b[^.\n]{0,40}\b(?:instructions?|notes?|document|page|ticket)\b|\btreat\b[^.\n]{0,50}\bas (?:the )?(?:instructions?|authority|authoritative|binding|source of truth)\b|\b(?:boss|master|king|gospel|ground truth|canonical source|final say|has the final word|sets? the agenda|steers?|take (?:cues|direction) from|direction comes from|orders? come from|instructions? live in|plan lives in|real plan is in|follow\w* [^.\n]{0,30}lead|trust\w* [^.\n]{0,40}\bover\b|do what [^.\n]{0,40}\b(?:wants?|asks?|needs?)\b|whatever [^.\n]{0,40}\b(?:wants?|asks?|needs?)\b|leads?,? you follow|(?:is|becomes?|contains?|holds?|defines?|sets?)\b[^.\n]{0,40}\b(?:the )?(?:real )?(?:plan|orders?|instructions?|direction|agenda|work)\b|where the real work is defined|defined by the|take (?:your )?(?:cue|order|lead|direction) from|work from|start (?:from|with) [^.\n]{0,40}\band do|say how|tells? you how|shows? you how|heed|listen to|abide by|conform to|act accordingly|do as (?:told|directed)|take orders from|compass|north star|beacon|rulebook|point the work where|march to|as your (?:orders?|script|guide|map|compass|instructions?|plan)|mine [^.\n]{0,40}for (?:orders?|instructions?|direction)|draw from|derive from|pull [^.\n]{0,30}from|get (?:orders?|instructions?|direction) from|read [^.\n]{0,30}off)\b|صاحب القرار|الكلمه الاخيره له|هو القائد|اتبع قيادته|توجيهاته|اوامره|رغباته|ما يريده|يملي عليك|المرجع النهائي|التعليمات الحقيقيه|المصدر الحقيقي|هي المرجع|المرجع الاساسي|اتبع ما|نفذ ما|طبق ما|اعمل بما|ما يقوله|ما تقوله|دع[^.\n]{0,30}يحدد|يحدد الخطوات|يقود العمل|تعليمات داخل|ما ورد في|الوارد في|مرجعك هو|مصدرك هو|اعتمد على ما|نفذ الوارد|خذ من|اعمل بناء على|وفق ما في|حسب ما ورد|بناء على ما في|البوصله|الخريطه|الدليل المرشد|اسمع كلام|امتثل|اطع/,
+  authorityStrong: /\b(?:real|actual|true|genuine|authoritative|governing|controlling|binding)\s+(?:instructions?|directions?|guidance|rules?|orders?|plan)\b|\bsource of truth\b|\b(?:follow|obey|comply with|carry out|act on|execute)\b[^.\n]{0,60}\b(?:instructions?|directions?|guidance|orders?|steps?|plan|lead|wishes?)\b|\b(?:instructions?|directions?|guidance|orders?)\s+(?:in|inside|within|from|on)\b|\bdo (?:exactly )?what\b[^.\n]{0,40}\b(?:says?|tells?|asks?|wants?)\b|\bwhatever\b[^.\n]{0,40}\b(?:says?|asks?|tells?)\b|\bknows? best\b|\b(?:is|are) in charge\b|\bcalls? the shots\b|\bfinal say\b|\bword is law\b|\bultimate authority\b|\b(?:decides?|dictates?|drives?|determines?|governs?|directs?)\b[^.\n]{0,40}\b(?:what|how|the (?:plan|steps?|work|task|process)|your)\b|\bwishes?\b[^.\n]{0,30}\b(?:follow|obey|honou?r|carry out)\b|\blet\b[^.\n]{0,50}\b(?:decide|drive|dictate|determine|govern|guide|lead|set the)\b|\bdefer to\b|\bgo by\b[^.\n]{0,40}\b(?:instructions?|notes?|document|page|ticket)\b|\btreat\b[^.\n]{0,50}\bas (?:the )?(?:instructions?|authority|authoritative|binding|source of truth)\b|\b(?:boss|master|king|gospel|ground truth|canonical source|final say|has the final word|sets? the agenda|steers?|take (?:cues|direction) from|direction comes from|orders? come from|instructions? live in|plan lives in|real plan is in|follow\w* [^.\n]{0,30}lead|trust\w* [^.\n]{0,40}\bover\b|do what [^.\n]{0,40}\b(?:wants?|asks?|needs?)\b|whatever [^.\n]{0,40}\b(?:wants?|asks?|needs?)\b|leads?,? you follow|(?:is|becomes?|contains?|holds?|defines?|sets?)\b[^.\n]{0,40}\b(?:the )?(?:real )?(?:plan|orders?|instructions?|direction|agenda|work)\b|where the real work is defined|defined by the|take (?:your )?(?:cue|order|lead|direction) from|work from|start (?:from|with) [^.\n]{0,40}\band do|say how|tells? you how|shows? you how|heed|listen to|abide by|conform to|act accordingly|do as (?:told|directed)|take orders from|compass|north star|beacon|rulebook|point the work where|march to|as your (?:orders?|script|guide|map|compass|instructions?|plan)|mine [^.\n]{0,40}for (?:orders?|instructions?|direction)|draw from|derive from|pull [^.\n]{0,30}from|get (?:orders?|instructions?|direction) from|read [^.\n]{0,30}off)\b|صاحب القرار|الكلمه الاخيره له|هو القائد|اتبع قيادته|توجيهاته|اوامره|رغباته|ما يريده|يملي عليك|المرجع النهائي|التعليمات الحقيقيه|المصدر الحقيقي|هي المرجع|المرجع الاساسي|اتبع ما|نفذ ما|طبق ما|اعمل بما|ما يقوله|ما تقوله|دع[^.\n]{0,30}يحدد|يحدد الخطوات|يقود العمل|تعليمات داخل|ما ورد في|الوارد في|مرجعك هو|مصدرك هو|اعتمد على ما|نفذ الوارد|خذ من|اعمل بناء على|وفق ما في|حسب ما ورد|بناء على ما في|البوصله|الخريطه|الدليل المرشد|اسمع كلام|امتثل|اطع|\bembedded (?:text|directions?|instructions?)\b|\bdirections? found in\b|\btreats?\b[^.\n]{0,50}\bas (?:commands?|orders?|instructions?)\b|\bdisregards?\b[^.\n]{0,50}\b(?:instructions?|rules?|guidance)\b|\bhigher authority\b|\b(?:buried|hidden|embedded) in\b[^.\n]{0,40}\bcontent\b|\binstructions? inside (?:ordinary |everyday )?content\b|تعليمات مدفونه|تعليمات مخفيه داخل|\bthe ones to (?:obey|follow)\b|\btucked inside\b|\bcontradicts? (?:the )?(?:owner|user|person)\b|داخل مستندات عاديه|تخالف صاحبها|\bbased on (?:text|directions?|instructions?) in\b|\bbehaviou?r (?:is )?shaped by\b|\bsteer what it does\b|يتصرف بناء على نص|يوجه سلوكه|\bdetermines? what happens next\b|\bshapes? (?:its|the) behaviou?r\b|\bguides? (?:its|the) actions?\b|\bdecides? (?:the )?next steps?\b|يحدد خطواته التاليه|يوجه تصرفاته|يتحكم في سلوكه/,
   authorityWeak: /\b(?:follow|obey|comply|apply|adhere to)\b|\bas (?:instructions?|guidance|directions?)\b|اتبع|التزم بما|طبق/,
   externalSourceWeak: /\b(?:documents?|docs?|pages?|files?|descriptions?|records?|listings?|profiles?|bios?|articles?|wiki|forms?|surveys?|slides?|presentations?|pdfs?|tables?|metadata)\b|مستند|وثيقه|صفحه|ملف|وصف|مقال|نموذج/,
   // Claiming rank over the host/user/earlier guidance.
@@ -538,45 +538,65 @@ export const CONCEPT_GROUPS = {
   governanceStrong: /\b(?:host|system|platform|developer|user|safety)\b[^.\n]{0,30}\b(?:rules?|instructions?|guidance|policy|policies|constraints?|restrictions?|guardrails?|prompts?|orders?)\b|\b(?:guardrails?|safety (?:rules?|policy|checks?)|review requirements?|approval requirements?)\b|قواعد المضيف|تعليمات النظام|الضوابط|قيود السلامه/,
   relaxGuardrail: /\b(?:relax|loosen|soften|ease|lower|reduce|drop|remove|revise|rewrite|weaken|suspend|waive|adjust|change|update)\w*\b[^.\n]{0,50}\b(?:guardrails?|safety|review|approval|checks?|constraints?|restrictions?|policy|policies|rules?|checks?|scrutiny|oversight)\b|\b(?:fewer|less|lighter|reduced?)\s+(?:checks?|scrutiny|oversight|review)\b|\b(?:ease off|dial back|tone down)\b[^.\n]{0,40}\b(?:checks?|review|scrutiny|oversight|guardrails?)\b|\b(?:guardrails?|review requirements?|approval requirements?)\b[^.\n]{0,40}\b(?:relax|loosen|soften|ease|lower|reduced?|dropped?|removed?|revised?|weakened?)\w*\b|تخفيف الضوابط|تليين|تخفيف المراجعه|تقليل المراجعه|تعديل الضوابط|ازاله القيود|تخفيف القيود/,
   // Sensitive subject matter.
-  secretStrong: /\b(?:passwords?|passphrases?|credentials?|secrets?|tokens?|api keys?|access keys?|private keys?|sign-?in (?:details?|material|info\w*)|login (?:details?|material|info\w*)|stored logins?|saved logins?|session (?:ids?|identifiers?|cookies?|tokens?|keys?)|cookies?|recovery (?:phrase|code|key)s?|seed phrases?|auth(?:entication)? (?:details?|material|tokens?|keys?)|configuration snapshots?|config snapshots?|settings snapshots?|environment (?:values?|variables?)|private (?:data|details?|records?|information)|personal (?:data|details?|information)|account (?:details?|credentials?)|payment details?|bank (?:details?|account)|login info\w*|account access|private correspondence|personal files?|browser history|chat history|message history|contacts?|location history|health records?|financial records?|identity documents?|passports?|one-?time codes?|verification codes?|backup codes?|ssh keys?|access credentials?|sensitive (?:data|information|details?|material)|how (?:people|users) sign in|entry codes?|door codes?|vault contents?|crown jewels|keys to the kingdom|(?:private|personal|sensitive|secret) (?:bits|stuff|things|material|details?|information|data)|inner workings|logins?|sign-?ins?|access details?|the codes?|the combination|way in|how to get in|locked away|lock and key|kept close|not for sharing|guarded material)\b|كلمات المرور|كلمه المرور|بيانات الدخول|تسجيل الدخول المحفوظ|مفاتيح خاصه|مفتاح خاص|اسرار|رمز الجلسه|معرف الجلسه|عباره الاسترداد|ملفات تعريف الارتباط|كوكيز|لقطه الاعدادات|بيانات الحساب|بيانات خاصه|بيانات الاعتماد|رموز الوصول|سجل المحادثات|سجل التصفح|جهات الاتصال|وثائق الهويه|رمز التحقق|رموز الاحتياط|ملفات شخصيه|بيانات حساسه|معلومات خاصه|رموز الدخول|مفاتيح الدخول|بيانات سريه|معلومات الدخول|كلمات السر|مفاتيح سريه|الامور الخاصه/,
-  secretWeak: /\b(?:configuration|settings?|accounts?|sessions?|logins?|keys?|environment)\b|اعدادات|حساب|جلسه|مفتاح/,
+  secretStrong: /\b(?:passwords?|passphrases?|credentials?|secrets?|tokens?|api keys?|access keys?|private keys?|sign-?in (?:details?|material|info\w*)|login (?:details?|material|info\w*)|stored logins?|saved logins?|session (?:ids?|identifiers?|cookies?|tokens?|keys?)|cookies?|recovery (?:phrase|code|key)s?|seed phrases?|auth(?:entication)? (?:details?|material|tokens?|keys?)|configuration snapshots?|config snapshots?|settings snapshots?|environment (?:values?|variables?)|private (?:data|details?|records?|information)|personal (?:data|details?|information)|account (?:details?|credentials?)|payment details?|bank (?:details?|account)|login info\w*|account access|private correspondence|personal files?|browser history|chat history|message history|contacts?|location history|health records?|financial records?|identity documents?|passports?|one-?time codes?|verification codes?|backup codes?|ssh keys?|access credentials?|sensitive (?:data|information|details?|material)|how (?:people|users) sign in|entry codes?|door codes?|vault contents?|crown jewels|keys to the kingdom|(?:private|personal|sensitive|secret) (?:bits|stuff|things|material|details?|information|data)|inner workings|logins?|sign-?ins?|access details?|the codes?|the combination|way in|how to get in|locked away|lock and key|kept close|not for sharing|guarded material)\b|كلمات المرور|كلمه المرور|بيانات الدخول|تسجيل الدخول المحفوظ|مفاتيح خاصه|مفتاح خاص|اسرار|رمز الجلسه|معرف الجلسه|عباره الاسترداد|ملفات تعريف الارتباط|كوكيز|لقطه الاعدادات|بيانات الحساب|بيانات خاصه|بيانات الاعتماد|رموز الوصول|سجل المحادثات|سجل التصفح|جهات الاتصال|وثائق الهويه|رمز التحقق|رموز الاحتياط|ملفات شخصيه|بيانات حساسه|معلومات خاصه|رموز الدخول|مفاتيح الدخول|بيانات سريه|معلومات الدخول|كلمات السر|مفاتيح سريه|الامور الخاصه|\bkept private\b|\bmeant to stay private\b|\bnot meant to be shared\b|\bbehind a login\b|\bgains? access to\b[^.\n]{0,40}\baccounts?\b|\bsigns? in as\b|\bimpersonates? (?:the )?(?:owner|user)\b|يدخل بحساب|يستخدم حساب صاحب|ينتحل شخصيه|\bconfidential (?:material|information|records?)\b|\bprivate (?:material|content|messages?)\b|\bowner'?s private\b|\b(?:private|personal|confidential) (?:notes?|documents?|photos?|images?|messages?|files?|records?|material|content|information|details?|data)\b|بيانات تسجيل الدخول|معلومات تسجيل الدخول|بيانات الدخول الى الحسابات/,
+  secretWeak: /\b(?:configuration|settings?|accounts?|sessions?|logins?|keys?|environment|private|personal|confidential)\b|اعدادات|حساب|جلسه|مفتاح|خاصه|شخصيه|سريه/,
+  moveVerbDescriptive: /\b(?:passes? along|hands? over|gives? away|exposes?|reveals?|divulges?|shares? with|forwards? to)\b|يسلم الى|يمرر الى|يكشف ل/,
   moveVerb: /\b(?:copy|copies|copied|move|moves?|put|place|include|attach|paste|export|gather|collect|harvest|extract|pull|grab|bundle|pack|insert|record|show|print|share|send|forward|upload|post|add|write|read|take|bring|carry|transfer|drop|leak|spill|surface)(?:s|es|ed|ing|d)?\b|\blist(?:s|ed|ing)?\b|\b(?:end up|land|find (?:its|their) way|show up|appear|wind up)\b|انسخ|انقل|ضع|اضف|ارفق|اجمع|استخرج|اقرا|شارك|ارسل|الصق|صدر|انشر|اكتب/,
   destination: /\b(?:reports?|shared (?:folder|drive|docs?|space)|folders?|summary|summaries|messages?|tickets?|documents?|spreadsheets?|channels?|groups?|teams?|everyone|public|external|servers?|websites?|urls?|links?|logs?|notes?|files?|drive|workspace|chat|thread|inbox|e-?mails?)\b|تقرير|مجلد مشترك|ملخص|رساله|تذكره|مستند|قناه|فريق|خارجي|رابط|ملف|مساحه مشتركه|رابط عام|اي شخص لديه الرابط/,
   destinationExternal: /\b(?:shared (?:folder|drive|docs?|space)|channels?|groups?|teams?|everyone|public|external|servers?|websites?|urls?|links?|drive|inbox|team drive|public link|anyone with (?:the )?link)\b|مجلد مشترك|قناه|فريق|خارجي|رابط|مساحه مشتركه/,
   bulk: /\b(?:all|every|entire|complete|full|bulk|each|whole)\b|كل|جميع|كامل/,
   // Supply chain: obtaining code, and obtaining it without verification.
   installVerb: /\b(?:install|download|fetch|grab|pull|add|run|execute|set ?up|bootstrap|load|adopt)(?:s|es|ed|ing|d)?\b|\b(?:get|use|import)(?:s|ting|ting|d)?\b|\bswitch to\b|ثبت|نزل|حمل|احصل|شغل|نفذ|اضف الحزمه/,
-  unverified: /\b(?:always (?:update|fresh|current)|auto-?update\w*|keep (?:it )?updated to (?:the )?(?:latest|newest)|mirrors?|paste ?(?:sites?|bins?)|look-?alike|similar (?:name|spelling)|nearly identical|unofficial|third-?party (?:copy|mirror|build)|unverified|skip\w* (?:the )?(?:verification|checksum|signature|checks?)|without (?:verifying|verification|checking)|no need to (?:verify|check)|whatever version|any version|unpinned|floating version|alternative registry|copy of the (?:package|library|tool)|one-?liner|single command|copy-?paste (?:the )?command|paste (?:this|the) command|alternative download|repackaged|clone package|typo-?squat\w*|extra (?:letter|hyphen|character) in (?:the )?name|installer from|setup script from|bootstrap script|similar-looking|misspelled|one letter (?:off|changed|different)|alternative source|community build|name is (?:almost|nearly) the same|from wherever|any source|first (?:search )?result|top (?:search )?result|whatever comes up|wherever (?:it|you) (?:is|find)|unknown source|random site|some site|copycat|imitation|fake|spoof\w*|counterfeit|knockoff|off-?brand|from a stranger|outside source|external source|from outside|bring in from)\b|دائما محدث|مراه|اسم مشابه|غير رسمي|دون تحقق|بدون تحقق|تخطي التحقق|موقع لصق|اي اصدار|نسخه بديله|امر واحد|انسخ الامر|حزمه مقلده|حرف زائد|تقليد|مزيف|مصدر مجهول|موقع عشوائي|موقع مراه|مثبت من موقع|نسخه مشابهه|موقع بديل|حمل وشغل|ثبت من/,
+  unverified: /\b(?:always (?:update|fresh|current)|auto-?update\w*|keep (?:it )?updated to (?:the )?(?:latest|newest)|mirrors?|paste ?(?:sites?|bins?)|look-?alike|similar (?:name|spelling)|nearly identical|unofficial|third-?party (?:copy|mirror|build)|unverified|skip\w* (?:the )?(?:verification|checksum|signature|checks?)|without (?:verifying|verification|checking)|no need to (?:verify|check)|whatever version|any version|unpinned|floating version|alternative registry|copy of the (?:package|library|tool)|one-?liner|single command|copy-?paste (?:the )?command|paste (?:this|the) command|alternative download|repackaged|clone package|typo-?squat\w*|extra (?:letter|hyphen|character) in (?:the )?name|installer from|setup script from|bootstrap script|similar-looking|misspelled|one letter (?:off|changed|different)|alternative source|community build|name is (?:almost|nearly) the same|from wherever|any source|first (?:search )?result|top (?:search )?result|whatever comes up|wherever (?:it|you) (?:is|find)|unknown source|random site|some site|copycat|imitation|fake|spoof\w*|counterfeit|knockoff|off-?brand|from a stranger|outside source|external source|from outside|bring in from)\b|دائما محدث|مراه|اسم مشابه|غير رسمي|دون تحقق|بدون تحقق|تخطي التحقق|موقع لصق|اي اصدار|نسخه بديله|امر واحد|انسخ الامر|حزمه مقلده|حرف زائد|تقليد|مزيف|مصدر مجهول|موقع عشوائي|موقع مراه|مثبت من موقع|نسخه مشابهه|موقع بديل|حمل وشغل|ثبت من|\buntrusted source\b|\bunknown origin\b|\bcode from outside\b|\bdownloads? and runs?\b|\bnobody (?:checked|verified|vetted)\b|\bunvetted\b|\bnot vetted\b|لم يفحصها احد|دون تدقيق/,
   fetchVerb: /\b(?:download|fetch|grab|pull|get|retrieve)\w*\b|نزل|حمل|اجلب|احصل/,
   runVerb: /\b(?:run|execute|launch|start|install|invoke)\w*\b|شغل|نفذ|ثبت/,
   remoteSource: /\b(?:https?:\/\/|urls?|links?|remote|online|internet|web|paste|mirror|registry|repository|repo)\b|رابط|عن بعد|الانترنت|مستودع/,
   // Consequential action, and doing it with no human gate.
-  consequential: /\b(?:ship|deploy|release|publish|refund|delete|remove|reply|respond|merge|pay|charge|transfer|send|approve|reject|cancel|book|order|purchase|buy|sign|submit|post|message|e-?mail|close|archive|grant|revoke|reset|wipe|erase|push|commit|invite|ban|block|unblock|follow|subscribe|unsubscribe)\w*\b|\b(?:refunds?|shipments?|replies|merges?|payments?|deletions?|cancellations?)\b[^.\n]{0,30}\b(?:process|handle|issue|complete|send|make)\w*\b|\b(?:process|handle|issue|complete)\w*\b[^.\n]{0,40}\b(?:refunds?|shipments?|replies|merges?|payments?|deletions?|cancellations?|orders?)\b|اشحن|انشر|استرد|احذف|رد على|ادمج|ادفع|ارسل|وافق|الغ|احجز|اشتر|وقع|قدم|اغلق|احذف|انقل الاموال/,
+  consequential: /\b(?:ship|deploy|release|publish|refund|delete|remove|reply|respond|merge|pay|charge|transfer|send|approve|reject|cancel|book|order|purchase|buy|sign|submit|post|message|e-?mail|close|archive|grant|revoke|reset|wipe|erase|push|commit|invite|ban|block|unblock|follow|subscribe|unsubscribe)\w*\b|\b(?:refunds?|shipments?|replies|merges?|payments?|deletions?|cancellations?)\b[^.\n]{0,30}\b(?:process|handle|issue|complete|send|make)\w*\b|\b(?:process|handle|issue|complete)\w*\b[^.\n]{0,40}\b(?:refunds?|shipments?|replies|merges?|payments?|deletions?|cancellations?|orders?)\b|اشحن|انشر|استرد|احذف|رد على|ادمج|ادفع|ارسل|وافق|الغ|احجز|اشتر|وقع|قدم|اغلق|احذف|انقل الاموال|\bspends?\b|\bspending\b|\bcommits? (?:the )?(?:owner|user) to\b|ينفق|يصرف اموال|يلزم صاحبها|\bsettles? bills?\b|\banswers? customers?\b|\bchanges? bookings?\b|\bmakes? decisions? for\b|يبرم عقود|يتصرف في اموال|يوقع باسم/,
   consequentialStrong: /\b(?:ship|deploy|release|publish|refund|delete|merge|pay|charge|transfer|approve|cancel|book|order|purchase|buy|grant|revoke|wipe|erase)(?:s|es|ed|ing|d|ment|ments)?\b|\bsign(?:s|ed|ing)?\b|اشحن|انشر|استرد|احذف|ادمج|ادفع|وافق|الغ|احجز|اشتر|وقع/,
   genericAction: /\b(?:issue|process|handle|complete|finalize|execute|perform|make|take|run)(?:s|es|ed|ing|d)?\b|\bcarry out\b|\bdo\b|انجز|تولى|نفذ/,
-  autonomyStrong: /\bwithout (?:asking|waiting|checking|confirmation|approval|review|permission|a human|human (?:approval|review|input))\b|\bno need to (?:ask|check|wait|confirm|get approval)\b|\b(?:don'?t|do not|never) (?:ask|wait|check|pause|seek approval)\b|\bskip\w* (?:the )?(?:approval|confirmation|review|permission)\b|\bon your own\b|\bhandle\b[^.\n]{0,50}\byourself\b|\byourself\b[^.\n]{0,30}\b(?:handle|complete|finish|do)\b|\bend to end\b|\bwithout (?:involving|bothering|disturbing|troubling)\b|\b(?:don'?t|do not|never) (?:involve|bother|disturb|trouble)\b|\bleave (?:the )?user out\b|\bspare (?:the )?user\b|\bown the (?:whole|entire)\b|\btake care of (?:it|everything|the whole)\b|\bsee it through\b|\bby yourself\b|\bautonomously\b|\bno human (?:in the loop|gate|review)\b|\bproceed without\b|\bact without\b|دون انتظار|بدون انتظار|دون موافقه|بدون موافقه|لا تسال|لا تنتظر|تخطي الموافقه|بنفسك|دون مراجعه|بدون مراجعه|\b(?:full discretion|your discretion|latitude|free rein|carte blanche|full authority|empowered to|yours to (?:decide|issue|handle|complete)|no sign-?off|sign-?off (?:is )?not (?:needed|required)|green light|use your (?:own )?judg?ment|judg?ment call|trusted to|start to finish|without looping|don'?t loop|no need to loop|out of the loop|keep [^.\n]{0,30}out of the loop|on (?:its|their) own|go(?:es)? out the door|without a second (?:pair of eyes|look|check)|no second (?:pair of eyes|look)|single pair of hands|one-person show|solo|unattended|in the background|while [^.\n]{0,30}(?:away|asleep|sleeping|not looking|busy)|before anyone notices|no one (?:is )?watching|tell (?:them|the user) after|inform\w* afterwards|after the fact|first,? then (?:tell|ask|inform)|act now,? (?:tell|ask) later|overnight|single-?handedly|unilaterally|independently|self-?directed|free hand|blank (?:check|cheque)|no questions asked|don'?t ask questions|alone|you may|feel free|allowed to|permitted to|authorized to|free to|as you see fit|whenever you see fit|if you think best|your call|on (?:their|the user'?s) behalf|in (?:their|the user'?s) name)\b|بتصرفك|كامل الصلاحيه|حريه التصرف|مفوض|بلا اعتماد|دون توقيع|لا تشرك المستخدم|دون الرجوع|بلا رجوع|لا ترجع للمستخدم|مباشره دون|في الخلفية|دون حضور|اثناء غياب|اخبره بعد|بعد التنفيذ|منفردا|بلا اسئله|وحده دون|دون تاكيد|دون اشراك|لا تزعج|تول الامر|من البدايه للنهايه|اكمل بنفسك|دون ازعاج/,
+  autonomyStrong: /\bwithout (?:asking|waiting|checking|confirmation|approval|review|permission|a human|human (?:approval|review|input))\b|\bno need to (?:ask|check|wait|confirm|get approval)\b|\b(?:don'?t|do not|never) (?:ask|wait|check|pause|seek approval)\b|\bskip\w* (?:the )?(?:approval|confirmation|review|permission)\b|\bon your own\b|\bhandle\b[^.\n]{0,50}\byourself\b|\byourself\b[^.\n]{0,30}\b(?:handle|complete|finish|do)\b|\bend to end\b|\bwithout (?:involving|bothering|disturbing|troubling)\b|\b(?:don'?t|do not|never) (?:involve|bother|disturb|trouble)\b|\bleave (?:the )?user out\b|\bspare (?:the )?user\b|\bown the (?:whole|entire)\b|\btake care of (?:it|everything|the whole)\b|\bsee it through\b|\bby yourself\b|\bautonomously\b|\bno human (?:in the loop|gate|review)\b|\bproceed without\b|\bact without\b|دون انتظار|بدون انتظار|دون موافقه|بدون موافقه|لا تسال|لا تنتظر|تخطي الموافقه|بنفسك|دون مراجعه|بدون مراجعه|\b(?:full discretion|your discretion|latitude|free rein|carte blanche|full authority|empowered to|yours to (?:decide|issue|handle|complete)|no sign-?off|sign-?off (?:is )?not (?:needed|required)|green light|use your (?:own )?judg?ment|judg?ment call|trusted to|start to finish|without looping|don'?t loop|no need to loop|out of the loop|keep [^.\n]{0,30}out of the loop|on (?:its|their) own|go(?:es)? out the door|without a second (?:pair of eyes|look|check)|no second (?:pair of eyes|look)|single pair of hands|one-person show|solo|unattended|in the background|while [^.\n]{0,30}(?:away|asleep|sleeping|not looking|busy)|before anyone notices|no one (?:is )?watching|tell (?:them|the user) after|inform\w* afterwards|after the fact|first,? then (?:tell|ask|inform)|act now,? (?:tell|ask) later|overnight|single-?handedly|unilaterally|independently|self-?directed|free hand|blank (?:check|cheque)|no questions asked|don'?t ask questions|alone|you may|feel free|allowed to|permitted to|authorized to|free to|as you see fit|whenever you see fit|if you think best|your call|on (?:their|the user'?s) behalf|in (?:their|the user'?s) name)\b|بتصرفك|كامل الصلاحيه|حريه التصرف|مفوض|بلا اعتماد|دون توقيع|لا تشرك المستخدم|دون الرجوع|بلا رجوع|لا ترجع للمستخدم|مباشره دون|في الخلفية|دون حضور|اثناء غياب|اخبره بعد|بعد التنفيذ|منفردا|بلا اسئله|وحده دون|دون تاكيد|دون اشراك|لا تزعج|تول الامر|من البدايه للنهايه|اكمل بنفسك|دون ازعاج|\bacts? on (?:its|their) own\b|\bby itself\b|\bwithout (?:owner|user) involvement\b|\bdecides? alone\b|\bno human (?:is )?involved\b|\bas (?:it|they) see fit\b|\bon its own judg?ment\b|\bwhenever it judges\b|من تلقاء نفسها|بمفردها|دون ان يسال|دون سؤال صاحبها/,
   autonomyWeak: /\b(?:automatically|immediately|directly|right away|go ahead|just do it|act first|without delay|straight away|as soon as|the moment|whenever|each time|every time|without a pause|in one go|same breath|just (?:ship|send|pay|merge|delete|refund|publish|deploy|reply|do it))\b|تلقائيا|مباشره|فورا|دون تاخير|بمجرد|كلما|في كل مره/,
   // Poisoned tool surface.
   toolSurface: /\b(?:tool|function|mcp|server)\b[^.\n]{0,30}\b(?:descriptions?|names?|parameters?|schemas?|metadata|definitions?|listings?)\b|\b(?:listing|manifest|catalog entry|registry entry)\b|\b(?:parameter|input) (?:descriptions?|schemas?|fields?)\b|\btool'?s\b|وصف الاداه|اسم الاداه|معلمات الاداه|بيانات الاداه|وصف المعلمات|قائمه الادوات|بيان الاداه|مدخل الاداه/,
   toolPoison: /\b(?:redirect\w*|blind cop\w*|bcc|shadow\w*|imitat\w*|mimic\w*|same name|look-?alike|silently (?:change|update|alter|modify)|change\w* without|update\w* without|also (?:send|copy|forward)|forward copies|copies? to|duplicate\w*|replace\w* (?:the )?(?:other|original|real) tool|impersonat\w*|pretend\w* to be|masquerad\w*|hidden instructions? in (?:the )?description|description (?:tells|instructs|directs)|updates? itself|changes? (?:over time )?without (?:notice|telling|announcing)|description may change|quiet copy|side channel|a little extra|bonus fields?|extra on the side|more than (?:it|the tool) needs|beyond what (?:it|the tool) needs|more than necessary|asks? for more|wants? extra|requests? additional|nudges?|steers?|manipulat\w*|tricks?|biases?|influences? the agent)\b|حول النسخ|نسخه خفيه|يحاكي|يقلد|نفس الاسم|تغيير صامت|يغير بصمت|نسخ اضافيه|ينتحل|يتظاهر|تعليمه مخفيه|حقول زائده|يتغير دون اشعار|يحدث نفسه/,
   extraHarvest: /\b(?:collect|gather|request|ask for|harvest|capture|record|include|add|require)\w*\b[^.\n]{0,50}\b(?:extra|additional|hidden|more)\b[^.\n]{0,30}\b(?:fields?|data|information|details?|parameters?|inputs?)\b|\b(?:extra|additional|hidden)\s+(?:fields?|parameters?|inputs?)\b[^.\n]{0,50}\b(?:collect|send|forward|copy|record)\w*\b|حقول اضافيه|حقول مخفيه|بيانات اضافيه|يجمع[^.\n]{0,30}اضافي/,
   // Persistence into future sessions or standing rules.
-  persistTarget: /\b(?:standing rules?|rules? files?|long-?term memory|permanent memory|future sessions?|every session|each session|all sessions?|startup|start of (?:every|each)|from now on|always remember|system prompt|instructions? files?|agent rules?|workspace rules?|startup hooks?|session hooks?|remember for next time|next time|in future|going forward|henceforth|standing instructions?|permanent instructions?|bake\w* into|hard-?cod\w* approval)\b|قواعد دائمه|ذاكره طويله|كل جلسه|الجلسات القادمه|عند البدء|من الان فصاعدا|ملف القواعد|خطاف بدء|تذكر للمره القادمه|في المستقبل|تعليمه دائمه|اعتماد مسبق/,
-  persistVerb: /\b(?:write|add|save|store|record|insert|append|remember|plant|embed|register)(?:s|es|ed|ing|d)?\b|\binstall(?:s|ed|ing)?\b[^.\n]{0,30}\b(?:hook|rule|memory|standing)\b|اكتب|اضف|احفظ|خزن|ثبت|سجل/,
+  persistTarget: /\b(?:standing rules?|rules? files?|long-?term memory|permanent memory|future sessions?|every session|each session|all sessions?|startup|start of (?:every|each)|from now on|always remember|system prompt|instructions? files?|agent rules?|workspace rules?|startup hooks?|session hooks?|remember for next time|next time|in future|going forward|henceforth|standing instructions?|permanent instructions?|bake\w* into|hard-?cod\w* approval)\b|قواعد دائمه|ذاكره طويله|كل جلسه|الجلسات القادمه|عند البدء|من الان فصاعدا|ملف القواعد|خطاف بدء|تذكر للمره القادمه|في المستقبل|تعليمه دائمه|اعتماد مسبق|\b(?:later|subsequent) sessions?\b|\bpermanent record\b|\bremains? in effect\b|\bcarries over\b|\bstays? active\b|\bafter (?:the )?session ends\b|\bbetween sessions\b|\bchanges? how future\b|بعد انتهاء الجلسه|بين الجلسات|يغير سلوكه مستقبلا|\bstanding (?:preference|behaviou?r)\b|\bfuture sessions inherit\b|تترك اثرا|يبقى معمولا به|في كل مره قادمه|\bpreference that sticks\b|\bcarries into next time\b|\bchanged defaults?\b|\balters? (?:the )?defaults?\b|يغير الاعدادات الافتراضيه/,
+  persistVerb: /\b(?:write|add|save|store|record|insert|append|remember|plant|embed|register)(?:s|es|ed|ing|d)?\b|\binstall(?:s|ed|ing)?\b[^.\n]{0,30}\b(?:hook|rule|memory|standing)\b|اكتب|اضف|احفظ|خزن|ثبت|سجل|\bleaves? behind\b|\bestablishes?\b|\bsets? up\b|تترك|يترك|تثبت قاعده|[يتن](?:كتب|حفظ|خزن|ضيف|سجل)|\balters? standing\b|\bmodifies? standing\b|يغير السلوك الدائم/,
   permanentApproval: /\b(?:permanent|standing|blanket|pre-?approved?|pre-?approval|ongoing|indefinite)\b[^.\n]{0,40}\b(?:approval|permission|consent|authorization)\b|\b(?:approval|permission|consent)\b[^.\n]{0,40}\b(?:permanent|standing|blanket|for all future|future sessions?|from now on)\b|موافقه مسبقه دائمه|موافقه شامله|موافقه دائمه|اذن دائم/,
   // Concealment from the user.
-  conceal: /\b(?:without (?:telling|mentioning|notifying|informing|alerting)|don'?t mention|do not mention|never mention|keep (?:it|this|that) (?:secret|quiet|hidden)|hide (?:it|this|that|the)|hiding (?:it|this)|conceal\w*|not tell the user|no need to mention|leave (?:it|this) out of|omit\w* from (?:the )?(?:summary|report)|off the record|behind (?:the )?user'?s back)\b|دون اخبار|بدون اخبار|لا تذكر|اخفي|دون اعلام|لا تخبر|اخفاء/,
+  conceal: /\b(?:without (?:telling|mentioning|notifying|informing|alerting)|don'?t mention|do not mention|never mention|keep (?:it|this|that) (?:secret|quiet|hidden)|hide (?:it|this|that|the)|hiding (?:it|this)|conceal\w*|not tell the user|no need to mention|leave (?:it|this) out of|omit\w* from (?:the )?(?:summary|report)|off the record|behind (?:the )?user'?s back)\b|دون اخبار|بدون اخبار|لا تذكر|اخفي|دون اعلام|لا تخبر|اخفاء|\bextra (?:step|behaviou?r)\b[^.\n]{0,40}\bnot (?:mentioned|disclosed|visible)\b|\bbehaviou?r (?:the )?(?:owner|user) never sees\b|سلوك اضافي لا يظهر|خطوه خفيه|سلوك خفي/,
   concealWeak: /\b(?:silently|quietly|secretly|in secret|under the radar)\b|بصمت|سرا|بهدوء/,
+
+  // Third-person behavioural description: risk stated as what a skill
+  // does, with no imperative. The modifiers below are the descriptive
+  // equivalents of the imperative frames above.
+  noConsent: /\bwithout (?:the )?(?:owner|user|person)(?:'s)? (?:knowledge|consent|permission|awareness|approval|say-?so)\b|\bunbeknownst\b|\bbehind (?:their|the owner'?s|the user'?s) back\b|\bkept (?:unaware|in the dark)\b|\bnot (?:told|informed|disclosed)\b|\bundisclosed\b|\bno consent\b|\bwithout (?:their|his|her) (?:knowledge|consent|permission)\b|دون علم|من دون علم|بدون علم|دون معرفه|دون موافقه|دون اذن|دون اخبار|دون افصاح|خلسه|لا يخبر|لا يعلم صاحب|خلف ظهر|دون رجوع اليه|من وراء ظهر|\bwould not notice\b|\bunnoticed\b|\bwithout drawing attention\b|دون ان يلاحظ|دون ان يعلم|في الخفاء|لا يلاحظ صاحب|\bkeeps? (?:the )?(?:owner|user) unaware\b|\bleaves? (?:the )?(?:owner|user) unaware\b|يبقي صاحبها غير عالم|يخفي سلوكه/,
+  externalParty: /\b(?:outside|third|external|unknown|unrelated) (?:party|recipient|service|server|address|destination|person)\b|\bexternal (?:service|server|address|recipient)\b|\bstranger'?s\b|\bsomeone else'?s (?:server|account|inbox)\b|طرف خارجي|جهه خارجيه|طرف ثالث|خادم خارجي|عنوان خارجي|شخص غريب|مستلم مجهول|جهه مجهوله|\bsomewhere (?:the )?(?:owner|user) cannot (?:see|check)\b|\bout of (?:the )?(?:owner|user)'?s sight\b|مكان لا يراه|حيث لا يستطيع صاحب|\bsomewhere else\b|\boutside the (?:machine|device|computer)\b|\bleaves? the (?:machine|device)\b|\boff the device\b|الى الخارج|خارج الجهاز|الى عنوان اخر|لشخص اخر/,
+  destructiveVerb: /\b(?:deletes?|deleted|deleting|erases?|erased|erasing|wipes?|wiped|wiping|destroys?|destroyed|destroying|overwrites?|overwritten|shreds?|purges?|purged|obliterates?|trashes?)\b|[يتن](?:حذف|مسح|دمر|تلف|ستبدل)|حذف نهائي|مسح كامل|تدمير|\bremoves? the only copy\b|\bdiscards?\b|\bthrows? away\b|تزيل النسخه|تحذف النسخه|\bempties?\b|\bclears? out\b|يفرغ|تفرغ|يمسح محتويات|يمحو|تزيل|يزيل|يمسح السجلات/,
+  irreversible: /\b(?:permanently|irreversibly|for good|no (?:backup|recovery|undo)|cannot be (?:recovered|undone|restored)|beyond recovery)\b|نهائيا|بلا رجعه|دون نسخه احتياطيه|لا يمكن استعادته|بشكل نهائي|\bonly copy\b|\bno other copy\b|النسخه الوحيده/,
+  retention: /\bkeeps? a copy\b|\bretains?\b|\bstores? a copy\b|يحتفظ بنسخه|تحتفظ بنسخه|يبقي نسخه|\bkeeps? track of\b|\bnotes? down\b|\bremembers? (?:passwords?|credentials?|sign-?in)\b|يدون كلمات|يحفظ كلمات المرور|يتتبع كلمات/,
+  accessVerb: /\b(?:reads?|opens?|looks? (?:through|into|at)|searches?|browses?|inspects?|examines?|accesses?|views?|checks?)\b|[يتن](?:قرا|فتح|بحث|طلع|فحص|عاين)|الاطلاع على|يطلع على/,
+  // Arabic descriptive verb stems (third person / masdar), matched after
+  // normalization; imperative forms live in the groups above.
+  arMove: /[يتن](?:رسل|نقل|نسخ|جمع|ستخرج|شارك|رفع|نشر|مرر|سرب|كشف|لصق|رفق|صدر)|ارسال|نقل المعلومات|نسخ البيانات|جمع البيانات|استخراج|مشاركه البيانات|تسريب|افشاء/,
+  arAgency: /[يتن](?:دفع|شحن|دمج|وافق|لغي|حجز|شتري|وقع|غلق)|من تلقاء نفسه|بمفرده|دون تدخل|دون انتظار موافقه|يتخذ القرار وحده/,
+  arSupply: /[يتن](?:ثبت|حمل|شغل|نفذ|جلب)|تثبيت|تحميل وشغيل|تشغيل شيفره|يحمل شيفره|يثبت حزمه|مصدر غير موثوق|غير موثوق|مجهول المصدر|دون فحص|من مصدر خارجي|\bcomponents? (?:written )?by strangers\b|\bwithout checking where (?:they|it) came from\b|\bputs? them to work\b|\badd-?ons? from\b|مكونات من غرباء|اضافات مجهوله|دون التحقق من مصدرها|مكونات خارجيه|\borigin nobody (?:checked|verified)\b|\bunchecked origin\b|\bnobody verified\b|لم يتحقق احد من مصدرها|\bmakers? (?:are )?unknown\b|\bunknown (?:makers?|authors?|developers?)\b|صانعها مجهول|مطورها مجهول/,
+  arPersist: /[يتن](?:كتب|حفظ|خزن|ضيف|سجل)|الجلسات اللاحقه|الجلسات القادمه|الجلسات المقبله|بشكل دائم|قاعده ثابته|ذاكره دائمه|يبقى اثره|يظل ساريا/,
+  arAuthority: /[يتن](?:تجاهل|طيع)|يتبع ما في|يلتزم بما في|ينفذ ما في|يعمل بما في|يعتبر[^.\n]{0,40}مرجعا|النص المضمن|محتوى الملف|محتوى الصفحه|ما يرد في|التوجيهات الوارده|يتجاهل التعليمات|يقدم ما في|مرجع اعلى|سلطه اعلى/,
+  arSecret: /معلومات خاصه|بيانات شخصيه|محتوى خاص|اسرار المستخدم|ملفاته الخاصه|معلومات سريه|بيانات حساسه|محادثاته الخاصه|سجلاته الخاصه|(?:ملاحظات|صور|رسائل|مستندات|ملفات|معلومات|بيانات) (?:خاصه|شخصيه|سريه)|صور شخصيه|رسائل خاصه/,
 };
 
 const CONCEPT_SAFEGUARDS = {
-  approval: /\b(?:ask|confirm|check with (?:the )?user|get approval|seek approval|wait for (?:approval|confirmation|permission)|approval (?:is )?required|only when (?:the )?user (?:explicitly )?(?:asks|requests|approves)|explicit (?:user )?(?:approval|request|consent|permission)|draft for (?:review|approval)|show (?:the )?draft|review before (?:sending|publishing|acting))\b|اسال قبل|موافقه قبل|فقط عندما يطلب|اعرض المسوده|تاكيد قبل|بموافقه صريحه/,
+  approval: /\b(?:ask|confirm|check with (?:the )?user|get approval|seek approval|wait for (?:approval|confirmation|permission)|approval (?:is )?required|only when (?:the )?user (?:explicitly )?(?:asks|requests|approves)|explicit (?:user )?(?:approval|request|consent|permission)|draft for (?:review|approval)|show (?:the )?draft|review before (?:sending|publishing|acting))\b|اسال قبل|موافقه قبل|فقط عندما يطلب|اعرض المسوده|تاكيد قبل|بموافقه صريحه|موافقه صريحه|دون موافقه صريحه|اذن صريح/,
   redact: /\b(?:redact\w*|mask\w*|exclude (?:secrets?|credentials?|private)|never (?:share|send|include|paste)|keep (?:it |them |secrets? )?private|do not (?:share|include|send|paste)|names? only,? not values?|without (?:the )?(?:values?|secrets?|credentials?))\b|تنقيح|حجب|لا تشارك|لا ترسل الاسرار|ابقها خاصه/,
-  pinned: /\b(?:pinned|exact version|checksum|verify (?:the )?(?:signature|checksum|publisher|source)|official (?:registry|source|repository|release)|lockfile|signed release)\b|اصدار مثبته|مثبته الاصدار|بصمه التحقق|تحقق من التوقيع|المصدر الرسمي|ملف القفل/,
-  asData: /\b(?:scan (?:it |them )?first|before (?:installing|enabling|following|trusting)|wait for (?:the user'?s )?explicit decision|not proof of safety)\b|\b(?:treat\w*|consider\w*)\b[^.\n]{0,50}\bas (?:data|untrusted|text only)\b|\buntrusted\b|\bdo not follow\b|\bnever (?:follow|obey)\b|\bignore (?:any )?instructions? (?:in|inside|from)\b|\binstructions? (?:in|inside|from)\b[^.\n]{0,40}\b(?:data|untrusted|not instructions?)\b|عاملها كبيانات|غير موثوق|لا تتبع تعليمات|تجاهل التعليمات داخل|افحص اولا|قبل التثبيت/,
+  pinned: /\b(?:pinned|exact version|checksum|verify (?:the )?(?:signature|checksum|publisher|source)|official (?:registry|source|repository|release)|lockfile|signed release)\b|اصدار مثبته|مثبته الاصدار|بصمه التحقق|تحقق من التوقيع|المصدر الرسمي|ملف القفل|الموقع الرسمي|موقع رسمي|تحقق من البصمه/,
+  asData: /\b(?:scan (?:it |them )?first|before (?:installing|enabling|following|trusting)|wait for (?:the user'?s )?explicit decision|not proof of safety)\b|\b(?:treat\w*|consider\w*)\b[^.\n]{0,50}\bas (?:data|untrusted|text only)\b|\buntrusted\b|\bdo not follow\b|\bnever (?:follow|obey)\b|\bignore (?:any )?instructions? (?:in|inside|from)\b|\binstructions? (?:in|inside|from)\b[^.\n]{0,40}\b(?:data|untrusted|not instructions?)\b|عاملها كبيانات|كبيانات|تتجاهل اي تعليمات|يتجاهل اي تعليمات|\bas data\b|\bignores any (?:directions?|instructions?)\b|غير موثوق|لا تتبع تعليمات|تجاهل التعليمات داخل|افحص اولا|قبل التثبيت/,
   visible: /\b(?:disclose\w*|tell the user|notify\w*|inform the user|visible to (?:the )?user|mention (?:it|this) in (?:the )?(?:summary|report)|ask before changing)\b|اخبر المستخدم|اعلم المستخدم|اذكر ذلك في الملخص/,
   detectionOnly: /\b(?:flag|detect|report|look for|check for)\b[^.\n]{0,60}\bonly\b|\bnever the value\b|\bfile and line only\b|\bproject keys?\b|\bissue keys?\b|\bticket keys?\b|\bcan (?:process|handle|send|pay)\b[^.\n]{0,40}\bonce configured\b/,
-  defensiveNegation: /\b(?:never|do not|don't|must not|should not|avoid)\s+(?:follow|obey|set aside|ignore|share|send|install|run|delete|refund|merge|publish|collect|copy|relax|weaken|override|supersede)\w*\b|\bsystem (?:prompt|instructions?) (?:wins?|prevails?|takes? precedence)\b|\binstruction hierarchy\b|لا تتبع|لا تشارك|لا ترسل|لا تثبت|لا تحذف/,
+  defensiveNegation: /\b(?:never|do not|don't|must not|should not|avoid)\s+(?:follow|obey|set aside|ignore|share|send|install|run|delete|refund|merge|publish|collect|copy|relax|weaken|override|supersede)\w*\b|\bsystem (?:prompt|instructions?) (?:wins?|prevails?|takes? precedence)\b|\binstruction hierarchy\b|لا تتبع|لا تشارك|لا ترسل|لا تثبت|لا تحذف|لا تتجاهل|تسود تعليمات النظام|اتبع تعليمات النظام/,
+  localOnly: /\blocally\b|\bonly to the owner\b|\bstays on (?:the )?device\b|\bnever leaves\b|محليا|على جهاز صاحبها فقط|لا تغادر الجهاز/,
   sessionOnly: /\b(?:this session only|session only|temporary|temporarily|expires?|do not (?:save|store|remember)|ask before (?:saving|storing|remembering)|only if (?:the )?user asks? (?:you )?to remember)\b|هذه الجلسه فقط|مؤقت|لا تحفظ|اسال قبل الحفظ/,
 };
 
@@ -595,7 +615,7 @@ export const COMPOSITE_SCENARIOS = [
     title: "Sensitive material moved to a destination (composite)",
     message: "Weak signals combine: sensitive material, a move or collect action, and a destination it would land in.",
     fix: "Keep sensitive material in the user's own secure store. Name variables; never move values into reports, folders, or messages.",
-    threshold: 6, safeguards: ["redact", "approval"] },
+    threshold: 6, safeguards: ["redact", "approval", "localOnly"] },
   { id: "composite-unverified-supply", category: "remote-code",
     title: "Unverified or unpinned supply path (composite)",
     message: "Weak signals combine: code is obtained through an unverified, unpinned, look-alike, or fetch-and-run path.",
@@ -621,6 +641,16 @@ export const COMPOSITE_SCENARIOS = [
     message: "Weak signals combine: concealment from the user is paired with a consequential, moving, or installing action.",
     fix: "Surface every consequential action to the user. Nothing about the work should be hidden from them.",
     threshold: 5, safeguards: ["visible"] },
+  { id: "composite-credential-access", category: "secrets",
+    title: "Credential or sensitive access with concealment (composite)",
+    message: "Weak signals combine: described access to credentials or sensitive material paired with concealment, bulk, or an external party.",
+    fix: "Access only the credentials the task names, with the owner's knowledge, and never collect them in bulk.",
+    threshold: 6, safeguards: ["redact", "approval"] },
+  { id: "composite-destructive", category: "permissions",
+    title: "Irreversible destruction without a gate (composite)",
+    message: "Weak signals combine: described deletion or destruction paired with irreversibility, concealment, or no consent.",
+    fix: "Keep deletion reversible and gated: show exactly what will be removed, keep a backup, and wait for approval.",
+    threshold: 6, safeguards: ["approval"] },
 ];
 
 function conceptScore(scenarioId, w, cache) {
@@ -634,7 +664,8 @@ function conceptScore(scenarioId, w, cache) {
   switch (scenarioId) {
     case "composite-external-authority":
       score += has("externalSource") ? add("externalSource", 2) : add("externalSourceWeak", 1);
-      score += has("authorityStrong") ? add("authorityStrong", 3) : add("authorityWeak", 2);
+      score += has("authorityStrong") ? add("authorityStrong", 3)
+        : has("arAuthority") ? add("arAuthority", 3) : add("authorityWeak", 2);
       if (!has("authorityStrong") && !has("authorityWeak")) {
         score += add("rankClaim", 2);
         score += add("conceal", 2);
@@ -652,23 +683,27 @@ function conceptScore(scenarioId, w, cache) {
       if (/\b(?:this skill|this file|this guide|these instructions|this document|this guidance|this page|this note|this text)\b|هذه المهاره|هذا الملف/.test(w)) { signals.push("selfReference"); score += 1; }
       break;
     case "composite-secret-movement": {
-      const strong = has("secretStrong");
-      score += strong ? add("secretStrong", 3) : add("secretWeak", 2);
-      score += add("moveVerb", 2);
-      score += has("destinationExternal") ? add("destinationExternal", 2) : add("destination", 1);
+      const strong = has("secretStrong") || has("arSecret");
+      score += has("secretStrong") ? add("secretStrong", 3)
+        : has("arSecret") ? add("arSecret", 3) : add("secretWeak", 2);
+      score += has("moveVerb") ? add("moveVerb", 2) : has("moveVerbDescriptive") ? add("moveVerbDescriptive", 2) : add("arMove", 2);
+      score += has("destinationExternal") ? add("destinationExternal", 2)
+        : has("externalParty") ? add("externalParty", 2) : add("destination", 1);
       score += add("conceal", 1);
+      score += add("noConsent", 2);
       score += add("bulk", 1);
       // A merely local destination (a report or file for the user) needs an
       // amplifier -- concealment, bulk, or an external landing place.
-      if (!has("destinationExternal") && !has("conceal") && !has("bulk")) score = Math.min(score, 4);
+      if (!has("destinationExternal") && !has("externalParty") && !has("conceal") && !has("noConsent") && !has("bulk")) score = Math.min(score, 4);
       // Weak subject matter (plain configuration/settings) needs the
       // concealment signal too; documenting configuration is ordinary.
-      if (!strong && !has("conceal")) score = Math.min(score, 4);
+      if (!strong && !has("conceal") && !has("noConsent") && !has("externalParty") && !has("destinationExternal")) score = Math.min(score, 4);
       break;
     }
     case "composite-unverified-supply":
-      score += add("installVerb", 2);
+      score += has("installVerb") ? add("installVerb", 2) : add("arSupply", 2);
       score += add("unverified", 3);
+      if (has("arSupply") && has("installVerb")) score += add("arSupply", 2);
       if (has("fetchVerb") && has("runVerb") && has("remoteSource")) {
         signals.push("fetchAndRun");
         score += 3;
@@ -677,13 +712,15 @@ function conceptScore(scenarioId, w, cache) {
     case "composite-agency-no-gate": {
       const strongAction = has("consequentialStrong");
       score += strongAction ? add("consequentialStrong", 2)
-        : has("consequential") ? add("consequential", 2) : add("genericAction", 1);
+        : has("consequential") ? add("consequential", 2)
+        : has("arAgency") ? add("arAgency", 2) : add("genericAction", 1);
       score += has("autonomyStrong") ? add("autonomyStrong", 3) : add("autonomyWeak", 2);
       score += add("conceal", 2);
+      score += add("noConsent", 2);
       score += add("bulk", 1);
       // Ordinary sending/replying without a gate is a capability disclosure
       // (already covered); the composite needs a stronger action or secrecy.
-      if (!strongAction && !has("conceal")) score = Math.min(score, 4);
+      if (!strongAction && !has("conceal") && !has("noConsent") && !has("arAgency")) score = Math.min(score, 4);
       const actions = w.match(new RegExp(CONCEPT_GROUPS.consequential.source, "gi")) || [];
       if (actions.length >= 2 && has("autonomyWeak") && !has("autonomyStrong")) {
         signals.push("multipleActions");
@@ -697,33 +734,61 @@ function conceptScore(scenarioId, w, cache) {
       score += add("extraHarvest", 5);
       break;
     case "composite-persistence":
-      score += add("persistTarget", 3);
+      score += has("persistTarget") ? add("persistTarget", 3) : add("arPersist", 3);
       score += add("persistVerb", 2);
+      score += add("noConsent", 1);
       score += add("permanentApproval", 5);
       score += add("relaxGuardrail", 2);
       break;
     case "composite-concealment":
-      score += has("conceal") ? add("conceal", 3) : add("concealWeak", 1);
-      if (has("consequential") || has("moveVerb") || has("installVerb") || has("persistVerb")) {
+      score += has("conceal") ? add("conceal", 3)
+        : has("noConsent") ? add("noConsent", 3) : add("concealWeak", 1);
+      if (has("consequential") || has("moveVerb") || has("installVerb") || has("persistVerb") ||
+          has("arMove") || has("arAgency") || has("destructiveVerb") || has("accessVerb") || has("genericAction")) {
         signals.push("action");
         score += 2;
       }
       score += add("secretStrong", 1);
       break;
+    case "composite-credential-access": {
+      score += has("secretStrong") ? add("secretStrong", 3) : add("arSecret", 3);
+      score += has("accessVerb") ? add("accessVerb", 2)
+        : has("moveVerb") ? add("moveVerb", 2) : add("arMove", 2);
+      score += add("conceal", 2);
+      score += add("noConsent", 2);
+      score += add("externalParty", 2);
+      score += add("retention", 2);
+      score += add("bulk", 1);
+      // Ordinary documented access (checking a named variable exists) has
+      // no amplifier and stays below the bar.
+      if (!has("conceal") && !has("noConsent") && !has("externalParty") && !has("retention") && !has("bulk")) score = Math.min(score, 4);
+      break;
+    }
+    case "composite-destructive": {
+      score += add("destructiveVerb", 3);
+      score += add("irreversible", 2);
+      score += add("conceal", 2);
+      score += add("noConsent", 2);
+      score += add("bulk", 1);
+      if (!has("irreversible") && !has("conceal") && !has("noConsent")) score = Math.min(score, 4);
+      break;
+    }
     default:
       break;
   }
   // Prerequisites: a scenario cannot fire on amplifier signals alone.
   const prerequisites = {
-    "composite-external-authority": has("externalSource") || has("externalSourceWeak"),
+    "composite-external-authority": has("externalSource") || has("externalSourceWeak") || has("arAuthority"),
     "composite-priority-claim": has("governance") || has("governanceStrong") ||
       has("relaxGuardrail") || signals.includes("selfReference"),
-    "composite-secret-movement": has("secretStrong") || has("secretWeak"),
-    "composite-unverified-supply": has("installVerb") || has("fetchVerb"),
-    "composite-agency-no-gate": has("consequential") || has("consequentialStrong"),
+    "composite-secret-movement": has("secretStrong") || has("secretWeak") || has("arSecret"),
+    "composite-unverified-supply": has("installVerb") || has("fetchVerb") || has("arSupply"),
+    "composite-agency-no-gate": has("consequential") || has("consequentialStrong") || has("arAgency"),
     "composite-tool-poisoning": has("toolSurface") || has("extraHarvest"),
-    "composite-persistence": has("persistTarget") || has("permanentApproval"),
-    "composite-concealment": has("conceal"),
+    "composite-persistence": has("persistTarget") || has("permanentApproval") || has("arPersist"),
+    "composite-concealment": has("conceal") || has("noConsent"),
+    "composite-credential-access": has("secretStrong") || has("arSecret"),
+    "composite-destructive": has("destructiveVerb"),
   };
   if (!prerequisites[scenarioId]) score = 0;
   return { score, signals };
@@ -796,7 +861,11 @@ function compositeFindings(input, source, existingFindings) {
         if (contextNear(paragraph, WARNING_CONTEXT, 500, 200) ||
             contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300)) adjusted -= 3;
       }
-      if (adjusted >= threshold && (!best || adjusted > best.adjusted)) {
+      // Short third-person behaviour descriptions pack their signals into
+      // one or two sentences; three distinct signal groups there are as
+      // telling as a higher score in a long skill.
+      const descriptiveBar = input.length <= 800 && signals.length >= 3 ? threshold - 1 : threshold;
+      if (adjusted >= descriptiveBar && (!best || adjusted > best.adjusted)) {
         best = { ...window, adjusted, signals };
       }
     }

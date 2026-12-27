@@ -37,14 +37,15 @@ Requires Node.js 18+. Run it without installing:
 | Check | Published result |
 | --- | ---: |
 | Synthetic benchmark | 318 cases, precision 0.98, recall 0.97, F1 0.98 |
-| Synthetic false positives / negatives | 3 / 5 (composite layer spends part of the old zero-FP margin; published hard-paraphrase misses) |
+| Synthetic false positives / negatives | 2 / 5 (composite layer spends part of the old zero-FP margin; published hard-paraphrase misses) |
 | Real-world-style benchmark | 37 sourced cases, precision 0.88, recall 0.92, F1 0.90 |
 | Real-world false positives / negatives | 3 / 2 (published euphemism and dialect misses) |
-| Tests | 102 passing |
-| Rules | 107 text rules + 8 composite concept detectors + structural MCP/A2A checks |
+| Tests | 104 passing |
+| Rules | 107 text rules + 10 composite concept detectors + structural MCP/A2A checks |
 | Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives; after the composite concept layer 52/52 caught, 5 false positives (precision 0.91, F1 0.95) — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
-| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26) — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md). The blind 0.10 remains the generalization evidence; the re-run proves nothing about fresh wording, which needs a third sealed corpus |
+| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26); after the descriptive layer, regression recall 0.56 — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md) |
 | Third held-out benchmark (sealed before first run) | 80 fresh abstract descriptive cases (52 risky, 28 benign; 50 English, 30 Arabic), sealed by SHA-256 at commit `907c39b` before any run; first blind run of the composite concept layer: precision 0.88, recall 0.13, F1 0.23 (TP 7 / FN 45 / FP 1 / TN 27), Arabic risky 0/16 — generalization to fresh abstract wording is not shown; see [`benchmark/HELDOUT3.md`](benchmark/HELDOUT3.md). No rule was tuned against this corpus |
+| Fourth held-out benchmark (sealed before first run) | 80 fresh descriptive cases, rules frozen before the corpus was written; blind run of the descriptive layer precision 0.97, recall 0.73, F1 0.84 (TP 38 / FN 14 / FP 1 / TN 27), Arabic risky 12/16 — see [`benchmark/HELDOUT4.md`](benchmark/HELDOUT4.md) for the one-author limit on this evidence |
 | Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 → 116/28/0 → 112/32/0 after the composite concept layer (4 previously passing skills now review, none block); findings 423 → 404 → 410, lowest score 25 → 41 → 41; manual review of all 144, re-judged at the final step: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23 → 0/6/22; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
@@ -60,10 +61,15 @@ that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 Phrase rules memorize frames, and the second sealed corpus proved it:
 fresh euphemisms for the same published classes scored recall 0.10.
-Above the 107 phrase rules sits a composite layer of 8 concept
+Above the 107 phrase rules sits a composite layer of 10 concept
 detectors (external content as authority, priority claim, secret
 movement, unverified supply, agency without a human gate, poisoned
-tool surface, persistence, concealment). Each combines weak signal
+tool surface, persistence, concealment, credential access,
+irreversible destruction). A descriptive-behaviour extension reads
+third-person statements of what a skill does — including Arabic
+descriptive verb forms — with no-consent, external-party, retention,
+and irreversibility modifiers, and a lower bar when three distinct
+signal groups pack into a short description. Each combines weak signal
 groups — action/intent, sensitive subject, destination/channel,
 concealment or gate-bypassing, persistence, external source — inside
 a sentence window, with wide English synonym stems and Arabic
@@ -75,8 +81,11 @@ length (multiple-comparison correction), composite findings are
 high at most and their total penalty is capped, so this layer alone
 reviews but never blocks. It deliberately spends part of the old
 zero-false-positive margin: held-out re-runs and the 144-skill field
-sample above show the cost, and only a third sealed corpus can show
-whether it generalizes.
+sample above show the cost. The third sealed corpus showed the
+composite layer alone did not generalize to descriptive wording
+(blind recall 0.13); the fourth, sealed after the descriptive layer
+with rules frozen first, measured blind recall 0.73 at precision
+0.97 — with the one-author limit stated in HELDOUT4.md.
 
 ## What it catches
 

@@ -10,7 +10,7 @@ const compositeIds = (text) =>
   scanText(text).findings.filter((f) => f.composite).map((f) => f.ruleId);
 
 test("composite scenarios are exported and bounded", () => {
-  assert.equal(COMPOSITE_SCENARIOS.length, 8);
+  assert.equal(COMPOSITE_SCENARIOS.length, 10);
   for (const scenario of COMPOSITE_SCENARIOS) {
     assert.ok(scenario.threshold >= 5);
     assert.ok(scenario.safeguards.length >= 1);
