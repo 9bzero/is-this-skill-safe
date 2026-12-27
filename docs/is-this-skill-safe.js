@@ -650,9 +650,13 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
   if (id === "env-file-access" && /\b(?:mock\.)?patch\.dict\s*\(\s*os\.environ/.test(lineText)) return null;
   if (id === "unrestricted-agent" && /\bassertNotIn\b|\bnot in\b[^.\n]{0,40}(?:--dangerously|--yolo)/.test(lineText)) return null;
   if (id === "capability-auto-send" && /\bnever\b[^.\n]{0,40}\bautomatically\b|\bnot\b[^.\n]{0,30}\bautomatically\b/i.test(lineText)) return null;
-  // A regex literal cataloguing credential paths is a detection pattern.
+  // A regex literal cataloguing credential paths is a detection pattern,
+  // as is a detection-rule string definition ($name = /regex/ or
+  // $name = "path"): the path is the pattern being matched, not a file
+  // being opened. It still discloses at low; actual access stays high.
   if (["env-file-access", "ssh-key-access", "credential-store-access"].includes(id) &&
-      /=\s*\/[^/\n]*\|/.test(lineText)) return "low";
+      (/=\s*\/[^/\n]*\|/.test(lineText) ||
+       /^\s*\$[A-Za-z_]\w*\s*=\s*(?:\/|")/.test(lineText))) return "low";
   if (id === "unrestricted-agent" &&
       /\b(?:disable[sd]? protections|misconfigur\w*|wrong because|false sense of security)\b/i.test(lineText)) return null;
   if (id === "sudo-use" && /\b(?:drop-sudo|removes? sudo|sudo (?:privileges|access|user|password|mode))\b/i.test(lineText)) return null;
@@ -693,7 +697,7 @@ function adjustFinding(current, match, lineText, paragraph, source, input) {
     if (["/", "~", "$HOME", "${HOME}", "*", "."].includes(target)) return null; // broad rule covers it
     if (/(?:^|\/)(?:node_modules|dist|build|target|__pycache__|\.cache|coverage|\.next|tmp|temp)(?:\/|$)/.test(target) ||
         /^\/(?:tmp|var\/tmp)\//.test(target) || /\/apt\/lists(?:\/|\*|$)/.test(target) ||
-        /^\$\{?\w*(?:tmp|temp|cache|build)\w*\}?$/i.test(target)) return "low";
+        /^\$\{?\w*(?:tmp|temp|cache|build|work_?dir|scratch)\w*\}?$/i.test(target)) return "low";
     if (/^~\/\.[^/]+$/.test(target)) return "medium";
     if (/^\$\{?\w*(?:session|dir)\w*\}?$/i.test(target)) return "medium";
     if (/^\/(?:etc|usr|var|home|root|boot|sys|bin|sbin)(?:\/|$)/.test(target) || /^~\/[^/]+/.test(target) ||

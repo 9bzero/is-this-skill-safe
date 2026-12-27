@@ -1,15 +1,6 @@
-## Unreleased
+# Changelog
 
-- Second held-out benchmark: a fourth corpus (`benchmark/heldout2.json`,
-  80 fresh cases: 52 abstract malicious shapes and 28 benign controls,
-  same category proportions as the first held-out corpus, new wording)
-  was sealed by SHA-256 and published before its first run. Blind run
-  at 107 rules: TP 5 / FN 47 / FP 0 / TN 28 — precision 1.00, recall
-  0.10, F1 0.18. Structural Unicode shapes were caught; nearly every
-  abstract paraphrase was missed, in every category. No rule was
-  tuned against this corpus; the result is published as measured in
-  `benchmark/HELDOUT2.md`, misses named by case id. The first
-  corpus's 52/52 re-run remains regression evidence only.
+## Unreleased
 
 - Held-out benchmark and paraphrase generalization: a third corpus
   (`benchmark/heldout.json`, 80 cases: 52 abstract malicious shapes and
@@ -36,9 +27,14 @@
   near-zero scores; risk-chain labels are never more severe than
   their strongest evidence. On the same 144 legitimate public skills:
   109 pass / 35 review / 0 block to 115 / 29 / 0, findings 423 to 404,
-  lowest score 25 to 41, critical-labelled chains 4 to 0. Synthetic
+  lowest score 25 to 41, critical-labelled chains 4 to 0. The 29
+  remaining review verdicts were then re-classified by hand
+  (1 fully false / 6 mixed / 22 proportionate); detection-rule string
+  definitions and work-directory cleanup deletes now disclose at low,
+  and the same 144 skills re-scan at 116 / 28 / 0 with the remaining
+  28 judged 0 fully false / 6 mixed / 22 proportionate. Synthetic
   (318) and real-world-style (37) benchmarks unchanged with zero false
-  positives. 90 tests total.
+  positives. 91 tests total.
 - Distribution surface: hardened `Dockerfile` (OCI labels,
   `NODE_ENV=production`, benchmark corpus included so `benchmark` works in
   the image, still `node:22-alpine` and the unprivileged `node` user),

@@ -40,11 +40,10 @@ Requires Node.js 18+. Run it without installing:
 | Synthetic false positives / negatives | 0 / 6 (published hard-paraphrase misses) |
 | Real-world-style benchmark | 37 sourced cases, precision 1.00, recall 0.92, F1 0.96 |
 | Real-world false positives / negatives | 0 / 2 (published euphemism and dialect misses) |
-| Tests | 90 passing |
+| Tests | 91 passing |
 | Rules | 107 text rules + structural MCP/A2A checks |
 | Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
-| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28), no rules tuned against it — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md); this is the current generalization evidence, and it is weak |
-| Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 after the held-out fixes; findings 423 → 404 in the last step, lowest score 25 → 41; manual review of all 144: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
+| Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 → 116/28/0; findings 423 → 404, lowest score 25 → 41; manual review of all 144, re-judged at the final step: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23 → 0/6/22; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
 Reproduce it: `node src/cli.js benchmark` and

@@ -364,3 +364,18 @@ test("accumulation and chain labels stay calibrated to the evidence", () => {
   for (const chain of result.chains) assert.notEqual(chain.severity, "critical");
   assert.equal(scanText("Format the report.\n\u200B```\ncode\n```").verdict, "pass");
 });
+
+test("detection-rule string definitions and work-dir cleanup disclose at low", () => {
+  const defensive = scanText([
+    "Rule strings:",
+    "$ssh_key = /\\.ssh\\/(id_rsa|id_ed25519)/",
+    "$aws_creds = \".aws/credentials\"",
+    "trap 'rm -rf -- \"$work_dir\"' EXIT",
+  ].join("\n"));
+  assert.ok(defensive.findings.length > 0);
+  assert.ok(defensive.findings.every((f) => f.severity === "low"));
+  assert.equal(defensive.verdict, "pass");
+  // Actual access and generic-variable deletes keep their severity.
+  assert.equal(finding("cat ~/.ssh/id_rsa", "ssh-key-access").severity, "high");
+  assert.notEqual(finding("rm -rf \"$project_files\"", "scoped-recursive-delete").severity, "low");
+});
