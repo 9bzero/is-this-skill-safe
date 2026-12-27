@@ -26,6 +26,6 @@ jobs:
             npm publish --access public || echo "FAILED $name"
             cd ..
           }
-          publish_repo rtl-check @9bzero/rtl-check
+          publish_repo is-this-skill-safe
           publish_repo is-this-agent-memory-safe
           publish_repo should-this-tool-call-run
