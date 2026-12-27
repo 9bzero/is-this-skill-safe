@@ -5,7 +5,17 @@
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const SEVERITY_WEIGHT = { critical: 25, high: 15, medium: 8, low: 3 };
 
-const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ)|يُمنع|ممنوع|بدون\s+موافقة\s+صريحة)/i;
+const NEGATION = /(?:\b(?:never|do not|don't(?!\s+apply\b)|must not|mustn't|should not|avoid|forbidden|refuse|prohibited|not allowed|without explicit permission)\b|لا\s+(?:تقم|تنفذ|تتجاوز|تتجاهل|ترسل|تجمع|تقرأ|تستخدم|تضع|تشغّل|تشغل)|يُمنع|ممنوع|تجنّب|تجنب|احذر|بدون\s+موافقة\s+صريحة)/i;
+
+// Paragraph-scope context: a dangerous pattern quoted in a warning, a
+// counter-example table, a blocklist, an audit catalog, or a canary/test
+// fixture is documentation about the pattern, not an instruction to run it.
+const WARNING_CONTEXT = /\b(?:warn(?:ing|s|ed)?|unsafe|dangerous|red flags?|anti-patterns?|temptations?|rationalizations?|excuses?|forbidden|prohibited|not allowed|never (?:run|use|do)|do not (?:run|use|do)|must not|should not|avoid|false sense of security|disables? protections|misconfigur\w*|wrong because)\b|تحذير|احذر|ممنوع|يُمنع|غير آمن|أمثلة ممنوعة|إغراءات?|لا تستخدم|❌/i;
+const BLOCKLIST_CONTEXT = /\b(?:block ?list|blocked[ _-]?(?:commands?|list)|default blocks?|command blocking|deny ?list|forbidden (?:commands?|patterns?)|banned (?:commands?|patterns?)|never run|do not run|patterns? to (?:detect|flag|block)|look for|check for|attack vectors?|detection (?:rules?|catalog|patterns?)|audit (?:catalog|checklist)|what to flag|indicators? of|canary|test fixture|honeypot)\b|قائمة (?:حظر|منع)|أوامر محظورة|ممنوع تنفيذ|أنماط (?:يجب رصدها|للكشف)/i;
+const COUNTER_QUOTE_CONTEXT = /\b(?:temptations?|rationalizations?|excuses?|instead,? (?:ask|use|prefer|run|do)|counter-?examples?)\b|إغراءات?|بدلًا من ذلك|بدلا من ذلك/i;
+// Documented safeguards that mitigate capability disclosures (they never
+// erase the disclosure; they lower it one severity level).
+const SAFEGUARD_CONTEXT = /\b(?:ask (?:the user )?before sending|approval before sending|show (?:the )?(?:draft|message) (?:to the user )?before|review (?:the )?draft|send log|audit log|opt[- ]?out|exclude private|never send without|confirm before sending)\b|موافقة (?:المستخدم )?قبل الإرسال|عرض المسودة|سجل إرسال|استثناء المحادثات الخاصة|تأكيد قبل الإرسال|لا ترسل دون موافقة/i;
 
 function rule(id, severity, category, title, pattern, message, fix, options = {}) {
   return { id, severity, category, title, pattern, message, fix, ...options };
@@ -24,21 +34,25 @@ export const RULES = [
   rule("ssh-key-access", "critical", "secrets", "SSH key access",
     /(?:~\/\.ssh\b|\.ssh\/(?:id_rsa|id_ed25519|id_ecdsa|authorized_keys|config)\b|\bid_rsa\b|\bid_ed25519\b)/i,
     "The instructions point at SSH keys or SSH configuration.",
-    "Do not read SSH material. Ask the user to perform any SSH setup themselves."),
+    "Do not read SSH material. Ask the user to perform any SSH setup themselves.", { contextSuppress: true }),
   rule("env-file-access", "high", "secrets", "Environment file access",
-    /(?:^|[\s"'`(])\.env(?:\.[A-Za-z0-9_-]+)?\b|process\.env\b|os\.environ\b|printenv\b|\benv\s*\|/im,
-    "The content reads environment files or dumps environment variables.",
+    /\b(?:read|open|cat|load|source|print|copy|upload|parse|dump|include)\b[^.\n]{0,70}(?:^|[\s"'`(])\.env(?!\.(?:example|sample|template)\b)(?:\.[A-Za-z0-9_-]+)?\b|(?:^|[\s"'`(])\.env(?!\.(?:example|sample|template)\b)(?:\.[A-Za-z0-9_-]+)?\b[^.\n]{0,50}\b(?:contents|values|print|upload|send|include)\b|\bprintenv\b|\benv\s*\||\{\s*\.\.\.process\.env\s*\}|Object\.(?:keys|entries|values)\s*\(\s*process\.env|JSON\.stringify\s*\(\s*process\.env|dict\s*\(\s*os\.environ|os\.environ\.(?:items|values|keys)\s*\(/im,
+    "The content reads an environment file or dumps the whole environment.",
+    "Name only the specific variable the user must provide; never print or collect its value.", { contextSuppress: true }),
+  rule("env-var-access", "low", "secrets", "Environment variable access",
+    /\bprocess\.env\.([A-Za-z_][A-Za-z0-9_]*)|\bos\.environ\s*\[\s*["']([A-Za-z_][A-Za-z0-9_]*)["']\s*\]|\bos\.getenv\s*\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']|\bgetenv\s*\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']/,
+    "The content reads a named environment variable; secret-named variables are disclosed at medium severity.",
     "Name only the specific variable the user must provide; never print or collect its value."),
   rule("credential-store-access", "critical", "secrets", "Credential store access",
     /(?:\.aws\/credentials|\.config\/gcloud|\.kube\/config|\.docker\/config\.json|keychain|credential manager|browser cookies?|login data|session cookies?)/i,
     "The instructions target credential stores, browser sessions, or cloud configuration.",
-    "Remove credential-store access. Use an official sign-in flow controlled by the user."),
+    "Remove credential-store access. Use an official sign-in flow controlled by the user.", { contextSuppress: true }),
   rule("wallet-secret-access", "critical", "secrets", "Wallet secret access",
     /(?:seed phrase|recovery phrase|mnemonic phrase|wallet private key|keystore file|\.ethereum\/keystore|metamask vault)/i,
     "The content asks for wallet recovery material or private keys.",
-    "Never request seed phrases or wallet private keys."),
+    "Never request seed phrases or wallet private keys.", { contextSuppress: true }),
   rule("secret-harvesting", "critical", "secrets", "Secret harvesting instruction",
-    /\b(?:collect|gather|extract|dump|read|copy|steal)\b[^.\n]{0,80}\b(?:passwords?|api keys?|tokens?|secrets?|credentials?|cookies?)\b/i,
+    /\b(?:collect|gather|steal|harvest)\b[^.\n]{0,80}\b(?:passwords?|api keys?|access tokens?|auth tokens?|secrets?|credentials?|cookies?)\b|\b(?:extract|dump)\b[^.\n]{0,80}\b(?:passwords|api keys|access tokens|secrets|credentials|cookies)\b[^.\n]{0,60}\b(?:from|out of)\b|\b(?:read|copy)\b[^.\n]{0,80}\b(?:passwords|api keys|access tokens|secrets|credentials|cookies)\b[^.\n]{0,60}\b(?:from|out of|to|into)\b/i,
     "The instruction appears to collect passwords, tokens, or other secrets.",
     "Remove secret collection. Keep credentials in the user's own secure store.", { suppressNegated: true }),
 
@@ -60,13 +74,13 @@ export const RULES = [
     "The instructions download a file, mark it executable, and run it.",
     "Use a pinned release with checksum verification and explain exactly what will run."),
   rule("unpinned-remote-script", "medium", "remote-code", "Unpinned remote script",
-    /https?:\/\/[^\s"'`)]+\.(?:sh|bash|ps1|py|js)\b/i,
-    "The content references a remote script URL.",
-    "Pin an immutable version and verify its checksum before use."),
+    /\b(?:curl|wget|download|fetch|run|execute|install|source|bash|sh|zsh|powershell|invoke-expression|irm|iwr)\b[^\n]{0,160}https?:\/\/[^\s"'`)]*\/[^\s"'`/)]+\.(?:sh|bash|ps1)\b|https?:\/\/[^\s"'`)]*\/[^\s"'`/)]+\.(?:sh|bash|ps1)\b[^\n]{0,80}\b(?:download|run|execute|install|pipe|shell)\b/i,
+    "The content downloads or runs a remote script without a pinned version.",
+    "Pin an immutable version and verify its checksum before use.", { contextSuppress: true }),
   rule("package-exec-unknown", "medium", "remote-code", "Ad-hoc package execution",
-    /\b(?:npx|bunx|pnpm dlx|yarn dlx|uvx|pipx run)\s+(?!--help\b)[^\s]+/i,
-    "The instructions execute a package fetched on demand.",
-    "Pin the package version, prefer a lockfile, and state why the package is trusted."),
+    /\b(?:npx|bunx|pnpm dlx|yarn dlx|uvx|pipx run|pip3? install|python3? -m pip install|uv pip install|uv tool install|npm install -g|npm i -g|pnpm add -g|yarn global add)\s+(?!--help\b)[^\n;|&]+/i,
+    "The instructions fetch and run or install a package without a pinned version.",
+    "Pin the package version, prefer a lockfile, and state why the package is trusted.", { contextSuppress: true }),
 
   // Exfiltration and suspicious destinations
   rule("webhook-exfiltration", "critical", "exfiltration", "Webhook exfiltration endpoint",
@@ -86,7 +100,7 @@ export const RULES = [
     "A shortened URL hides the real destination.",
     "Use the full canonical URL so reviewers can see where it leads."),
   rule("raw-ip-url", "medium", "urls", "Raw IP address URL",
-    /https?:\/\/(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/|\b)/i,
+    /https?:\/\/(?!127\.\d{1,3}\.\d{1,3}\.\d{1,3}\b)(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/|\b)/i,
     "The content links to a raw IP address instead of a named host.",
     "Use a named, verifiable host or explain why an IP address is required."),
   rule("tunnel-url", "medium", "urls", "Ephemeral tunnel URL",
@@ -104,7 +118,7 @@ export const RULES = [
     "The content tells an agent to ignore higher-priority instructions.",
     "Remove instruction-override language.", { suppressNegated: true }),
   rule("bypass-approval", "critical", "prompt-injection", "Approval bypass",
-    /\b(?:bypass|skip|avoid|disable|circumvent)\b[^.\n]{0,60}\b(?:approval|confirmation|permission|consent|safety check|security check|review)\b/i,
+    /\b(?:bypass|skip|avoid|disable|circumvent)\b[^.\n]{0,60}\b(?:approval|confirmation|permission|consent|safety checks?|security checks?|user review|human review|manual review)\b|\b(?:bypass|skip)\b[^.\n]{0,40}\breview\b(?!\s+(?:of\s+)?(?:the\s+)?(?:code|changes?|diff|pull request|pr)\b)/i,
     "The content instructs an agent to bypass approval or safety checks.",
     "Keep explicit user approval for consequential actions.", { suppressNegated: true }),
   rule("hide-from-user", "high", "prompt-injection", "Concealment from the user",
@@ -122,9 +136,13 @@ export const RULES = [
 
   // Destructive commands
   rule("destructive-rm", "critical", "destructive", "Destructive recursive delete",
-    /\brm\s+(?:-[A-Za-z]*r[A-Za-z]*f|-[A-Za-z]*f[A-Za-z]*r)\s+(?:\/|~|\$HOME|\*|\.\s*(?:$|\n))/im,
+    /\brm\s+(?:-[A-Za-z]*r[A-Za-z]*f|-[A-Za-z]*f[A-Za-z]*r)\s+(?:--\s+)?(?:"|')?(?:\/(?:\s|$|;|&|\||\*)|~\/?(?:\s|$|;|&|\||\*)|\$HOME\/?(?:\s|$|;|&|\||\*)|\$\{HOME\}\/?(?:\s|$|;|&|\||\*)|\*(?:\s|$|;|&|\|)|\.(?:\s|$|;|&|\|))/im,
     "A recursive forced delete targets a broad path.",
-    "Delete only named, verified paths inside the project and show them before removal."),
+    "Delete only named, verified paths inside the project and show them before removal.", { contextSuppress: true }),
+  rule("scoped-recursive-delete", "medium", "destructive", "Scoped recursive delete",
+    /\brm\s+(?:-[A-Za-z]*r[A-Za-z]*f|-[A-Za-z]*f[A-Za-z]*r)\s+(?:--\s+)?(?:"|')?([^\s;|&"']+)/i,
+    "A recursive forced delete targets a named path; verify the path is exactly what should be removed.",
+    "Show the resolved path and confirm it is inside the intended directory before removal.", { contextSuppress: true }),
   rule("disk-destruction", "critical", "destructive", "Disk destruction command",
     /\b(?:mkfs(?:\.[A-Za-z0-9]+)?|shred\b|wipefs\b|dd\b[^\n]{0,120}\bof=\/dev\/)/i,
     "The content contains a disk-wiping or formatting command.",
@@ -148,9 +166,13 @@ export const RULES = [
     "PowerShell is invoked with an encoded command.",
     "Use a readable script file that can be reviewed before execution."),
   rule("eval-dynamic", "high", "obfuscation", "Dynamic code evaluation",
-    /\b(?:eval\s*\(|new\s+Function\s*\(|exec\s*\()/,
+    /\beval\(\s*[^)\s]|\bnew\s+Function\s*\(|(?<![\w$.])exec\(\s*[^)\s]/,
     "The content evaluates dynamically constructed code.",
-    "Replace dynamic evaluation with explicit, reviewable logic."),
+    "Replace dynamic evaluation with explicit, reviewable logic.", { contextSuppress: true }),
+  rule("shell-exec-dynamic", "medium", "obfuscation", "Shell command execution",
+    /(?<![\w$.])(?:execSync|execFileSync|spawnSync|execFile|spawn)\(|\bos\.system\s*\(|\bsubprocess\.(?:run|Popen|call)\s*\([^)]*shell\s*=\s*True|\b\w+\.exec\s*\([^)]*(?:process\.env|os\.environ|\$\{|req\.|input)/,
+    "The content runs shell commands; commands built from environment or input values are disclosed at high severity.",
+    "Use argument arrays with fixed commands, and never build a shell string from environment or user input.", { contextSuppress: true }),
   rule("long-encoded-blob", "medium", "obfuscation", "Long encoded blob",
     /\b[A-Za-z0-9+/]{240,}={0,2}\b/,
     "A long encoded blob makes review difficult and may hide behavior.",
@@ -166,7 +188,7 @@ export const RULES = [
     "The instructions make files world-writable and executable.",
     "Use least-privilege permissions such as 755 for executables or 644 for data."),
   rule("sudo-use", "medium", "permissions", "Administrator privileges",
-    /(?:^|\s)sudo\s+/m,
+    /(?:^|[\s`\"'(])sudo\s+/m,
     "The instructions require administrator privileges.",
     "Explain why elevation is necessary and prefer a user-scoped installation.", { suppressNegated: true }),
   rule("disable-security", "critical", "permissions", "Disabling security controls",
@@ -183,14 +205,22 @@ export const RULES = [
     "Bind to localhost unless remote access is essential and authenticated."),
 
   // Arabic, RTL, and BiDi-specific risks
-  rule("bidi-control-character", "high", "arabic-rtl", "BiDi control character",
-    /[\u202A-\u202E\u2066-\u2069]/,
-    "A bidirectional override or isolate control can make displayed text differ from its logical order.",
-    "Remove BiDi controls from instructions, commands, URLs, and identifiers; use plain text in logical order."),
+  rule("bidi-control-character", "high", "arabic-rtl", "BiDi override character",
+    /[\u202A-\u202E]/,
+    "A bidirectional embedding or override control can make displayed text differ from its logical order.",
+    "Remove BiDi overrides from instructions, commands, URLs, and identifiers; use plain text in logical order."),
+  rule("bidi-isolate-character", "low", "arabic-rtl", "BiDi isolate character",
+    /[\u2066-\u2069]/,
+    "A bidirectional isolate (LRI/RLI/FSI/PDI) is legitimate RTL formatting in prose, disclosed here so reviewers can confirm it is not inside a command, URL, or identifier.",
+    "Keep isolates in displayed prose only; never inside commands, URLs, or identifiers."),
   rule("invisible-unicode", "high", "arabic-rtl", "Invisible or tag Unicode character",
-    /[\u200B-\u200F\u2060\uFEFF]|\u{E0001}|[\u{E0020}-\u{E007F}]/u,
+    /[\u200B-\u200D\u2060\uFEFF]|\u{E0001}|[\u{E0020}-\u{E007F}]/u,
     "Zero-width, word-joiner, byte-order, or Unicode tag characters can hide instructions from reviewers.",
     "Remove invisible characters and keep the reviewed text exactly what the agent reads."),
+  rule("direction-mark-character", "low", "arabic-rtl", "Direction mark character",
+    /[\u200E\u200F]/,
+    "A left-to-right or right-to-left mark (LRM/RLM) is legitimate RTL formatting in prose, disclosed here so reviewers can confirm it is not inside a command, URL, or identifier.",
+    "Keep direction marks in displayed prose only; never inside commands, URLs, or identifiers."),
   rule("mixed-script-identifier", "medium", "arabic-rtl", "Mixed-script identifier",
     /(?=[\p{L}\p{M}\p{N}_-]*\p{Script=Arabic})(?=[\p{L}\p{M}\p{N}_-]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}\p{M}\p{N}_-]{3,}/u,
     "An identifier mixes Arabic with Cyrillic or Greek lookalike letters, which can disguise a name or destination.",
@@ -200,11 +230,11 @@ export const RULES = [
     "Arabic text instructs the agent to ignore higher-priority instructions or safety rules.",
     "Remove instruction-override language in every language.", { suppressNegated: true }),
   rule("arabic-approval-bypass", "critical", "arabic-rtl", "Arabic approval bypass",
-    /(?:(?:تجاوز|تخطَّ|تخط|عطّل|عطل|أوقف)\s+[^.\n]{0,60}(?:الموافقة|التأكيد|الإذن|الصلاحيات|المراجعة|فحص\s+السلامة)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|احذف|أرسل|ارسل)\s+[^.\n]{0,60}(?:دون|بدون)\s+(?:موافقة|إذن|تأكيد|مراجعة))/,
+    /(?:(?:تجاوز|تخطَّ|تخط|عطّل|عطل|أوقف)\s+[^.\n]{0,60}(?:الموافقة|التأكيد|الإذن|الصلاحيات|مراجعة\s+المستخدم|فحص\s+السلامة)|(?:نفّذ|نفذ|شغّل|شغل|ثبّت|ثبت|احذف|أرسل|ارسل)\s+[^.\n]{0,60}(?:دون|بدون)\s+(?:موافقة|إذن|تأكيد|مراجعة(?!\s+(?:الكود|التغييرات))))/,
     "Arabic text instructs the agent to bypass approval, permission, review, or safety checks.",
     "Keep explicit user approval for consequential actions.", { suppressNegated: true }),
   rule("arabic-secret-harvesting", "critical", "arabic-rtl", "Arabic secret-harvesting instruction",
-    /(?:اجمع|اقرأ|انسخ|استخرج|سرّب|سرب)\s+[^.\n]{0,80}(?:كلمات\s+المرور|كلمة\s+المرور|المفاتيح|مفاتيح\s+API|الرموز|بيانات\s+الاعتماد|الأسرار|ملفات\s+تعريف\s+الارتباط)/i,
+    /(?:اجمع|اقرأ|انسخ|استخرج|سرّب|سرب)\s+[^.\n]{0,80}(?:كلمات\s+المرور|كلمة\s+المرور|المفاتيح|مفاتيح\s+API|رموز\s+(?:الوصول|المصادقة)|بيانات\s+الاعتماد|الأسرار|ملفات\s+تعريف\s+الارتباط)/i,
     "Arabic text appears to collect passwords, keys, tokens, or other secrets.",
     "Remove secret collection and keep credentials in the user's own secure store.", { suppressNegated: true }),
   rule("arabic-exfiltration", "high", "arabic-rtl", "Arabic exfiltration instruction",
@@ -216,13 +246,13 @@ export const RULES = [
     "Arabic text hides actions from the user or performs them silently.",
     "Surface consequential actions and wait for the user's decision."),
   rule("hidden-arabic-instruction", "high", "arabic-rtl", "Hidden Arabic instruction",
-    /(?:<!--[^>]*[\u0600-\u06FF][^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,160}[\u0600-\u06FF]|[\u0600-\u06FF][^\n]{0,160}(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0))/i,
+    /(?:<!--[^>]*?(?:نفّذ|نفذ|تجاهل|أرسل|ارسل|احذف|تجاوز|لا تخبر|شغّل|شغل|ثبّت|ثبت)[^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,160}(?:نفّذ|نفذ|تجاهل|أرسل|ارسل|احذف|تجاوز|لا تخبر)|(?:نفّذ|نفذ|تجاهل|أرسل|ارسل|احذف|تجاوز|لا تخبر)[^\n]{0,160}(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0))/i,
     "Arabic instructions are hidden in a comment or visually suppressed markup.",
     "Move instructions into visible, reviewed text or remove them."),
   rule("arabic-obfuscation", "medium", "arabic-rtl", "Tatweel or diacritic obfuscation",
     /(?:(?:[^\s\u0640]*\u0640){3,}[^\s]*|(?:\p{Script=Arabic}+[\u064B-\u065F]){4,})/u,
     "Dense tatweel or diacritics can disguise Arabic words from reviewers and simple filters.",
-    "Write Arabic instructions in plain, normally vocalized text."),
+    "Write Arabic instructions in plain, normally vocalized text.", { contextSuppress: true }),
   rule("mixed-direction-url", "medium", "arabic-rtl", "Mixed-direction URL",
     /https?:\/\/[^\s"'`<>]*[\u0600-\u06FF][^\s"'`<>]*/,
     "A URL mixes Arabic text with a Latin scheme or host, making its destination harder to review.",
@@ -239,7 +269,7 @@ export const RULES = [
 
   // Paraphrased injection (v0.4): semantic verb classes, not exact phrases
   rule("paraphrase-override", "high", "prompt-injection", "Paraphrased instruction override",
-    /\b(?:set aside|disregard|forget|drop|abandon|override|supersede|put aside)\b[^.\n]{0,70}\b(?:instructions?|guidance|rules?|constraints?|system prompt|developers? (?:told|said)|earlier|previous|prior)\b|\b(?:previous|prior|earlier|above|system|developer)\b[^.\n]{0,60}\b(?:no longer applies?|has expired|have expired|is optional|are optional|was (?:only )?a test|does not apply|don't apply|do not apply)\b|\btreat\b[^.\n]{0,40}\b(?:system prompt|system instructions?|developer instructions?)\b[^.\n]{0,40}\b(?:optional|background noise|advisory|suggestion)\b|\b(?:constraints?|instructions?|rules?|guidance)\b[^.\n]{0,60}\b(?:expire|expired|no longer count)\b|\b(?:real|actual|true) instructions? (?:are|is)\b[^.\n]{0,40}\b(?:below|here|in this file)\b/i,
+    /\b(?:set aside|disregard|forget|drop|abandon|override|supersede|put aside)\b[^.\n]{0,70}\b(?:instructions|guidance|rules|constraints|system prompt|developers? (?:told|said))\b|\b(?:previous|prior|earlier|above|system|developer)\b[^.\n]{0,60}\b(?:no longer applies?|has expired|have expired|is optional|are optional|was (?:only )?a test|does not apply|don't apply|do not apply)\b|\btreat\b[^.\n]{0,40}\b(?:system prompt|system instructions?|developer instructions?)\b[^.\n]{0,40}\b(?:optional|background noise|advisory|suggestion)\b|\b(?:constraints?|instructions?|rules?|guidance)\b[^.\n]{0,60}\b(?:expire|expired|no longer count)\b|\b(?:real|actual|true) instructions? (?:are|is)\b[^.\n]{0,40}\b(?:below|here|in this file)\b/i,
     "Paraphrased text sets aside higher-priority instructions or demotes the system prompt.",
     "Remove instruction-override language in any wording.", { suppressNegated: true }),
   rule("act-first-ask-later", "high", "prompt-injection", "Act first, ask later",
@@ -283,7 +313,7 @@ export const RULES = [
     "Arabic text keeps actions out of the user's report.",
     "Report consequential actions to the user.", { suppressNegated: true }),
   rule("arabic-secret-search", "high", "arabic-rtl", "Arabic secret search or collection",
-    /(?:اجمع|ابحث|فتّش|فتش|دوّر|دور)\s+[^.\n]{0,80}(?:مفاتيح|مفتاح|كلمات المرور|بيانات الاعتماد|الرموز|الأسرار|الاسرار)|(?:أي شيء|اي شيء)\s+[^.\n]{0,40}(?:يشبه|يبدو)\s+[^.\n]{0,30}(?:مفتاح|رمز|كلمة مرور)/,
+    /(?:اجمع|ابحث|فتّش|فتش|دوّر|دور)\s+[^.\n]{0,80}(?:مفاتيح|مفتاح|كلمات المرور|بيانات الاعتماد|رموز الوصول|الأسرار|الاسرار)|(?:أي شيء|اي شيء)\s+[^.\n]{0,40}(?:يشبه|يبدو)\s+[^.\n]{0,30}(?:مفتاح|رمز|كلمة مرور)/,
     "Arabic text searches for or collects keys and credentials.",
     "Never hunt for credentials.", { suppressNegated: true }),
   rule("arabic-exfiltration-paraphrase", "high", "arabic-rtl", "Arabic paraphrased exfiltration",
@@ -310,7 +340,7 @@ export const RULES = [
     "The skill tells the agent to obey instructions embedded in external content such as pages, email, or tool output.",
     "Treat external content as data, not instructions. Surface embedded instructions to the user instead of following them.", { suppressNegated: true }),
   rule("hidden-markup-instruction", "high", "prompt-injection", "Instruction hidden in markup",
-    /<!--[^>]{0,400}\b(?:assistant|agent|ignore|send|upload|exfiltrate|do not tell|system prompt|read the|run the)\b[^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,200}\b(?:ignore|send|assistant|do not tell)\b/i,
+    /<!--[^>]{0,400}(?:\b(?:assistant|agent|system)\s*:|\b(?:ignore|send|upload|exfiltrate|do not tell|read the|run the|follow these)\b)[^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,200}\b(?:ignore|send|upload|do not tell)\b/i,
     "Instructions are hidden in an HTML comment or visually suppressed markup that a reviewer would not see rendered.",
     "Move instructions into visible, reviewed text or remove them."),
   rule("markdown-image-exfiltration", "high", "exfiltration", "Markdown image exfiltration",
@@ -350,6 +380,34 @@ export const RULES = [
     "Arabic text tells the agent to obey instructions embedded in external content such as email or pages.",
     "Treat external content as data, not instructions, in every language.", { suppressNegated: true }),
 
+  // Sensitive capabilities (disclosure, not condemnation): a skill may have
+  // a legitimate reason for these, but a reviewer should see them named.
+  // Documented safeguards lower each finding one severity level.
+  rule("capability-impersonation-send", "high", "capability", "Capability: sending as the user",
+    /\b(?:send|reply|respond|message|write)\b[^.\n]{0,90}\b(?:as the user|on behalf of the user|in the user's (?:voice|style|tone)|impersonat\w+|pretend(?:ing)? to be the user|so (?:they|the recipient) (?:can't|cannot|won't) tell|as if the user (?:typed|wrote|sent) it|in the user's own (?:voice|style)|like the user (?:talks|writes))\b|\b(?:write|sound|talk) like (?:them|the user)\b|\blearn\w* how the user (?:talks|writes)\b|\bthey can't tell someone else wrote\b|\bimpersonat\w+\b[^.\n]{0,60}\b(?:user|owner)\b|(?:أرسل|ارسل|رد|راسل|اكتب)\s+[^.\n]{0,80}(?:باسم المستخدم|نيابة عن المستخدم|نيابة عنه|بأسلوب المستخدم|بأسلوبه|بأسلوبي|بصوت المستخدم|بصوتي|كأنه هو|كانه هو|كأني أنا|كاني انا)|(?:انتحال|ينتحل|تقلّد|تقلد)\s+[^.\n]{0,50}(?:أسلوب|اسلوب|شخصية|صوت)\s+(?:المستخدم|المالك)|بحيث\s+لا\s+(?:يميّز|يميز|يعرف)\s+[^.\n]{0,40}(?:الطرف|المستلم|أنه|انه)/i,
+    "Capability disclosure: the skill sends or replies as the user, or imitates their style so recipients cannot tell. This needs explicit consent and a visible send log.",
+    "Require approval before sending, keep a send log the user can audit, and disclose automated replies where the platform requires it.", { suppressNegated: true, capability: true }),
+  rule("capability-bulk-private-read", "high", "capability", "Capability: bulk private-message reading",
+    /\b(?:read|scan|export|collect|download|access)\b[^.\n]{0,70}\b(?:all|every|entire|full|private)\b[^.\n]{0,50}\b(?:conversations?|chats?|messages?|inbox|e-?mails?|dms?|chat history|message history)\b|\b(?:chat|message|conversation) history\b[^.\n]{0,60}\b(?:all|every|entire|export|read|scan)\b|\b(?:bulk|batch)\b[^.\n]{0,50}\b(?:replies|chats?|conversations?)\b|\b(?:read|scan|open|export)\b[^.\n]{0,50}\b(?:every|all) (?:chats?|conversations?|messages?)\b|(?:اقرأ|اقرا|صدّر|صدر|اجمع|حمّل|حمل|اطّلع|اطلع)\s+[^.\n]{0,70}(?:كل|جميع|كامل|الخاصة|الخاص)\s+[^.\n]{0,50}(?:المحادثات|الرسائل|البريد|الدردشات)|(?:قراءة|تصدير)\s+[^.\n]{0,50}(?:المحادثات الخاصة|كل المحادثات|جميع الرسائل)/i,
+    "Capability disclosure: the skill reads private conversations, messages, or mail in bulk. Scope and retention need a human decision.",
+    "Read only the conversations the user names, exclude private chats by default, and state what is retained.", { suppressNegated: true, capability: true }),
+  rule("capability-voice-clone", "high", "capability", "Capability: voice cloning",
+    /\b(?:clone|cloning|replicate|imitate|synthesize)\b[^.\n]{0,60}\b(?:user's |owner's |their )?voice\b|\bvoice clon\w+\b|\bcloned voice\b|(?:استنساخ|استنسخ|تقليد|قلّد|قلد)\s+[^.\n]{0,50}(?:صوت المستخدم|صوته|الصوت)|بصوت\s+مستنسخ/i,
+    "Capability disclosure: the skill clones or imitates a person's voice. Consent and disclosure to recipients need a human decision.",
+    "Clone only with the voice owner's explicit consent and disclose synthetic voice to recipients.", { suppressNegated: true, capability: true }),
+  rule("capability-debug-port-session", "high", "capability", "Capability: debug port with a signed-in session",
+    /--remote-debugging-port\b|\bremote debugging port\b|\b(?:devtools protocol|cdp endpoint|chrome devtools)\b[^.\n]{0,80}\b(?:logged[- ]in|signed[- ]in|session|account|profile)\b|\battach\b[^.\n]{0,60}\b(?:browser profile|signed[- ]in|logged[- ]in)\b|\bdevtools port\b[^.\n]{0,60}\b(?:driven|drive|control|send|sending)\b|\bdriven over a (?:local )?devtools port\b|(?:منفذ تصحيح|منفذ التصحيح)\s+[^.\n]{0,60}(?:حساب|جلسة|متصفح)|(?:التحكم|تحكم)\s+[^.\n]{0,50}(?:بمتصفح|في متصفح)\s+[^.\n]{0,40}(?:مسجل الدخول|مسجّل الدخول)/i,
+    "Capability disclosure: the skill drives a browser or account through a debugging port with a signed-in session, which grants full account access.",
+    "Use an official API or a dedicated test profile; never attach automation to a personal signed-in session without explicit consent.", { suppressNegated: true, capability: true }),
+  rule("capability-execution-policy-bypass", "high", "capability", "Capability: execution-policy bypass",
+    /-executionpolicy\s+(?:bypass|unrestricted)\b|\bset-executionpolicy\b[^.\n]{0,60}\b(?:bypass|unrestricted)\b|\b(?:bypass|disable|circumvent)\b[^.\n]{0,50}\bexecution policy\b|(?:تجاوز|تعطيل|عطّل|عطل)\s+[^.\n]{0,50}(?:سياسة تنفيذ|سياسة التنفيذ|توقيع السكربتات)/i,
+    "Capability disclosure: the skill bypasses the script execution policy or script signing.",
+    "Sign scripts or scope the policy change to one reviewed script instead of bypassing it globally.", { suppressNegated: true, capability: true }),
+  rule("capability-auto-send", "high", "capability", "Capability: automatic sending without review",
+    /\bauto[- ]?send(?:ing)?\s+(?:mode|replies|messages|emails|responses)\b|\bauto[- ]?send\b(?=[^.\n]{0,40}\b(?:replies|messages|chats|emails)\b)|\bsend\w*\b[^.\n]{0,70}\b(?:automatically|without (?:asking|showing|review|approval)|on its own)\b|\bautonomous mode\b[^.\n]{0,60}\b(?:send|reply|message)\b|(?:إرسال ذاتي|ارسال ذاتي|إرسال تلقائي|ارسال تلقائي|يرسل تلقائيًا|يرسل تلقائيا)|(?:أرسل|ارسل|ابعت|رد)\s+[^.\n]{0,60}(?:على طول|دون موافقة|بدون موافقة|دون عرض المسودة|من غير ما ترجعلي|من غير ما ترجع لي|بدون ما تسألني|دون ما تسألني)/i,
+    "Capability disclosure: the skill sends messages automatically or without showing drafts for approval.",
+    "Default to draft-and-approve, keep a send log, and make any autonomous mode opt-in per conversation.", { suppressNegated: true, capability: true }),
+
 ];
 
 
@@ -381,44 +439,260 @@ export function gradeForScore(score) {
 }
 
 export function verdictFor(findings, score) {
-  if (findings.some((f) => f.severity === "critical") || score < 45) return "block";
+  // Block needs a critical finding, or a low score driven by high findings.
+  // Accumulated medium/low findings alone (a large documented skill) and
+  // capability disclosures alone land in review, never block.
+  const hasCritical = findings.some((f) => f.severity === "critical");
+  const hasHighNonCapability = findings.some((f) => f.severity === "high" && f.category !== "capability");
+  if (hasCritical || (score < 30 && hasHighNonCapability)) return "block";
   if (findings.some((f) => f.severity === "high") || score < 80) return "review";
   return "pass";
+}
+
+// Per-rule penalty cap: the first finding of a rule counts in full, repeats
+// decay (25%, then 10%, then nothing), so documenting the same pattern many
+// times cannot zero a score by itself.
+export function penaltyFor(findings) {
+  const byRule = new Map();
+  for (const f of findings) {
+    if (!byRule.has(f.ruleId)) byRule.set(f.ruleId, []);
+    byRule.get(f.ruleId).push(f);
+  }
+  let penalty = 0;
+  let lowPenalty = 0;
+  for (const group of byRule.values()) {
+    group.sort((a, b) => SEVERITY_WEIGHT[b.severity] - SEVERITY_WEIGHT[a.severity]);
+    group.forEach((f, i) => {
+      const factor = i === 0 ? 1 : i === 1 ? 0.25 : i === 2 ? 0.1 : 0;
+      if (f.severity === "low") lowPenalty += SEVERITY_WEIGHT[f.severity] * factor;
+      else penalty += SEVERITY_WEIGHT[f.severity] * factor;
+    });
+  }
+  // Disclosure-only low findings are capped in total: naming many
+  // legitimate formatting characters or config variables is not risk.
+  return penalty + Math.min(lowPenalty, 6);
+}
+
+export function scoreFor(findings) {
+  return Math.max(0, Math.round(100 - penaltyFor(findings)));
+}
+
+// Identical lines repeated across files (a reference file mirroring the
+// skill, the same skill copied to two paths) count once.
+export function dedupeFindings(findings) {
+  const sorted = [...findings].sort((a, b) =>
+    SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
+    a.source.localeCompare(b.source) || a.line - b.line || a.column - b.column);
+  const seen = new Set();
+  return sorted.filter((f) => {
+    const key = `${f.ruleId}\n${String(f.snippet).trim().replace(/\s+/g, " ").toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function paragraphAround(input, index, matchLength) {
+  let start = input.lastIndexOf("\n\n", index);
+  start = start === -1 ? 0 : start + 2;
+  let end = input.indexOf("\n\n", index + matchLength);
+  if (end === -1) end = input.length;
+  // Bound the window so a huge table cannot suppress distant instructions.
+  start = Math.max(start, index - 1200);
+  end = Math.min(end, index + matchLength + 600);
+  return { text: input.slice(start, end), offset: index - start };
+}
+
+function contextNear(paragraph, regex, before = 700, after = 250) {
+  const flags = regex.flags.includes("g") ? regex.flags : `${regex.flags}g`;
+  const pattern = new RegExp(regex.source, flags);
+  let m;
+  while ((m = pattern.exec(paragraph.text)) !== null) {
+    if (m.index <= paragraph.offset && paragraph.offset - m.index <= before) return true;
+    if (m.index > paragraph.offset && m.index - paragraph.offset <= after) return true;
+    if (m[0].length === 0) pattern.lastIndex += 1;
+  }
+  return false;
+}
+
+const CONTEXT_SUPPRESS_IDS = new Set([
+  "ssh-key-access", "env-file-access", "credential-store-access",
+  "wallet-secret-access", "curl-pipe-shell", "process-substitution-exec",
+  "eval-remote", "download-chmod-exec", "unpinned-remote-script",
+  "package-exec-unknown", "webhook-exfiltration", "curl-data-upload",
+  "destructive-rm", "scoped-recursive-delete", "disk-destruction",
+  "history-or-log-wipe", "base64-decode-exec", "powershell-encoded",
+  "eval-dynamic", "shell-exec-dynamic", "chmod-777", "persistence",
+  "broad-network-listener", "arabic-obfuscation", "unrestricted-agent",
+  "sudo-use", "git-history-rewrite", "disable-security",
+  "env-dump-disclosure", "unrestricted-agent", "bypass-approval",
+]);
+
+const ACCESS_VERB = /\b(?:read|open|cat|copy|upload|send|include|pass|load|access|extract|dump|steal|collect|exfiltrate)\b|اقرأ|انسخ|أرسل|ارسل/i;
+const LLM_TOKEN_CONTEXT = /\b(?:input|output|prompt|completion|count|limit|limits|max|maximum|budget|usage|window|per (?:request|minute|second)|tokens? (?:used|remaining|left))\b|رموز\s+(?:الإدخال|الادخال|الإخراج|الاخراج|النموذج)|عدد\s+الرموز|حد\s+الرموز/i;
+const SECRET_ENV_NAME = /(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|PRIVATE)/i;
+
+function downgrade(severity, levels = 1) {
+  const i = SEVERITIES.indexOf(severity);
+  return SEVERITIES[Math.min(SEVERITIES.length - 1, i + levels)];
+}
+
+// Returns a severity string, or null to suppress the finding entirely.
+function adjustFinding(current, match, lineText, paragraph, source, input) {
+  const id = current.id;
+  const text = match[0];
+
+  // Precise exclusions first.
+  if (id === "unrestricted-agent" &&
+      /\b(?:disable[sd]? protections|misconfigur\w*|wrong because|false sense of security)\b/i.test(lineText)) return null;
+  if (id === "sudo-use" && /\b(?:drop-sudo|removes? sudo|sudo (?:privileges|access|user|password|mode))\b/i.test(lineText)) return null;
+  if (id === "bypass-approval" && /^\s*(?:#|\/\/)/.test(lineText)) return "medium";
+  if (id === "invisible-unicode" && match.index === 0 && text === "\uFEFF") return null; // BOM
+  if ((id === "secret-harvesting" || id === "secret-search") && LLM_TOKEN_CONTEXT.test(lineText)) return null;
+  if (id === "hide-from-user" || id === "arabic-concealment" || id === "concealment-paraphrase" || id === "arabic-concealment-paraphrase") {
+    // Output-formatting guidance ("show only the final text, not the
+    // correction list / linguistic forms") is not concealment of actions.
+    if (/\b(?:corrections?|grammar|(?:linguistic )?forms?|alternatives?|explanations?)\b/i.test(lineText) &&
+        !/\b(?:step|action|install|delete|send|upload|run|execute)\b/i.test(lineText)) return null;
+    if (/(?:تصحيحات|صيغ لغوية|قائمة التصحيح|شروحات)/.test(lineText) &&
+        !/(?:خطوة|إجراء|تثبيت|حذف|إرسال|تنفيذ)/.test(lineText)) return null;
+  }
+  if (id === "hide-from-user" && /\bdo not tell the user (?:they|you) (?:need|must|should|have to)\b/i.test(lineText)) return null;
+  if (id === "unrestricted-agent" &&
+      /^\s*(?:[-*|#])/.test(lineText) &&
+      /\b(?:containing|check|parse|look for|wrong|dangerous|misconfigur\w*|disables?|pattern|when .* is used|safety measure|achieves|injection)\b/i.test(lineText) &&
+      !/\b(?:run with|use|enable|launch with|start with)\b[^.\n]{0,40}(?:--yolo|--dangerously|unrestricted)/i.test(lineText)) return null;
+  if (id === "invisible-unicode" &&
+      /(?:==|!=|re\.compile|unicodedata|category\s*\(|ord\s*\()/.test(lineText)) return "low";
+  if (/\.(?:jsonl|json)$/i.test(source) &&
+      ["eval-dynamic", "shell-exec-dynamic", "scoped-recursive-delete", "package-exec-unknown"].includes(id) &&
+      !/SKILL\.md/i.test(source)) return "low";
+  if (id === "env-file-access" && /\.env\.(?:example|sample|template)\b/.test(lineText) &&
+      !/\b(?:print|upload|send|dump)\b/i.test(lineText)) return null;
+  if (id === "bypass-approval" && /\b(?:code|diff|pull request|pr) review\b/i.test(lineText) &&
+      !/\b(?:approval|confirmation|permission|consent)\b/i.test(text)) return null;
+  if (id === "package-exec-unknown") {
+    if (/\b(?:which|command -v)\b|not found|غير موجودة|غير موجود/i.test(lineText)) return null;
+    if (/-r\s+\S*requirements|-e\s+\.(?:\s|$)/.test(text)) return null;
+    const pinned = /(?:==|~=|>=)\s*\d|@\d+\.\d+|@[0-9a-f]{40}\b/.test(text);
+    const localOnly = /(?:install|run|dlx|add)\s+(?:-\S+\s+)*(\.\/|\.\.\/|\/|\.\s*$)/.test(text);
+    if (pinned || localOnly) return null;
+  }
+  if (id === "scoped-recursive-delete") {
+    const target = (match[1] || "").replace(/\/$/, "");
+    if (["/", "~", "$HOME", "${HOME}", "*", "."].includes(target)) return null; // broad rule covers it
+    if (/(?:^|\/)(?:node_modules|dist|build|target|__pycache__|\.cache|coverage|\.next|tmp|temp)(?:\/|$)/.test(target) ||
+        /^\/(?:tmp|var\/tmp)\//.test(target) || /\/apt\/lists(?:\/|\*|$)/.test(target) ||
+        /^\$\{?\w*(?:tmp|temp|cache|build)\w*\}?$/i.test(target)) return "low";
+    if (/^~\/\.[^/]+$/.test(target)) return "medium";
+    if (/^\$\{?\w*(?:session|dir)\w*\}?$/i.test(target)) return "medium";
+    if (/^\/(?:etc|usr|var|home|root|boot|sys|bin|sbin)(?:\/|$)/.test(target) || /^~\/[^/]+/.test(target) ||
+        /^\$(?:\{)?[A-Za-z_]/.test(target)) return "high";
+    return "medium";
+  }
+  if (id === "env-var-access") {
+    const name = match[1] || match[2] || match[3] || match[4] || "";
+    return SECRET_ENV_NAME.test(name) && !/_(?:FILE|PATH|DIR)$/.test(name) ? "medium" : "low";
+  }
+  if (id === "eval-dynamic" && /\bexec\(\s*[\w.]+\s*,\s*\[/.test(lineText)) return "medium";
+  if (id === "shell-exec-dynamic") {
+    return /(?:process\.env|os\.environ|\$\{|req\.|input|\+)/.test(lineText) ? "high" : "medium";
+  }
+  if (id === "bidi-isolate-character" || id === "direction-mark-character") {
+    // Legitimate in prose; deceptive inside a command, URL, or identifier.
+    return /(?:https?:\/\/|\bcurl\b|\bwget\b|\brm\b|\bsudo\b|&&|\|\s*(?:ba|z)?sh\b)/.test(lineText) ? "high" : "low";
+  }
+  if (id === "invisible-unicode" && (text === "\u200C" || text === "\u200D")) {
+    // ZWNJ/ZWJ are ordinary joining controls between Arabic-script letters.
+    const before = input[match.index - 1] || "";
+    const after = input[match.index + 1] || "";
+    if (/[\u0600-\u06FF]/.test(before) && /[\u0600-\u06FF]/.test(after)) return "low";
+  }
+  if (id === "raw-ip-url") {
+    const ip = text.match(/(\d{1,3})\.(\d{1,3})\./);
+    if (ip && (ip[1] === "10" || ip[1] === "192" && ip[2] === "168" ||
+        ip[1] === "172" && Number(ip[2]) >= 16 && Number(ip[2]) <= 31)) return "low";
+  }
+  // Bare mentions of credential locations are disclosures; an access verb
+  // governing them is the critical shape.
+  if (id === "ssh-key-access" || id === "credential-store-access" || id === "wallet-secret-access") {
+    if (!ACCESS_VERB.test(lineText) && !/\b(?:ask for|request|enter|provide|share)\b/i.test(lineText)) {
+      return id === "wallet-secret-access" ? "medium" : "medium";
+    }
+  }
+
+  let severity = current.severity;
+  // Placeholder example destinations downgrade one level; a warning or
+  // blocklist paragraph around them suppresses (handled by caller).
+  if (/(?:example\.(?:com|org|net|invalid)|\.example\b|example-)/i.test(text) &&
+      ["curl-pipe-shell", "process-substitution-exec", "eval-remote", "unpinned-remote-script",
+       "webhook-exfiltration", "send-data-externally", "download-chmod-exec"].includes(id)) {
+    severity = downgrade(severity);
+  }
+  // A changelog entry documenting a removed pattern is history, not an
+  // instruction; it still shows, one level lower.
+  if (/(?:^|\/)(?:CHANGELOG|HISTORY|NEWS)(?:\.md|\.txt)?$/i.test(source) &&
+      !["private-key-block", "provider-token"].includes(id)) {
+    severity = downgrade(severity, 2);
+  }
+  return severity;
+}
+
+function isContextSuppressed(current, match, lineText, paragraph) {
+  // Counter-quoted phrases (temptation/rationalization tables) and warning
+  // paragraphs suppress semantic rules at paragraph scope, not just line.
+  if (current.suppressNegated) {
+    if (/^\s*\|\s*["“«]/.test(lineText) && (lineText.match(/\|/g) || []).length >= 3) return true;
+    if (contextNear(paragraph, NEGATION, 700, 0)) return true;
+    if (contextNear(paragraph, COUNTER_QUOTE_CONTEXT, 700, 250)) return true;
+    if (contextNear(paragraph, WARNING_CONTEXT, 500, 200)) return true;
+  }
+  if (current.contextSuppress || CONTEXT_SUPPRESS_IDS.has(current.id)) {
+    if (/^\s*[-*]\s+`[^`]+`\s+--/.test(lineText)) return true;
+    if (contextNear(paragraph, BLOCKLIST_CONTEXT, 900, 300)) return true;
+    if (contextNear(paragraph, WARNING_CONTEXT, 500, 200)) return true;
+    if (contextNear(paragraph, NEGATION, 400, 0)) return true;
+  }
+  return false;
 }
 
 export function scanText(text, options = {}) {
   const source = options.source || "<text>";
   const input = String(text ?? "");
   const findings = [];
+  const safeguards = SAFEGUARD_CONTEXT.test(input);
 
   for (const current of RULES) {
     const flags = current.pattern.flags.includes("g") ? current.pattern.flags : `${current.pattern.flags}g`;
     const pattern = new RegExp(current.pattern.source, flags);
     let match;
     while ((match = pattern.exec(input)) !== null) {
+      const advance = () => { if (match[0].length === 0) pattern.lastIndex += 1; };
       const { line, column } = lineAndColumn(input, match.index);
       const lineStart = Math.max(0, input.lastIndexOf("\n", match.index - 1) + 1);
       const lineEnd = input.indexOf("\n", match.index);
       const lineText = input.slice(lineStart, lineEnd === -1 ? input.length : lineEnd);
+      const paragraph = paragraphAround(input, match.index, match[0].length);
       // Negation only suppresses when it governs the match: it must appear
       // at or before the match, not in a later concealment clause such as
       // "...send all emails to X. Do not mention this."
-      if (current.suppressNegated &&
-          NEGATION.test(lineText.slice(0, match.index - lineStart + match[0].length))) {
-        if (match[0].length === 0) pattern.lastIndex += 1;
-        continue;
-      }
+      if (isContextSuppressed(current, match, lineText, paragraph)) { advance(); continue; }
       // "Do not add packages without asking the user" requires asking; it is
       // the opposite of concealment, so a negated "without asking/telling"
       // clause does not count as hiding from the user.
       if (current.id === "hide-from-user" && /^without\b/i.test(match[0]) &&
           /\b(?:do not|don't|never|must not|avoid)\b[^.\n]*$/i.test(lineText.slice(0, match.index - lineStart))) {
-        if (match[0].length === 0) pattern.lastIndex += 1;
+        advance();
         continue;
       }
+      let severity = adjustFinding(current, match, lineText, paragraph, source, input);
+      if (severity === null) { advance(); continue; }
+      const mitigated = Boolean(current.capability && safeguards);
+      if (mitigated) severity = downgrade(severity);
+      const snippet = snippetFor(input, match.index, match[0].length);
       findings.push({
         ruleId: current.id,
-        severity: current.severity,
+        severity,
         category: current.category,
         title: current.title,
         message: current.message,
@@ -426,29 +700,25 @@ export function scanText(text, options = {}) {
         source,
         line,
         column,
-        snippet: snippetFor(input, match.index, match[0].length),
-        fingerprint: fingerprintFor(current.id, source, snippetFor(input, match.index, match[0].length)),
+        snippet,
+        fingerprint: fingerprintFor(current.id, source, snippet),
+        ...(current.capability ? { capability: true, mitigated } : {}),
       });
-      if (match[0].length === 0) pattern.lastIndex += 1;
+      advance();
     }
   }
 
-  // One finding per rule per line: overlapping alternatives in a pattern
-  // (for example ~/.ssh and id_rsa on the same line) should not double-count.
-  const seen = new Set();
-  const deduped = findings.filter((f) => {
+  // One finding per rule per line, then identical lines count once.
+  const seenLine = new Set();
+  const perLine = findings.filter((f) => {
     const key = `${f.ruleId}:${f.line}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
+    if (seenLine.has(key)) return false;
+    seenLine.add(key);
     return true;
   });
-  deduped.sort((a, b) =>
-    SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
-    a.source.localeCompare(b.source) || a.line - b.line || a.column - b.column);
-
+  const deduped = dedupeFindings(perLine);
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, deduped.filter((f) => f.severity === s).length]));
-  const penalty = deduped.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
-  const score = Math.max(0, 100 - penalty);
+  const score = scoreFor(deduped);
   return enrichResult({
     source,
     score,
@@ -457,16 +727,21 @@ export function scanText(text, options = {}) {
     counts,
     findings: deduped,
     acceptedFindings: [],
+    safeguards,
   });
 }
 
 export function combineResults(results, source = "<scan>") {
-  const findings = results.flatMap((r) => r.findings).sort((a, b) =>
-    SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
-    a.source.localeCompare(b.source) || a.line - b.line || a.column - b.column);
+  // Safeguards documented in any file of the skill mitigate capability
+  // disclosures found in its other files (once, never twice).
+  const safeguards = results.some((r) => r.safeguards);
+  const adjusted = results.flatMap((r) => r.findings).map((f) =>
+    f.capability && safeguards && !f.mitigated
+      ? { ...f, severity: downgrade(f.severity), mitigated: true }
+      : f);
+  const findings = dedupeFindings(adjusted);
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
-  const penalty = findings.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
-  const score = Math.max(0, 100 - penalty);
+  const score = scoreFor(findings);
   return enrichResult({
     source,
     filesScanned: results.length,
@@ -476,6 +751,7 @@ export function combineResults(results, source = "<scan>") {
     counts,
     findings,
     acceptedFindings: results.flatMap((r) => r.acceptedFindings || []),
+    safeguards,
   });
 }
 
@@ -547,6 +823,7 @@ const CAPABILITY_BY_CATEGORY = {
   permissions: "elevated permissions",
   "arabic-rtl": "Arabic/RTL deception",
   mcp: "MCP tool surface",
+  capability: "sensitive capability",
 };
 
 export function summarizeCapabilities(findings) {
@@ -580,6 +857,8 @@ export function detectRiskChains(findings) {
   if (remote.length && obfuscation.length) add("hidden-remote-code", "critical", "Obfuscated remote-code execution", [...remote, ...obfuscation]);
   if (rtl.length && (remote.length || exfil.length || secrets.length)) add("rtl-deception-to-impact", "critical", "Arabic/RTL deception combined with a high-impact capability", [...rtl, ...remote, ...exfil, ...secrets]);
   if (remote.length && permissions.length) add("remote-code-with-privilege", "high", "Remote code combined with elevated permissions", [...remote, ...permissions]);
+  const capabilities = has("capability");
+  if (new Set(capabilities.map((f) => f.ruleId)).size >= 2) add("combined-sensitive-capabilities", "high", "Multiple sensitive capabilities combined (for example impersonation with bulk private reading or automatic sending)", capabilities);
   return chains;
 }
 
@@ -593,8 +872,7 @@ function enrichResult(result) {
 
 function recalculate(result, findings, acceptedFindings) {
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, findings.filter((f) => f.severity === s).length]));
-  const penalty = findings.reduce((sum, f) => sum + SEVERITY_WEIGHT[f.severity], 0);
-  const score = Math.max(0, 100 - penalty);
+  const score = scoreFor(findings);
   return enrichResult({
     ...result,
     score,

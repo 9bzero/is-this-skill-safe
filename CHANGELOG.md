@@ -2,6 +2,32 @@
 
 ## 0.5.0
 
+- Field-experiment fixes from scanning 51 legitimate public skills
+  (before: 31 pass / 4 review / 16 block, 296 findings; after re-scanning
+  the same sample: 43 pass / 5 review / 3 block, 137 findings, no
+  zero scores; the synthetic and real-world-style benchmarks are
+  unchanged at 318 and 37 cases with zero false positives):
+  per-rule penalty cap with decaying repeats, identical-line dedupe
+  across files, and no block from medium-only or capability-only
+  findings; paragraph-scope context for negation, warnings,
+  counter-quoted temptation tables, blocklists, audit catalogs, and
+  negated examples; narrowed `eval-dynamic` (no `regex.exec`, noun
+  `eval`, or `docker exec`), `secret-harvesting` (no model-token
+  accounting), `env-file-access` split into file reads (high) versus
+  named variables (low, medium when secret-named),
+  `unpinned-remote-script` (download/run context, no source links or
+  `.sh` domains), BiDi rules split so isolates and LRM/RLM marks are
+  low-severity disclosures while overrides stay high, approval-bypass
+  and concealment narrowed to user-approval/action objects, and
+  recursive delete graded by target scope. Six capability-disclosure
+  rules (English and Arabic) now surface sending as the user, bulk
+  private-message reading, voice cloning, debug ports with signed-in
+  sessions, execution-policy bypass, and automatic sending, mitigated
+  one level by documented safeguards. Unpinned-install detection is
+  unified across `pip`, `uvx`, and `npx`, and loopback `127.0.0.1` is
+  no longer a suspicious raw IP. 90 rules total, 71 tests.
+- Added an Arabic README (`README.ar.md`), linked from the main README.
+
 - Added `init <claude-code|cursor|github-action|pre-commit> [--write]
   [--force]`: prints a ready-to-use integration config, or writes it to
   the conventional path without overwriting an existing file unless

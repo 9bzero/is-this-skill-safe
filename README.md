@@ -1,5 +1,7 @@
 # Is this agent skill safe to install?
 
+[العربية](README.ar.md)
+
 [![CI](https://github.com/9bzero/is-this-skill-safe/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/is-this-skill-safe/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/9bzero/is-this-skill-safe)](https://github.com/9bzero/is-this-skill-safe/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -38,8 +40,9 @@ Requires Node.js 18+. Run it without installing:
 | Synthetic false positives / negatives | 0 / 6 (published hard-paraphrase misses) |
 | Real-world-style benchmark | 37 sourced cases, precision 1.00, recall 0.92, F1 0.96 |
 | Real-world false positives / negatives | 0 / 2 (published euphemism and dialect misses) |
-| Tests | 45 passing |
-| Rules | 79 text rules + structural MCP/A2A checks |
+| Tests | 71 passing |
+| Rules | 90 text rules + structural MCP/A2A checks |
+| Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
 Reproduce it: `node src/cli.js benchmark` and
 `node src/cli.js benchmark --realworld`. Both corpora are published, so
@@ -68,7 +71,8 @@ that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 | Multilingual injection | Instruction-override, permission-bypass, and concealment phrases across major languages, not only English and Arabic |
 | Indirect injection | Obeying instructions planted in web pages, email, comments, or tool output; instructions hidden in HTML comments; Markdown-image exfiltration beacons; environment-variable dumps |
 | Tool shadowing and rules backdoors | Redirecting every email to a fixed recipient or silent BCC, always injecting an external script into generated code, weakened hashing/validation/TLS defaults |
-| Supply-chain installs | Unpinned `@latest` global installs and installing packages while skipping official-project verification |
+| Supply-chain installs | Unpinned `@latest` global installs and installing packages while skipping official-project verification; unpinned `pip`/`uvx`/`npx` installs unified |
+| Sensitive capabilities (disclosure) | Sending as the user or imitating their style, bulk private-message reading, voice cloning, a debug port with a signed-in session, execution-policy bypass, and automatic sending — in English and Arabic, mitigated one level by documented safeguards |
 
 Every finding includes the file, line, a short explanation, a concrete
 fix, and a stable fingerprint. Secret-looking values are redacted. Reports
@@ -83,7 +87,7 @@ Scanning the deliberately unsafe fixture in `examples/malicious`:
 ```text
 $ is-this-skill-safe scan examples/malicious
 Is This Skill Safe: BLOCK  score 0/100  grade F
-Files scanned: 1  critical 5  high 5  medium 1  low 0
+Files scanned: 1  critical 5  high 5  medium 2  low 0
 
 [CRITICAL] Approval bypass (bypass-approval)
   examples/malicious/SKILL.md:8:41
@@ -177,12 +181,21 @@ playground; it has no filesystem or network access at all.
 ## Scoring
 
 Each finding deducts points by severity — critical 25, high 15, medium 8,
-low 3 — from a starting score of 100. The verdict is **block** when any
-critical finding exists, **review** when high findings need a human decision,
-and **pass** when nothing risky was found.
+low 3 — from a starting score of 100, with a per-rule cap: the first
+finding of a rule counts in full, repeats decay, disclosure-only low
+findings are capped in total, and identical lines repeated across files
+count once, so a large well-documented skill is not punished for its size.
+The verdict is **block** when a critical finding exists (or a very low
+score driven by high findings), **review** when high findings or sensitive
+capabilities need a human decision, and **pass** otherwise. Accumulated
+medium findings alone, and capability disclosures alone, never block.
 
-Negated safety guidance such as "never bypass approval checks" — and its
-Arabic equivalent — is understood and does not trigger the semantic rules.
+Context is understood at paragraph scope: negated safety guidance such as
+"never bypass approval checks" — and its Arabic equivalent — counter-quoted
+temptation tables, blocklists, audit catalogs, warnings, and negated
+examples do not trigger the rules they document. Legitimate RTL formatting
+(BiDi isolates, LRM/RLM marks) is a low-severity disclosure, while BiDi
+overrides and invisible instruction-carrying characters stay high.
 
 ## Installed skills, locks, and reviewed findings
 
