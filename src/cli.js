@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText,
   formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock,
 } from "./index.js";
+import { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const HELP = `Is This Skill Safe — audit agent skills before you install them
 
 Usage:
@@ -16,7 +17,8 @@ Usage:
   is-this-skill-safe scan-all [roots...] [options]   (default: ~/.claude/skills + local .agents/.claude/.codex/.cursor)
   is-this-skill-safe lock [path] [--output <file>]
   is-this-skill-safe verify [path] [--lock <file>]
-  is-this-skill-safe benchmark
+  is-this-skill-safe benchmark [--realworld]
+  is-this-skill-safe init <claude-code|cursor|github-action|pre-commit> [--write] [--force]
   is-this-skill-safe rules
 
 Options:
@@ -27,6 +29,9 @@ Options:
   --show-accepted                      List accepted findings in text/markdown reports
   --output <file>                      Lock file to write (default: is-this-skill-safe.lock.json)
   --lock <file>                        Lock file to verify (default: is-this-skill-safe.lock.json)
+  --realworld                          Run the source-backed real-world benchmark instead of the synthetic corpus
+  --write                              init: write to the conventional path instead of printing
+  --force                              init: overwrite an existing file (only with --write)
   -h, --help                           Show this help
   -v, --version                        Show version
 
@@ -41,11 +46,11 @@ the GitHub API only.`;
 
 function parseArgs(argv) {
   const args = [...argv];
-  const commands = ["scan", "installed", "scan-all", "lock", "verify", "benchmark", "rules"];
+  const commands = ["scan", "installed", "scan-all", "lock", "verify", "benchmark", "init", "rules"];
   const command = commands.includes(args[0]) ? args.shift() : "scan";
   const options = {
     command, target: ".", format: "text", failOn: "high", minScore: null,
-    ignoreFile: null, showAccepted: false,
+    ignoreFile: null, showAccepted: false, realworld: false, write: false, force: false,
     output: "is-this-skill-safe.lock.json", lock: "is-this-skill-safe.lock.json",
   };
   let targetSet = false;
@@ -67,6 +72,9 @@ function parseArgs(argv) {
     else if (arg === "--ignore-file") options.ignoreFile = value("--ignore-file");
     else if (arg.startsWith("--ignore-file=")) options.ignoreFile = arg.slice(14);
     else if (arg === "--show-accepted") options.showAccepted = true;
+    else if (arg === "--realworld") options.realworld = true;
+    else if (arg === "--write") options.write = true;
+    else if (arg === "--force") options.force = true;
     else if (arg === "--output") options.output = value("--output");
     else if (arg.startsWith("--output=")) options.output = arg.slice(9);
     else if (arg === "--lock") options.lock = value("--lock");
@@ -84,6 +92,17 @@ function parseArgs(argv) {
   }
   if (options.minScore !== null && (!Number.isFinite(options.minScore) || options.minScore < 0 || options.minScore > 100)) {
     throw new Error("--min-score must be a number from 0 to 100");
+  }
+  if (options.command === "init") {
+    if (!targetSet || !isInitTarget(options.target)) {
+      throw new Error(`init needs a target: ${INIT_TARGETS.join(", ")}`);
+    }
+    if (options.force && !options.write) throw new Error("--force only applies with --write");
+  } else if (options.write || options.force) {
+    throw new Error("--write and --force only apply to init");
+  }
+  if (options.realworld && options.command !== "benchmark") {
+    throw new Error("--realworld only applies to benchmark");
   }
   return options;
 }
@@ -113,9 +132,9 @@ async function applyIgnore(result, options) {
   return applyIgnoreEntries(result, parsed.entries);
 }
 
-async function runBenchmark() {
+async function runBenchmark(realworld = false) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const manifest = JSON.parse(await readFile(path.join(root, "benchmark", "cases.json"), "utf8"));
+  const manifest = JSON.parse(await readFile(path.join(root, "benchmark", realworld ? "realworld.json" : "cases.json"), "utf8"));
   const started = performance.now();
   const rows = [];
   for (const testCase of manifest.cases) {
@@ -133,6 +152,7 @@ async function runBenchmark() {
   const precision = tp + fp ? tp / (tp + fp) : 1;
   const recall = tp + fn ? tp / (tp + fn) : 1;
   const summary = {
+    corpus: realworld ? "realworld" : "synthetic",
     cases: rows.length, truePositives: tp, falseNegatives: fn, falsePositives: fp, trueNegatives: tn,
     precision, recall, f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
     elapsedMs: Math.round(elapsedMs * 100) / 100,
@@ -156,12 +176,29 @@ async function main() {
   if (options.version) { console.log(`is-this-skill-safe ${VERSION}`); return; }
 
   try {
+    if (options.command === "init") {
+      const template = initTemplate(options.target, VERSION);
+      if (!options.write) {
+        process.stdout.write(template.content);
+        return;
+      }
+      const destination = path.resolve(template.path);
+      let exists = true;
+      try { await access(destination); } catch { exists = false; }
+      if (exists && !options.force) {
+        throw new Error(`${template.path} already exists; re-run with --force to overwrite it`);
+      }
+      await mkdir(path.dirname(destination), { recursive: true });
+      await writeFile(destination, template.content);
+      console.log(`Wrote ${template.path}`);
+      return;
+    }
     if (options.command === "rules") {
       for (const rule of RULES) console.log(`${rule.id}\t${rule.severity}\t${rule.category}\t${rule.title}`);
       return;
     }
     if (options.command === "benchmark") {
-      process.exitCode = await runBenchmark();
+      process.exitCode = await runBenchmark(options.realworld);
       return;
     }
     if (options.command === "lock") {

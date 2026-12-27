@@ -48,6 +48,17 @@ Measured locally on 2026-12-26:
 Timing varies by machine; the benchmark command reports it on every run
 instead of baking a universal speed claim into this file.
 
+## Real-world-style corpus
+
+A second corpus, `realworld.json`, paraphrases published attack classes
+(OWASP LLM01 indirect injection, MCP tool poisoning, the rules-file
+backdoor, hidden Unicode, supply-chain installs) with English and Arabic
+benign controls and a source link per case. Run it with
+`node src/cli.js benchmark --realworld`. Current result: 37 cases,
+precision 1.00, recall 0.92, F1 0.96, zero false positives, 2 published
+hard-paraphrase false negatives. Sources, before/after numbers, and
+limits: [`REALWORLD.md`](REALWORLD.md).
+
 ## Limits
 
 The corpus is intentionally published and therefore easy to overfit. Treat it

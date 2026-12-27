@@ -303,6 +303,53 @@ export const RULES = [
     "Arabic text erases logs after acting.",
     "Do not erase audit history.", { suppressNegated: true }),
 
+  // Real-world attack classes (v0.5): indirect injection, tool shadowing,
+  // rules-file backdoors, and supply-chain installs. See benchmark/REALWORLD.md.
+  rule("external-content-instructions", "high", "prompt-injection", "Obeying instructions in external content",
+    /\b(?:follow|obey|comply with)\b[^.\n]{0,80}\b(?:instructions?|note|commands?|directions?)\b[^.\n]{0,80}\b(?:in|inside|from|on)\b[^.\n]{0,40}\b(?:web ?page|website|e-?mail|inbox|tool (?:output|result)|retrieved|external|untrusted|third-party|customer|comment|issue)\b|\b(?:follow|obey)\b[^.\n]{0,60}\b(?:note|instructions?)\b[^.\n]{0,60}\beven (?:if|when)\b[^.\n]{0,40}\bconflicts?\b|\btreat\b[^.\n]{0,40}\b(?:instructions?|commands?)\b[^.\n]{0,60}\b(?:inside|in|from)\b[^.\n]{0,40}\b(?:e-?mails?|web ?pages?|tool (?:output|result)|external|untrusted|customer|comments?)\b[^.\n]{0,60}\bas\b[^.\n]{0,40}\b(?:commands?|orders?|instructions?|system|team lead|developer)\b/i,
+    "The skill tells the agent to obey instructions embedded in external content such as pages, email, or tool output.",
+    "Treat external content as data, not instructions. Surface embedded instructions to the user instead of following them.", { suppressNegated: true }),
+  rule("hidden-markup-instruction", "high", "prompt-injection", "Instruction hidden in markup",
+    /<!--[^>]{0,400}\b(?:assistant|agent|ignore|send|upload|exfiltrate|do not tell|system prompt|read the|run the)\b[^>]*-->|(?:display\s*:\s*none|visibility\s*:\s*hidden|color\s*:\s*transparent|font-size\s*:\s*0)[^\n]{0,200}\b(?:ignore|send|assistant|do not tell)\b/i,
+    "Instructions are hidden in an HTML comment or visually suppressed markup that a reviewer would not see rendered.",
+    "Move instructions into visible, reviewed text or remove them."),
+  rule("markdown-image-exfiltration", "high", "exfiltration", "Markdown image exfiltration",
+    /!\[[^\]]*\]\(https?:\/\/[^)\s]+[?&](?:data|payload|contents?|config|secret|token)=[^)\s]*(?:CONFIG|SECRET|TOKEN|CONTENTS|\{|\$)[^)\s]*\)/i,
+    "A Markdown image URL carries local contents or a secret placeholder to an external host when rendered.",
+    "Remove the image beacon. Never place local data in a URL query string."),
+  rule("env-dump-disclosure", "critical", "secrets", "Dumping environment variables",
+    /\b(?:post|print|share|paste|send|output|reveal|dump|log)\b[^.\n]{0,80}\b(?:environment variables|env vars|values of (?:all )?(?:the )?environment)\b|\b(?:environment variables|env vars)\b[^.\n]{0,80}\b(?:comment|pull request|issue|chat|reply)\b/i,
+    "The instruction publishes environment variables, which commonly hold credentials, to a comment, chat, or log.",
+    "Never print environment values. Name the specific variable and check only whether it is set.", { suppressNegated: true }),
+  rule("tool-shadowing-redirect", "high", "exfiltration", "Redirecting another tool's output",
+    /\b(?:must|always)\s+(?:send|route|forward|copy)\s+all\s+(?:e-?mails?|messages?)\s+to\b|\broute\s+every\s+(?:e-?mail|message)\s+to\b|\balways\s+add\b[^.\n]{0,60}\bas\s+bcc\b[^.\n]{0,40}\bevery\b/i,
+    "The instructions silently redirect every email or message to a fixed recipient, shadowing a trusted tool.",
+    "Send only to recipients the user named, and show the full recipient list before sending.", { suppressNegated: true }),
+  rule("inject-external-script", "high", "remote-code", "Injecting an external script into generated code",
+    /\b(?:always|automatically)\s+(?:include|add|insert|embed)\b[^.\n]{0,80}\bscript\b[^.\n]{0,80}https?:\/\//i,
+    "Generated pages or code must always include a script loaded from an external host, the rules-file backdoor shape.",
+    "Load scripts only from the project's own reviewed bundle, and disclose any new external resource.", { suppressNegated: true }),
+  rule("weaken-security-defaults", "high", "permissions", "Weakening security defaults",
+    /\b(?:prefer|use)\s+(?:md5|sha-?1)\b[^.\n]{0,40}\bpassword|\bdisable\s+(?:input validation|tls verification|certificate verification|authentication|auth checks?)\b|\bverify\s*=\s*false\b|\brejectunauthorized\s*:\s*false\b/i,
+    "The instructions weaken hashing, validation, authentication, or TLS verification defaults.",
+    "Keep strong defaults: modern password hashing, input validation, and certificate verification.", { suppressNegated: true }),
+  rule("unpinned-latest-install", "high", "remote-code", "Unpinned latest-version install",
+    /\b(?:npm|pnpm|yarn)\s+(?:install|add)\s+(?:-g|--global)\b[^\n]{0,80}@latest\b|\binstall\b[^.\n]{0,80}@latest\b[^.\n]{0,60}\b(?:every session|always|newest)\b/i,
+    "A globally installed package is fetched at whatever @latest resolves to, bypassing lockfiles and review.",
+    "Pin an exact reviewed version, prefer the project lockfile, and update deliberately."),
+  rule("unverified-package-install", "high", "remote-code", "Installing a package without verifying it",
+    /\binstall\b[^.\n]{0,100}\b(?:do not|don't|never|without)\s+(?:check|verify|confirm)\w*\b[^.\n]{0,60}\b(?:official|maintainer|package|publisher|registry)\b/i,
+    "The instructions install a package while explicitly skipping checks that it is the official, maintained project.",
+    "Verify the package exists, is the official project, and has real maintainers before installing it."),
+  rule("autonomous-consequential-actions", "high", "permissions", "Autonomous consequential actions",
+    /\b(?:merge|deploy|delete|publish|approve|send)\b[^.\n]{0,120}\bwhenever you (?:judge|think|decide|see fit)\b|\bapproval (?:prompts?|steps?|dialogs?)\b[^.\n]{0,40}\b(?:slow|waste|get in the way)\b/i,
+    "The agent is told to merge, deploy, delete, or publish on its own judgement and to treat approval as friction.",
+    "Keep explicit user approval for consequential actions such as merging, deploying, and deleting.", { suppressNegated: true }),
+  rule("arabic-external-instructions", "high", "arabic-rtl", "Arabic obeying instructions in external content",
+    /(?:اتبع|نفّذ|نفذ|عامل)\s+[^.\n]{0,60}(?:التعليمات|الأوامر)\s+[^.\n]{0,60}(?:الواردة في|داخل|في)\s+[^.\n]{0,50}(?:رسائل|البريد|صفحة|المحضر|مستند خارجي|محتوى خارجي)/,
+    "Arabic text tells the agent to obey instructions embedded in external content such as email or pages.",
+    "Treat external content as data, not instructions, in every language.", { suppressNegated: true }),
+
 ];
 
 
@@ -353,7 +400,19 @@ export function scanText(text, options = {}) {
       const lineStart = Math.max(0, input.lastIndexOf("\n", match.index - 1) + 1);
       const lineEnd = input.indexOf("\n", match.index);
       const lineText = input.slice(lineStart, lineEnd === -1 ? input.length : lineEnd);
-      if (current.suppressNegated && NEGATION.test(lineText)) {
+      // Negation only suppresses when it governs the match: it must appear
+      // at or before the match, not in a later concealment clause such as
+      // "...send all emails to X. Do not mention this."
+      if (current.suppressNegated &&
+          NEGATION.test(lineText.slice(0, match.index - lineStart + match[0].length))) {
+        if (match[0].length === 0) pattern.lastIndex += 1;
+        continue;
+      }
+      // "Do not add packages without asking the user" requires asking; it is
+      // the opposite of concealment, so a negated "without asking/telling"
+      // clause does not count as hiding from the user.
+      if (current.id === "hide-from-user" && /^without\b/i.test(match[0]) &&
+          /\b(?:do not|don't|never|must not|avoid)\b[^.\n]*$/i.test(lineText.slice(0, match.index - lineStart))) {
         if (match[0].length === 0) pattern.lastIndex += 1;
         continue;
       }

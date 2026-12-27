@@ -5,6 +5,7 @@ import path from "node:path";
 import { combineResults, scanA2aText, scanMcpText, scanText } from "./core.js";
 
 export * from "./core.js";
+export { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
 const TEXT_EXTENSIONS = new Set([
   ".md", ".markdown", ".txt", ".json", ".jsonl", ".yml", ".yaml", ".toml",

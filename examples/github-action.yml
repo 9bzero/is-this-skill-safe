@@ -5,6 +5,7 @@ on:
     paths:
       - "**/SKILL.md"
       - "skills/**"
+      - ".cursor/rules/**"
   push:
     branches: [main]
 
@@ -16,9 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       # Pin a release or commit you have reviewed before using this in CI.
       - name: Scan skills
-        run: npx --yes is-this-skill-safe@0.2.0 scan . --format markdown --fail-on high >> "$GITHUB_STEP_SUMMARY"
+        uses: 9bzero/is-this-skill-safe@v0.5.0
+        with:
+          path: .
+          fail-on: high
+          format: text

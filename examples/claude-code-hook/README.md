@@ -4,7 +4,8 @@ Block a session from starting when an installed skill looks unsafe.
 Claude Code `SessionStart` hooks run a command; a non-zero exit surfaces
 the output to the user.
 
-Add to `.claude/settings.json` (project) or `~/.claude/settings.json`:
+Generate it with `is-this-skill-safe init claude-code --write`, or add to
+`.claude/settings.json` (project) or `~/.claude/settings.json` manually:
 
 ```json
 {
@@ -14,7 +15,7 @@ Add to `.claude/settings.json` (project) or `~/.claude/settings.json`:
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y is-this-skill-safe scan-all --fail-on high"
+            "command": "npx -y is-this-skill-safe@0.5.0 scan-all --fail-on high"
           }
         ]
       }

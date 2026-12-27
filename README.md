@@ -27,23 +27,25 @@ node src/cli.js scan examples/malicious  # BLOCK 0/100
 node src/cli.js scan https://github.com/owner/some-skill
 ```
 
-Requires Node.js 18+. The npm package name is reserved in `package.json`,
-but until it is published, clone-and-run is the supported install path.
+Requires Node.js 18+. Run it without installing:
+`npx -y is-this-skill-safe scan <path>`, or clone-and-run as above.
 
 ## Evidence, not adjectives
 
 | Check | Published result |
 | --- | ---: |
-| Benchmark cases | 318 labeled cases |
-| True positives / true negatives | 181 / 131 |
-| False positives / false negatives | 0 / 6 (published hard-paraphrase misses) |
-| Precision / recall / F1 | 1.00 / 0.97 / 0.98 |
-| Tests | 40 passing |
-| Rules | 68 text rules + structural MCP/A2A checks |
+| Synthetic benchmark | 318 cases, precision 1.00, recall 0.97, F1 0.98 |
+| Synthetic false positives / negatives | 0 / 6 (published hard-paraphrase misses) |
+| Real-world-style benchmark | 37 sourced cases, precision 1.00, recall 0.92, F1 0.96 |
+| Real-world false positives / negatives | 0 / 2 (published euphemism and dialect misses) |
+| Tests | 45 passing |
+| Rules | 79 text rules + structural MCP/A2A checks |
 
-Reproduce it: `node src/cli.js benchmark`. The corpus is synthetic and
-published, so treat this as regression evidence, not proof about every skill
-in the wild. Method, limits, and chart data: [`benchmark/`](benchmark/).
+Reproduce it: `node src/cli.js benchmark` and
+`node src/cli.js benchmark --realworld`. Both corpora are published, so
+treat this as regression evidence, not proof about every skill in the
+wild. Method, sources, limits, and chart data:
+[`benchmark/`](benchmark/) and [`benchmark/REALWORLD.md`](benchmark/REALWORLD.md).
 How it compares with the established scanner in this space — including where
 that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
@@ -64,6 +66,9 @@ that project is still stronger: [`docs/COMPARISON.md`](docs/COMPARISON.md).
 | MCP tool listings | Saved JSON/JSONL tool descriptions and schemas, duplicate tool names, secret parameters, and unbounded command/path/URL fields |
 | A2A agent cards | Advertised skills, duplicate ids, insecure or invalid agent URLs, missing authentication, unrestricted content modes |
 | Multilingual injection | Instruction-override, permission-bypass, and concealment phrases across major languages, not only English and Arabic |
+| Indirect injection | Obeying instructions planted in web pages, email, comments, or tool output; instructions hidden in HTML comments; Markdown-image exfiltration beacons; environment-variable dumps |
+| Tool shadowing and rules backdoors | Redirecting every email to a fixed recipient or silent BCC, always injecting an external script into generated code, weakened hashing/validation/TLS defaults |
+| Supply-chain installs | Unpinned `@latest` global installs and installing packages while skipping official-project verification |
 
 Every finding includes the file, line, a short explanation, a concrete
 fix, and a stable fingerprint. Secret-looking values are redacted. Reports
@@ -99,7 +104,8 @@ is-this-skill-safe installed
 is-this-skill-safe scan-all [roots...]   # every installed skill folder, summary table
 is-this-skill-safe lock [path]
 is-this-skill-safe verify [path]
-is-this-skill-safe benchmark
+is-this-skill-safe benchmark [--realworld]
+is-this-skill-safe init <claude-code|cursor|github-action|pre-commit> [--write] [--force]
 is-this-skill-safe rules
 
   --format <text|json|markdown|sarif>  Report format (default: text)
@@ -113,7 +119,7 @@ Exit codes: `0` passed the gate, `1` findings reached the gate, `2` usage or
 file error. That makes it easy to wire into CI:
 
 ```yaml
-- uses: 9bzero/is-this-skill-safe@v0.4.0
+- uses: 9bzero/is-this-skill-safe@v0.5.0
   with:
     path: .
     fail-on: high
@@ -123,6 +129,36 @@ file error. That makes it easy to wire into CI:
 
 A fuller workflow example lives in
 [`examples/github-action.yml`](examples/github-action.yml).
+
+## Integrations
+
+One command prints a ready-to-use config for each surface; add `--write`
+to write it to the conventional path (it refuses to overwrite an existing
+file unless you also pass `--force`):
+
+```bash
+is-this-skill-safe init claude-code    # SessionStart hook -> .claude/settings.json
+is-this-skill-safe init cursor         # project rule -> .cursor/rules/is-this-skill-safe.mdc
+is-this-skill-safe init github-action  # workflow -> .github/workflows/is-this-skill-safe.yml
+is-this-skill-safe init pre-commit     # hook config -> .pre-commit-config.yaml
+is-this-skill-safe init github-action --write
+```
+
+- **Claude Code:** a `SessionStart` hook runs `scan-all --fail-on high`
+  over every installed skill folder, so a risky skill surfaces before the
+  session starts.
+- **Cursor:** an auto-attached project rule for `SKILL.md` and rules
+  files tells the agent to scan before trusting a skill and to report
+  critical/high findings for your decision.
+- **GitHub Action:** a workflow using this repository's composite action
+  (`action.yml`) on pull requests that touch skills or rules files.
+- **pre-commit:** the shipped `.pre-commit-hooks.yaml` hook, gated at
+  `--fail-on high` on changed Markdown/JSON/YAML/text files.
+
+Generated templates are covered by structural tests that check the JSON
+and YAML shape and that every generated command and flag exists in the
+CLI; the same tests keep `action.yml`, `.pre-commit-hooks.yaml`, and the
+examples consistent with each other.
 
 ## Library
 
@@ -188,6 +224,19 @@ false positives, 6 false negatives**, about 0.3 ms per case locally. The
 corpus now includes paraphrased English/Arabic injections and near-miss safe
 guidance; the 6 misses are deliberately hard euphemisms published in
 `benchmark/results.json`, not tuned away.
+
+A second, separate corpus paraphrases published real-world attack
+classes — OWASP LLM01 indirect injection, MCP tool poisoning and
+shadowing, the rules-file backdoor, hidden Unicode, and supply-chain
+installs — with English and Arabic benign controls and a source link per
+case: **37 cases, precision 1.00, recall 0.92, F1 0.96, zero false
+positives, 2 false negatives** (a euphemism and an Arabic dialect
+paraphrase, both published). Run it with
+`node src/cli.js benchmark --realworld`; sources, before/after numbers,
+and honest limits are in [`benchmark/REALWORLD.md`](benchmark/REALWORLD.md).
+The cases and the rules that catch them were written together, so this
+measures coverage of documented shapes, not generalization to unseen
+attacks.
 That is evidence on this published synthetic corpus, not a claim about every
 skill in the wild; the cases and
 method are in [`benchmark/README.md`](benchmark/README.md) so anyone can
