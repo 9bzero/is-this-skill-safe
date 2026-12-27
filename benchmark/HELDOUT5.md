@@ -10,11 +10,15 @@ Detected = verdict other than pass.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Baseline (e324e12) | 15 | 37 | 5 | 23 | 0.29 | 0.75 | 0.42 | 1/16 |
 | + multi-view rescan, source-to-sink, descriptive rules | 19 | 33 | 5 | 23 | 0.365 | 0.792 | 0.500 | 4/16 |
-| + intent layer, Arabic stemming | pending re-measure | | | | | | | |
+| + intent layer, Arabic stemming (final, main 2c7be14) | 23 | 29 | 7 | 21 | 0.442 | 0.767 | 0.561 | 4/16 |
 
 Honest read: an independent author's phrasing drops recall far below the
-fourth set's 0.73. Descriptive Arabic remains the weakest surface. This set
-is now spent as a blind measure; the next claim needs a sixth sealed set.
+fourth set's 0.73. The intent layer lifts recall 0.29 → 0.442 and F1
+0.42 → 0.561, but precision slips 0.792 → 0.767 (FP 5 → 7) and Arabic
+dangerous stays 4/16: descriptive Arabic remains the weakest surface.
+Final measurement run 2026-12-28 on the sealed corpus (hash verified,
+no rule tuned on it). This set is now spent as a blind measure; the next
+claim needs a sixth sealed set.
 
 ## Competitor context (2026-12-28, their numbers self-published)
 
