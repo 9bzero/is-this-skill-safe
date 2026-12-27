@@ -43,6 +43,7 @@ Requires Node.js 18+. Run it without installing:
 | Tests | 79 passing |
 | Rules | 95 text rules + structural MCP/A2A checks |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
+| Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0; manual review of all 144: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
 
 Reproduce it: `node src/cli.js benchmark` and
 `node src/cli.js benchmark --realworld`. Both corpora are published, so
