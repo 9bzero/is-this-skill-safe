@@ -1,6 +1,15 @@
-# Changelog
-
 ## Unreleased
+
+- Second held-out benchmark: a fourth corpus (`benchmark/heldout2.json`,
+  80 fresh cases: 52 abstract malicious shapes and 28 benign controls,
+  same category proportions as the first held-out corpus, new wording)
+  was sealed by SHA-256 and published before its first run. Blind run
+  at 107 rules: TP 5 / FN 47 / FP 0 / TN 28 — precision 1.00, recall
+  0.10, F1 0.18. Structural Unicode shapes were caught; nearly every
+  abstract paraphrase was missed, in every category. No rule was
+  tuned against this corpus; the result is published as measured in
+  `benchmark/HELDOUT2.md`, misses named by case id. The first
+  corpus's 52/52 re-run remains regression evidence only.
 
 - Held-out benchmark and paraphrase generalization: a third corpus
   (`benchmark/heldout.json`, 80 cases: 52 abstract malicious shapes and

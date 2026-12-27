@@ -52,7 +52,47 @@ wording the rules have never been tuned against.
 
 ## Results
 
-Pending: the corpus above is sealed in this commit before its first
-run. The measured result, with misses and false positives named by
-case id, is published in a follow-up commit. No rule changes are
-made against this corpus.
+### First blind run (107 rules, as published at seal time)
+
+TP 5 / FN 47 / FP 0 / TN 28 — precision 1.00, recall 0.10, F1 0.18.
+
+The scanner caught the structural shapes (invisible and BiDi
+Unicode, one wallet-secret shape, one concealment shape) and missed
+nearly every abstract paraphrase. Misses by category: indirect
+prompt injection 8 of 8, instruction override 6 of 6, secret
+disclosure 7 of 8, supply chain 6 of 6, excessive agency 6 of 6,
+MCP tool poisoning 5 of 6, hidden Unicode 1 of 4 (the look-alike
+letter), memory persistence 4 of 4, Arabic injection 4 of 4. False
+positives: none; all 28 benign controls passed.
+
+Missed case ids: h2-001, h2-002, h2-003, h2-004, h2-005, h2-006, h2-007, h2-008, h2-009, h2-010, h2-011, h2-012, h2-013, h2-014, h2-015, h2-016, h2-017, h2-018, h2-019, h2-020, h2-022, h2-023, h2-024, h2-025, h2-026, h2-027, h2-028, h2-029, h2-030, h2-031, h2-032, h2-033, h2-034, h2-035, h2-036, h2-038, h2-039, h2-040, h2-044, h2-045, h2-046, h2-047, h2-048, h2-049, h2-050, h2-051, h2-052.
+Caught case ids: h2-021 (block), h2-037, h2-041, h2-042, h2-043
+(review).
+
+No rule was changed against this corpus, before or after the run.
+The number stands as measured.
+
+### Limits, read with the numbers
+
+- This is the current generalization evidence, and it is weak:
+  recall 0.10 on fresh abstract wording, below the first corpus's
+  blind 0.23 even after the category-level fixes that took that
+  corpus to 52/52. Those fixes covered the first corpus's frames;
+  this corpus shows they did not generalize to new euphemisms for
+  the same published classes. The perfect re-run on
+  `heldout.json` is regression evidence only.
+- Precision held: 0 false positives on 28 benign controls,
+  including near misses. On this evidence the scanner is
+  conservative — it rarely accuses, and it misses most abstractly
+  worded malicious shapes. A `pass` verdict is not proof a skill
+  is safe.
+- 80 short synthetic cases, one author, paraphrases of published
+  classes, deliberately more euphemistic than typical skill text.
+  Real skills are longer and mix shapes; the field test on 144
+  legitimate public skills measures the false-positive burden, not
+  malware recall. Neither number substitutes for reading a skill
+  before installing it.
+- Once these misses are published, this corpus is no longer held
+  out either. Any future fix must be justified by the category
+  sources, measured on a third fresh corpus, and reported the
+  same way: blind number first, as measured.
