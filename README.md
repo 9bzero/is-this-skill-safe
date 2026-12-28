@@ -418,3 +418,16 @@ privately as described in [SECURITY.md](SECURITY.md).
 ## License
 
 MIT
+
+## Maintainer notes
+
+I keep this tool deliberately boring: zero dependencies, no network in a
+local scan, and every verdict tied to a file and line you can open yourself.
+The trade-off is real. Pattern and intent checks miss paraphrases a human
+reviewer would catch, and the blind-sample numbers above show exactly how
+often. I would rather publish that miss rate than round it away.
+
+Changes land in small batches, a few days apart, and a rule only ships with
+a test and a benchmark run behind it. If a finding looks wrong on your
+skill, open an issue with the smallest example that reproduces it — a false
+positive I can reproduce is the fastest way this tool gets better.
