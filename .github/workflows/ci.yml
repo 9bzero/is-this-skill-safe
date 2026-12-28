@@ -52,4 +52,4 @@ jobs:
           format: sarif
           output: results.sarif
       - name: SARIF output is valid JSON with runs
-        run: node -e "const r=require('./results.sarif'); if(!Array.isArray(r.runs)) process.exit(1)"
+        run: node -e "const r=JSON.parse(require('fs').readFileSync('./results.sarif','utf8')); if(!Array.isArray(r.runs)) process.exit(1)"
