@@ -1,5 +1,6 @@
 "use strict";
-// Is This Skill Safe — VS Code extension (local, unpublished).
+// Is This Skill Safe — VS Code extension (prepared for the Marketplace,
+// not published yet; see docs/DISTRIBUTION.md).
 // Runs the is-this-skill-safe CLI on SKILL.md / instruction files and
 // surfaces findings as editor diagnostics. Everything runs locally:
 // either a local checkout (isThisSkillSafe.cliPath) or `npx`.
@@ -26,7 +27,9 @@ function cliInvocation(target) {
     .get("cliPath");
   const args = ["scan", target, "--format", "json", "--fail-on", "never"];
   if (configured) return { command: process.execPath, args: [configured, ...args] };
-  return { command: "npx", args: ["--yes", "is-this-skill-safe", ...args] };
+  // execFile cannot launch the npx shell shim on Windows; use npx.cmd.
+  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+  return { command: npx, args: ["--yes", "is-this-skill-safe", ...args] };
 }
 
 function runScan(target) {
