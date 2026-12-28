@@ -56,3 +56,12 @@ the listing itself is a human step:
 
 Installing the skill only teaches an agent to run this scanner; it does
 not grant the scanner any permissions, and the scan itself stays local.
+
+## GitHub Action and editor extension
+
+The repository root is a composite GitHub Action (`action.yml`); CI runs it
+against `examples/safe` (including SARIF output) on every push, so the
+action is exercised, not just shipped. A VS Code extension in
+`editors/vscode/` runs the CLI locally and surfaces findings as diagnostics.
+It is **not published to the VS Code Marketplace yet**; run it from source
+with F5, or package a `.vsix` with `npx @vscode/vsce package`.

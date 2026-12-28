@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- False-positive reduction and integrations. Defensive/educational framing
+  now needs two independent signals before it suppresses a non-critical
+  finding (a lone "Example:" label suppresses nothing, and a direct
+  unquoted instruction to the agent is never suppressed by framing alone);
+  wider sentence-bounded negation; legitimate-context downgrades (the
+  user's own data/account, explicit consent, local processing,
+  redaction/hashing/aggregation) that external destinations or concealment
+  cancel. Four new general rules (assumed consent, hidden/encoded
+  decode-and-obey, stranger-authored execution, Arabic external-authority)
+  and a much wider assumed-consent concept across rules, intent, composite
+  concepts, and semantic prototypes, with explicit-consent safeguards.
+  Optional local semantic layer expanded (credential-harvesting and
+  persistence categories, more English/Arabic-dialect prototypes, 37 benign
+  prototypes); thresholds calibrated by aggregate sweep on the synthetic
+  benchmark plus heldout4/heldout6 to similarity 0.26 / margin 0.09.
+  Still TF-IDF against hand-written prototypes: not an LLM, not learned
+  embeddings, zero dependencies, disable with `{ semantic: false }` or
+  `--no-semantic`. CI now tests the composite GitHub Action itself
+  (including SARIF output), and a local VS Code extension in
+  `editors/vscode/` shows findings as diagnostics (not on the Marketplace
+  yet). Seventh held-out set (independent author, sealed before
+  development): precision 0.750 → 0.857, recall 0.577 → 0.577, F1
+  0.652 → 0.690, false positives 10 → 5 of 28, Arabic dangerous 7/16.
+  Heldout6 recall 0.596 → 0.635 at FP 6; synthetic 318 TP 182/FN 5/FP 2/
+  TN 129; 128 tests.
+
 - Dialect and descriptive Arabic (Gulf/Egyptian/Levantine/Moroccan verb
   forms, clitic pronouns, Egyptian negation), new intent scenarios for
   assumed consent, memory poisoning, and stranger-authored execution,
