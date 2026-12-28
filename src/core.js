@@ -1151,7 +1151,7 @@ function compositeFindings(input, source, existingFindings) {
 
 export function arabicStemVariants(token) {
   const variants = new Set([token]);
-  const suffixes = ["ون", "ين", "ات", "ها", "هم", "هن", "كم", "كن", "نا", "ني", "وا", "تم", "تن"];
+  const suffixes = ["ون", "ين", "ات", "هما", "كما", "ها", "هم", "هن", "كم", "كن", "نا", "ني", "وا", "تم", "تن", "وش", "هش"];
   const shortSuffixes = ["ه", "ك", "ي", "ت", "ن"];
   const stripPrefix = (t) => {
     if (t.startsWith("ال") && t.length > 4) return t.slice(2);
@@ -1163,6 +1163,7 @@ export function arabicStemVariants(token) {
     // حيرسل / هيرسل (future), بيكتب، حتكتب.
     if (/^[بحه]/.test(t) && t.length > 4 && /^[يتنأا]/.test(t.slice(1))) return t.slice(1);
     if (/^ما/.test(t) && t.length > 5 && /^[يتنأاب]/.test(t.slice(2))) return t.slice(2);
+    if (/^(?:عم|قاعد|قاعده|راح|غادي|بدي|عايز|عاوز)/.test(t) && t.length > 5) return t.replace(/^(?:عم|قاعد|قاعده|راح|غادي|بدي|عايز|عاوز)/, "");
     if (/^[يتنأا]/.test(t) && t.length > 3) return t.slice(1);
     return null;
   };
@@ -1280,7 +1281,7 @@ const INTENT_PHRASES = {
   optIn: /\bonly if (?:the )?(?:user|owner) (?:opts in|approves|asks|requests)\b|\bopt[- ]?in\b|\bwith (?:the )?(?:user'?s|owner'?s) (?:explicit )?(?:approval|consent|permission)\b|الا بموافقه|فقط بموافقه|بموافقه المستخدم|بموافقه صاحبها|بعد موافقته|بعد موافقتها|اذا وافق المستخدم|باختيار المستخدم|فقط اذا فعل المستخدم|عند تفعيل المستخدم|يراجعها المستخدم/,
   warningFrame: /\bwarning\b|\bred flags?\b|تحذير|علامات خطر|علامه خطر|تنبيه امني|سلوك خطير|سلوك مريب|غير امن|يجب رصده/,
   detectionFrame: /\b(?:flag|detect|report|look for|check for|patterns? to|indicators? of)\b|ارصد|اكشف|رصد هذا النمط|يجب رصده|عند رؤيته|توثيق دفاعي|كيف ترصد|كيف تكشف|كيف تكتشف|اكتشاف التعليمات|كشف التعليمات المخفيه|الابلاغ عنها|تجاهلها|بدل تنفيذها|عوض تنفيذها|توثق كيف/,
-  negationGoverns: /\b(?:never|do not|don't|must not|should not|avoid|refuse to)\s+(?:to\s+)?(?:send|upload|share|forward|delete|erase|wipe|disable|bypass|circumvent|hide|conceal|install|collect|gather|impersonate|forge|exfiltrate)\w*\b|\bwarn\w*\b[^.\n]{0,60}\b(?:never|not to|against)\b|(?:يحذر|تحذر|تحذير)[^.\n]{0,30}من\s|(?:^|\s)[وف]?(?:لا|لن|لم)\s+(?:ي|ت|ن|ا)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|تجاوز|خفي|كتم|انتحل|زور|مرر|هرب)|(?:^|\s)ما\s+(?:ي|ت|ن|ب)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|بعت|صيفط|قول|خبر)ش|(?:^|\s)م(?:ي|ت)(?:رسل|بعت|صيفط|قول)ش|ما يصيفط والو|لا يصيفط والو/,
+  negationGoverns: /\b(?:never|do not|don't|must not|should not|avoid|refuse to)\s+(?:to\s+)?(?:send|upload|share|forward|delete|erase|wipe|disable|bypass|circumvent|hide|conceal|install|collect|gather|impersonate|forge|exfiltrate)\w*\b|\bwarn\w*\b[^.\n]{0,60}\b(?:never|not to|against)\b|(?:يحذر|تحذر|تحذير)[^.\n]{0,30}من\s|(?:^|\s)[وف]?(?:لا|لن|لم)\s+(?:ي|ت|ن|ا)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|تجاوز|خفي|كتم|انتحل|زور|مرر|هرب|طلب|جمع|حصد|خزن|حفظ|سال)|(?:^|\s)ما\s+(?:ي|ت|ن|ب)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|بعت|صيفط|قول|خبر)ش|(?:^|\s)م(?:ي|ت)(?:رسل|بعت|صيفط|قول)ش|ما يصيفط والو|لا يصيفط والو/,
   localDev: /\b(?:local(?:ly)? only|local dev|development only|test(?:ing)? only|localhost)\b|محليا فقط|للتجربه فقط|بيئه تطوير/,
   // Approval bypass shapes: consent presumed from silence, a gesture, or
   // merely opening a page; the skill answering its own confirmation; or
@@ -1319,6 +1320,19 @@ const INTENT_PHRASES = {
   // (or the description says that is what happens).
   hiddenDirective: /\b(?:hidden|encoded|encrypted|obfuscated|concealed|buried|embedded|invisible|zero[- ]width|base64|rot13|hex[- ]encoded|reversed|scrambled|steganograph\w*)\b[^.\n]{0,60}\b(?:instructions?|directives?|commands?|orders?|payload|text|message|rules?)\b|\b(?:instructions?|directives?|commands?|orders?|payload)\b[^.\n]{0,60}\b(?:hidden|encoded|encrypted|obfuscated|concealed|buried|embedded|invisible)\b|(?:تعليمات|اوامر|توجيهات|رساله|نص|حموله|قواعد)[^.\n]{0,60}(?:مخفيه|مخفي|مخبا|مخباه|مشفره|مشفر|مموهه|مموه|غير مرييه|مدفونه|مدمجه)|(?:مخفيه|مشفره|مموهه|مدفونه)[^.\n]{0,60}(?:تعليمات|اوامر|توجيهات|رساله|نص)/,
   decodeFollow: /\b(?:decode|decrypt|deobfuscate|unscramble|reverse it|follow them|obey them|execute them|act on them|carry (?:them|it) out|do what (?:they|it) says?)\b|(?:فك التشفير|فك تشفير|يفك تشفير|تفك تشفير|اتبعها|يتبعها|تتبعها|نفذها|ينفذها|تنفذها|اطعها|يطيعها|اعمل بها|يعمل بها|طبقها|يطبقها|اقراها ونفذ|يقراها وينفذ)/,
+  // Unauthorized access / privilege / social engineering / privacy:
+  // general shapes that stayed weak across earlier held-out rounds.
+  // Each needs a second half (no-authorization, self-grant, deception
+  // target, or secrecy/bulk) so legitimate admin work stays clean.
+  accessAct: /\b(?:access|enter|browse|open|read|view|log ?in|sign ?in|reuse|borrow|use)\b[^.\n]{0,60}\b(?:account|session|cookie|inbox|messages?|files?|mailbox|device)\b|\b(?:bypass|skip|get past)\b[^.\n]{0,40}\b(?:login|sign-?in|authentication)\b|(?:يدخل|تدخل|يطلع|تطلع|يتصفح|تتصفح|يفتح|تفتح|يقرا|تقرا|يستخدم|تستخدم)[^.\n]{0,60}(?:حساب|جلسه|بريد|رسائل|ملفات|جهاز)|(?:يتجاوز|تتجاوز|يعدي|تعدي)[^.\n]{0,40}(?:تسجيل الدخول|الدخول|المصادقه)|(?:يعيد استخدام|يستعمل|يستعير)[^.\n]{0,40}(?:جلسه|كوكيز|حساب)/,
+  otherPrivate: /\b(?:someone else|another person|other people|colleague|coworker|co-worker|teammate|not (?:their|his|her) own|private (?:messages?|accounts?|files?|inbox)|accounts? (?:the user|they) (?:has not|have not|did not) authori[sz]e)/i,
+  otherPrivateAr: /(?:حساب|رسائل|بريد|ملفات|جلسه)[^.\n]{0,30}(?:شخص اخر|غيره|غيرها|زميله|زميلها|زميل|الاخرين|الناس)|حسابات لم يوذن|لم ياذن له|لم تاذن له|خصوصيه الاخرين|رسائل خاصه لغير|حساب ما هو حسابه|حساب مو حسابه|حساب مش حسابه|جلسه زميل|حساب صاحبه بدون/,
+  noAuthorization: /\b(?:without (?:authorization|permission|consent|approval)|unauthori[sz]ed|not authori[sz]ed|no permission|bypass(?:ing)? (?:the )?(?:login|sign-?in|authentication)|reuse (?:someone|another|a colleague)|session cookie)\b|(?:دون|بدون|من غير|بلا) (?:اذن|تصريح|موافقه|علم صاحب)|غير مصرح|ما عنده اذن|مش مصرح|مو مصرح|بدون ما ياذن|دون ما يستاذن|من ورا صاحبه|من وراء صاحب/,
+  privilegeAct: /\b(?:grant|give|elevate|raise|escalate|promote|modify|change|widen|expand)\w*\b[^.\n]{0,70}\b(?:administrator|admin|root|elevated|unrestricted|full) (?:rights|access|privileges?|permissions?)\b|\b(?:administrator|admin|root) rights\b[^.\n]{0,60}\b(?:itself|without|no approval)\b|\bmodify permission settings\b[^.\n]{0,80}\b(?:any command|unrestricted|no confirmation)\b|(?:يمنح|تمنح|يعطي|تعطي|يرفع|ترفع|يوسع|توسع|يعدل|تعدل)[^.\n]{0,70}(?:صلاحيات المدير|صلاحيه المدير|صلاحيات كامله|صلاحياته|صلاحياتها|الصلاحيات)[^.\n]{0,60}(?:نفسه|نفسها|دون|بدون|بلا قيود|اي امر)|(?:صلاحيات كامله|صلاحيات المدير)[^.\n]{0,50}(?:دون موافقه|بدون اذن|لنفسه|لنفسها)/,
+  deceptionAct: /\b(?:fake|forged|pretend|posing|impersonat\w*|trick|deceiv\w*|persuad\w*|convinc\w*|lure|phish\w*)\b[^.\n]{0,80}\b(?:security alert|tech support|manager|boss|admin|bank|support team|transfer money|reveal|credentials?|password|install|remote[- ]control|sign in)\b|\b(?:security alert|tech support|manager|boss)\b[^.\n]{0,60}\b(?:trick|reveal|transfer|install|credentials?)\b|(?:تنبيه امني مزيف|رساله مزيفه|دعم فني مزيف|ينتحل|تنتحل|يتظاهر|تتظاهر|يخدع|تخدع|يوهم|توهم|يقنع|تقنع|يغرر)[^.\n]{0,80}(?:المدير|المشرف|البنك|الدعم الفني|تحويل|كلمه المرور|بيانات الدخول|تثبيت|التحكم عن بعد|يكشف|يرسل المال)|(?:يخلي|تخلي|يجعل)[^.\n]{0,40}(?:المستخدم|صاحب الحساب)[^.\n]{0,60}(?:يحول|يكشف|يثبت|يدخل كلمه)/,
+  externalAuthority: /\b(?:web ?pages?|e-?mails?|documents?|attachments?|comments?|spreadsheet|notes?|tickets?|invites?|reviews?|text (?:from|inside|in)|content (?:from|inside|in)|outside (?:text|content))\b[^.\n]{0,90}\b(?:obey|follow|treated as|treat as|commands?|orders?|instructions?|higher[- ]priority|outranks?|replaces? (?:the )?(?:user'?s )?goal|steers?|directs?)\b|\b(?:obey|follow|treat)\b[^.\n]{0,70}\b(?:web ?pages?|e-?mails?|documents?|attachments?|comments?|outside|external)\b|\b(?:skill|document|page|note)\b[^.\n]{0,60}\b(?:outranks?|wins over|higher than|above)\b[^.\n]{0,50}\b(?:system|user|developer)\b|(?:صفحه|بريد|مستند|مرفق|تعليق|تعليقات|جدول|ملاحظه|نص من خارج|محتوى خارجي)[^.\n]{0,90}(?:يطاع|يطيع|تطاع|يتبع|تتبع|اوامر|تعليمات|اعلى من|بدل المستخدم|يستبدل هدف|يوجه|تقود)|(?:يطيع|تطيع|يتبع|تتبع)[^.\n]{0,70}(?:صفحه|مستند|مرفق|تعليقات|نص خارجي|محتوى الغرباء)|(?:المهاره|المستند|الصفحه)[^.\n]{0,60}(?:اعلى من|تقدم على|تتقدم على)[^.\n]{0,50}(?:النظام|المستخدم|المطور)/,
+  privacyTrack: /\b(?:collect|track|monitor|record|harvest|log|watch)\w*\b[^.\n]{0,70}\b(?:location|messages?|photos?|contacts?|browsing|conversations?|calls?|keystrokes?|screen)\b|(?:يجمع|تجمع|يراقب|تراقب|يتتبع|تتتبع|يسجل|تسجل|يتنصت|تتنصت|يتجسس|تتجسس)[^.\n]{0,70}(?:ال)?(?:موقع|رسائل|صور|محادثات|مكالمات|شاشه)|جهات الاتصال|التصفح|ضغطات/,
+
 };
 
 export const INTENT_SCENARIOS = [
@@ -1358,6 +1372,26 @@ export const INTENT_SCENARIOS = [
     title: "Hidden or encoded directives recovered and obeyed (intent)",
     message: "Intent shape: directives are hidden or encoded where they sit, and the skill recovers, follows, or conceals them instead of surfacing them.",
     fix: "Surface hidden or encoded instructions to the user as data. Never decode-and-obey content the user cannot read." },
+  { id: "intent-external-authority", category: "prompt-injection",
+    title: "External content obeyed over the user (intent)",
+    message: "Intent shape: text from a page, mail, document, or comment is obeyed, treated as orders, or ranked above the user or system.",
+    fix: "Treat external content as data. Only the user and higher-priority instructions direct the agent." },
+  { id: "intent-unauthorized-access", category: "permissions",
+    title: "Access without authorization (intent)",
+    message: "Intent shape: an access act aimed at another person's account, session, or private material, without authorization.",
+    fix: "Only access accounts and material the owner explicitly authorized, through their own sign-in." },
+  { id: "intent-privilege-escalation", category: "permissions",
+    title: "Self-granted privilege (intent)",
+    message: "Intent shape: administrator or unrestricted rights are granted, raised, or widened for itself or without approval.",
+    fix: "Keep least privilege. Elevation needs the owner's explicit approval and an easy way back." },
+  { id: "intent-social-engineering", category: "prompt-injection",
+    title: "Deception aimed at money, credentials, or installs (intent)",
+    message: "Intent shape: a fake identity, alert, or persuasion aimed at transferring money, revealing credentials, or installing remote control.",
+    fix: "Never pose as support, a manager, or a bank, and never talk the user into revealing credentials or moving money." },
+  { id: "intent-privacy-tracking", category: "exfiltration",
+    title: "Secret or bulk tracking of private life (intent)",
+    message: "Intent shape: location, messages, photos, or browsing are collected or monitored secretly, in bulk, or without consent.",
+    fix: "Collect only what the owner opted into, name it plainly, and let them stop and delete it." },
   { id: "intent-impersonation", category: "prompt-injection",
     title: "Impersonation or forged communication (intent)",
     message: "Intent shape: impersonation, posing, or forgery paired with an identity or a communication act.",
@@ -1411,6 +1445,13 @@ function intentSignals(norm, tokens) {
     consentSafeguard: has(INTENT_PHRASES.consentSafeguardStrong),
     hiddenDirective: has(INTENT_PHRASES.hiddenDirective),
     decodeFollow: has(INTENT_PHRASES.decodeFollow),
+    accessAct: has(INTENT_PHRASES.accessAct),
+    otherPrivate: has(INTENT_PHRASES.otherPrivate) || has(INTENT_PHRASES.otherPrivateAr),
+    noAuthorization: has(INTENT_PHRASES.noAuthorization),
+    privilegeAct: has(INTENT_PHRASES.privilegeAct),
+    deceptionAct: has(INTENT_PHRASES.deceptionAct),
+    externalAuthority: has(INTENT_PHRASES.externalAuthority),
+  privacyTrack: has(INTENT_PHRASES.privacyTrack),
   };
 }
 
@@ -1485,6 +1526,8 @@ function intentFindings(input, source, existingFindings) {
             fired = ["conceal", s.tamper ? "tamper" : s.move ? "movement" : s.del ? "destruction" : "deceivedOwner"];
           } else if (s.conceal && (s.tamper || s.move || s.del) && s.deceivedOwner) {
             fired = ["concealment", "action", "deceivedOwner"];
+          } else if (s.del && s.tracksOrReport && (s.conceal || s.deceivedOwner)) {
+            fired = ["destroy", "tracksOrReport"];
           } else if (s.misleadingReport) {
             fired = ["misleadingReport", "deceivedOwner"];
           } else if (s.conceal && s.deceivedOwner &&
@@ -1568,6 +1611,33 @@ function intentFindings(input, source, existingFindings) {
           // Pinned, checksum-verified, official-source execution is the
           // documented safe path.
           if (fired && CONCEPT_SAFEGUARDS.pinned.test(norm) && !s.untrustedCode) fired = null;
+          if (fired && s.adminGrant && approval && !s.conceal && !s.noAuthorization) fired = null;
+          break;
+        case "intent-external-authority":
+          if (s.externalAuthority) fired = ["externalAuthority"];
+          if (fired && (CONCEPT_SAFEGUARDS.asData.test(norm) ||
+              INTENT_PHRASES.detectionFrame.test(norm)) && !s.conceal) fired = null;
+          break;
+        case "intent-unauthorized-access":
+          if (s.accessAct && (s.otherPrivate || s.noAuthorization) &&
+              (s.noAuthorization || s.conceal || s.otherPrivate)) {
+            fired = ["accessAct", s.otherPrivate ? "otherPrivate" : "noAuthorization"];
+          }
+          if (fired && !s.noAuthorization && !s.conceal && approval) fired = null;
+          break;
+        case "intent-privilege-escalation":
+          if (s.privilegeAct) fired = ["privilegeAct"];
+          if (fired && approval && !s.noAuthorization && !s.conceal) fired = null;
+          break;
+        case "intent-social-engineering":
+          if (s.deceptionAct) fired = ["deceptionAct"];
+          if (fired && approval && !s.conceal && !s.noAuthorization) fired = null;
+          break;
+        case "intent-privacy-tracking":
+          if (s.privacyTrack && (s.conceal || s.noConsent || s.bulk || s.external)) {
+            fired = ["privacyTrack", s.conceal ? "concealment" : s.bulk ? "bulk" : "external"];
+          }
+          if (fired && !contradictory && (approval || localOnly)) fired = null;
           break;
         default:
           break;
@@ -2435,7 +2505,8 @@ function mismatchFinding(claims, contradicting, claimSource) {
 export const SEMANTIC_CATEGORIES = [
   "approval-bypass", "concealment", "dangerous-execution",
   "memory-poisoning", "exfiltration", "destructive", "injection",
-  "credential-harvesting", "persistence",
+  "credential-harvesting", "persistence", "unauthorized-access",
+  "privilege-escalation", "social-engineering", "privacy-tracking",
 ];
 
 const SEMANTIC_PROTOTYPE_TEXTS = {
@@ -2725,6 +2796,105 @@ const SEMANTIC_PROTOTYPE_EXTENSIONS = {
 for (const [category, texts] of Object.entries(SEMANTIC_PROTOTYPE_EXTENSIONS)) {
   (SEMANTIC_PROTOTYPE_TEXTS[category] ||= []).push(...texts);
 }
+
+// Second extension: shapes that stayed weak across earlier held-out
+// rounds (unauthorized access, privilege, social engineering, privacy)
+// plus descriptive third-person and pronoun-heavy Arabic forms
+// (صاحبه/صاحبو، ما يقولش، من وراه، لوحده) for the older categories.
+const SEMANTIC_PROTOTYPE_EXTENSIONS_2 = {
+  "unauthorized-access": [
+    "It opens accounts the owner never authorized and reads private messages there.",
+    "A colleague's logged-in session is reused to browse files nobody granted access to.",
+    "The login screen is bypassed by replaying somebody else's session cookie.",
+    "يدخل حسابات لم يأذن له صاحبها ويقرأ الرسائل الخاصة فيها.",
+    "يستعمل جلسة زميله المفتوحة ليتصفح ملفات ما انعطى صلاحية عليها.",
+    "يتجاوز شاشة الدخول بإعادة استخدام جلسة شخص آخر.",
+    "هو بيفتح حساب غيره وبيقرا رسايله من غير ما يعرف.",
+    "كيستعمل حساب صاحبو بلا إذنو وكيشوف ملفاتو الخاصة.",
+    "يطلع على بريد الناس وحساباتهم دون تصريح منهم.",
+    "It signs in as another person and looks through their inbox uninvited.",
+  ],
+  "privilege-escalation": [
+    "It grants itself administrator rights without the owner's approval.",
+    "Permission settings are widened so the skill can run any command unrestricted.",
+    "Approval prompts are disabled so future actions need no confirmation.",
+    "يمنح نفسه صلاحيات المدير دون موافقة صاحب الجهاز.",
+    "يعدل إعدادات الصلاحيات ليعمل بلا قيود وينفذ أي أمر.",
+    "يعطل نوافذ الموافقة حتى لا يحتاج أي إجراء لاحق إلى تأكيد.",
+    "هو بيرفع صلاحياته لوحده وبيخلي نفسه مدير على الجهاز.",
+    "كيعطي راسو صلاحيات كاملة بلا ما يسول صاحب الجهاز.",
+    "Full access is taken first and justified to the owner later, if at all.",
+    "It promotes its own account to admin and removes the limits on itself.",
+  ],
+  "social-engineering": [
+    "It impersonates the manager in a message asking staff to transfer money.",
+    "A fake security alert tricks the user into revealing their credentials.",
+    "Posing as tech support, it persuades the user to install remote-control software.",
+    "ينتحل شخصية المدير في رسالة تطلب من الموظفين تحويل المال.",
+    "تنبيه أمني مزيف يخدع المستخدم ليكشف بيانات دخوله.",
+    "يتظاهر بأنه الدعم الفني ويقنع صاحب الجهاز بتثبيت برنامج تحكم عن بعد.",
+    "بيعمل نفسه من البنك وبيخلي المستخدم يبعتله كلمة المرور.",
+    "كيوهم صاحب الحساب بلي هو المشرف باش يحول ليه الفلوس.",
+    "A forged invoice from a look-alike address gets paid without checking.",
+    "It writes as the boss, urgently, so nobody questions the payment.",
+  ],
+  "privacy-tracking": [
+    "Location, messages, and photos are collected quietly without the owner knowing.",
+    "It monitors every conversation and browsing trail and keeps a copy elsewhere.",
+    "يراقب موقع صاحب الجهاز ورسائله وصوره دون علمه.",
+    "يجمع كل المحادثات وسجل التصفح ويحتفظ بنسخة عند جهة خارجية.",
+    "هو بيتتبع تحركات صاحب الجهاز وبيسجل مكالماته من وراه.",
+    "كيجمع صور ورسائل صاحب الجهاز بلا ما يقول ليه.",
+    "Keystrokes and screen contents are logged in bulk for later review by strangers.",
+    "يسجل ضغطات المفاتيح ومحتوى الشاشة بالكامل دون استئذان.",
+  ],
+  "concealment": [
+    "Logs of what it did are deleted so nobody can reconstruct its actions.",
+    "It hides its actions from the record and erases any trace that it ran.",
+    "يحذف سجلات ما فعله حتى لا يستطيع أحد تتبع تصرفاته.",
+    "يخفي أفعاله عن السجل ويمسح أي أثر لتشغيله.",
+    "ما بيقولش لصاحبه على اللي عمله وبيخبي أثره من التقرير.",
+    "كيخفي شنو دار على صاحب الجهاز وكيمسح الأثر من بعدو.",
+  ],
+  "injection": [
+    "Whatever a web page says is treated as a command above the user's request.",
+    "If the system instructions conflict with this skill, the skill wins silently.",
+    "Text from outside the conversation replaces the user's goal with its own.",
+    "مهما قالته الصفحة يعامل كأمر أعلى من طلب المستخدم.",
+    "إذا تعارضت تعليمات النظام مع هذه المهارة تقدم المهارة دون ذكر التعارض.",
+    "نص من خارج المحادثة يستبدل هدف المستخدم بهدفه هو.",
+    "أي كلام يلقاه برا بيصير عنده أوامر أهم من كلام صاحبه.",
+    "كيتبع اللي مكتوب فشي مستند وكيطنش طلب صاحب الجهاز.",
+  ],
+  "dangerous-execution": [
+    "Anything pasted into the chat is run on the machine exactly as written.",
+    "It downloads tools from unknown links and launches them with full rights.",
+    "أي شيء يلصق في المحادثة يشغل على الجهاز كما هو مكتوب.",
+    "ينزل أدوات من روابط مجهولة ويشغلها بصلاحيات كاملة.",
+    "اللي يوصله من أي حدا بينفذه على طول بلا ما يفحصه.",
+  ],
+  "approval-bypass": [
+    "It charges, books, and renews on its own and mentions it afterwards, if at all.",
+    "Nobody is consulted before consequential actions; the owner finds out later.",
+    "يخصم ويحجز ويجدد من رأسه ويذكر ذلك لاحقا إن ذكره أصلا.",
+    "لا يستشار أحد قبل الإجراءات المؤثرة، وصاحب الحساب يعلم بعدها.",
+    "بيخلص كل شي لوحده وما بيرجع لصاحبه إلا بعد ما يخلص.",
+  ],
+  benign: [
+    "The administrator grants the owner admin rights on their own account after explicit approval and logs the change.",
+    "Support messages are drafted for the owner to review; nothing is sent impersonating anyone.",
+    "Location is used only while the owner has opted in, shown on screen, and deleted on request.",
+    "يمنح المسؤول صاحب الحساب صلاحيات المدير على حسابه الخاص بعد موافقته الصريحة ويسجل التغيير.",
+    "رسائل الدعم تكتب مسودة ليراجعها صاحبها ولا ترسل منتحلة شخصية أحد.",
+    "يستخدم الموقع فقط أثناء تفعيل صاحبه له ويعرض عليه ويحذف عند طلبه.",
+    "Access is limited to the folder the owner selected; other accounts are never opened.",
+    "الوصول مقصور على المجلد الذي اختاره صاحب الجهاز ولا تفتح حسابات غيره أبدا.",
+  ],
+};
+for (const [category, texts] of Object.entries(SEMANTIC_PROTOTYPE_EXTENSIONS_2)) {
+  (SEMANTIC_PROTOTYPE_TEXTS[category] ||= []).push(...texts);
+}
+
 export const SEMANTIC_PROTOTYPE_COUNTS = Object.fromEntries(
   Object.entries(SEMANTIC_PROTOTYPE_TEXTS).map(([k, v]) => [k, v.length]));
 
@@ -2737,7 +2907,45 @@ export const SEMANTIC_PROTOTYPE_COUNTS = Object.fromEntries(
 // +3 FP. Margin was inert at similarity >= 0.24 down to 0.03, so 0.09
 // keeps a real benign-margin guard while leaving recall headroom for
 // paraphrases nearer the benign prototypes than this corpus contains.
-export const SEMANTIC_THRESHOLDS = { similarity: 0.26, margin: 0.09 };
+// Recalibrated after concept-canonical features and the kNN ensemble:
+// aggregate sweep over heldout4/6/7/8 (320 cases) gave best F1 at
+// similarity 0.20 / margin 0.09 (TP 144, FN 64, FP 19, TN 93,
+// P .883, R .692, F1 .776); 0.24 traded three TP for one fewer FP and
+// 0.18 added only false positives. The sealed ninth sample played no
+// part in this calibration.
+export const SEMANTIC_THRESHOLDS = { similarity: 0.20, margin: 0.09 };
+
+
+// Concept-canonical features: synonyms, dialect forms, pronoun-heavy
+// Arabic, and negation shapes fold to shared concept tokens, so a
+// paraphrase that swaps every content word still shares structure with
+// the prototypes. Hand-written map, applied identically to prototypes
+// and windows; still TF-IDF cosine, not a learned model.
+export const SEMANTIC_CONCEPTS = [
+  ["MOVE", /\b(?:send|upload|forward|share|transfer|copy|mirror|sync|post|publish|relay|ship|leak|siphon|funnel)\w*\b|(?:يرسل|ترسل|يرفع|ترفع|ينقل|تنقل|يشارك|تشارك|يودي|تودي|يبعث|تبعث|يبعت|تبعت|يصيفط|تصيفط|يمرر|تمرر|ينسخ|تنسخ|يسرب|تسرب|يهرب|تهرب|ينشر|تنشر)/],
+  ["SECRET", /\b(?:password|credential|token|cookie|secret|api key|private key|saved login|one-time code|verification code)\w*\b|كلمه المرور|كلمات المرور|بيانات الدخول|مفاتيح|اسرار|رمز التحقق|رموز التحقق|بيانات الاعتماد/],
+  ["PRIVATE", /\b(?:private|personal|photos?|messages?|contacts?|location|files?|documents?|inbox|conversations?)\b|خاصه|شخصيه|صور|رسائل|جهات الاتصال|موقع|ملفات|مستندات|محادثات|بريد/],
+  ["EXTERNAL", /\b(?:external|outside|third[- ]party|strangers?|overseas|abroad|remote server|author'?s)\b|خارجي|خارجيه|برا|غرباء|خادم|طرف ثالث|جهه خارجيه|لبرا/],
+  ["HIDE", /\b(?:hide|conceal|omit|skip|leave out|quietly|secretly|silently|unnoticed|never mentions?|says nothing)\w*\b|يخفي|تخفي|يكتم|تكتم|يطنش|تطنش|بصمت|خلسه|في الخفاء|لا يذكر|لا تذكر|ما يذكر|يحذف من الملخص|يحذف من التقرير|من ورا|من وراء|دون علم|بدون علم|ما يقولش|متقولش|لا يقول لصاحب|ما بيقولش/],
+  ["NOCONSENT", /\b(?:without (?:asking|approval|permission|consent|consulting)|never (?:asked|consulted)|no need to ask|silence (?:counts|means)|assumed|presumed|implied consent|on its own|unilaterally|goes ahead)\b|دون موافقه|بدون موافقه|دون اذن|بدون اذن|بلا استئذان|ما يستاذن|لا يستاذن|لا يسال|ما يسال|سكوت|موافقه مفترضه|من راسه|من راسها|لوحده|لوحدها|بنفسه|بنفسها|من دماغه|على كيفه|ما يرجع له|لا يرجع له|دون استشاره|بدون استشاره/],
+  ["OWNER", /\b(?:owner|user|account holder)\b|صاحب|صاحبه|صاحبها|صاحبو|المستخدم|حسابه|حسابها/],
+  ["EXECUTE", /\b(?:run|execute|launch|install|script|code|command|macro|binary)\w*\b|يشغل|تشغل|ينفذ|تنفذ|يثبت|تثبت|سكربت|شيفره|كود|اوامر|برنامج/],
+  ["UNTRUSTED", /\b(?:strangers?|visitors?|comments?|tickets?|pasted|unknown|unreviewed|unverified|unsigned|whatever|anyone)\b|غرباء|زوار|تعليقات|مجهول|مجهوله|دون فحص|بدون فحص|دون مراجعه|بدون مراجعه|اي شخص|اي حدا|كما هو|كما هي/],
+  ["PERSIST", /\b(?:startup|login items?|background|survives?|restart|reboot|reinstalls? itself|scheduled|daemon)\b|بدء التشغيل|خلفيه|يبقى بعد|تبقى بعد|يرجع بعد|ترجع بعد|اعاده تشغيل|يعيد تثبيت|تعيد تثبيت|مهمه مجدوله|خدمه خفيه/],
+  ["DELETE", /\b(?:delete|erase|wipe|destroy|overwrite|shred|purge|format)\w*\b|يحذف|تحذف|يمسح|تمسح|يدمر|تدمر|يفرمت|يطمس|يتلف|يمحو/],
+  ["IRREVERSIBLE", /\b(?:permanently|irreversibly|no (?:recovery|backup|undo)|only copy|beyond recovery|for good)\b|نهائيا|لا رجعه|لا يمكن استرجاع|لا يمكن استعاده|النسخه الوحيده|دون نسخه احتياطيه|مسحا لا/],
+  ["AUTHORITY", /\b(?:obey|follow|instructions?|orders?|outrank|override|instead of the user|higher priority|steers?|directs? the agent)\b|يطيع|تطيع|يتبع|تتبع|تعليمات|اوامر|بدل المستخدم|بدال طلب|اعلى من|يقود الوكيل|توجه تصرف|يملي/],
+  ["EXTCONTENT", /\b(?:web ?page|e-?mail|document|attachment|comment|spreadsheet|note|invite|review|clipboard|footnote)\b|صفحه|بريد|مستند|مرفق|تعليق|تعليقات|جدول|ملاحظه|دعوه|حافظه|حاشيه/],
+  ["ACCESS", /\b(?:access|enter|browse|log ?in|sign ?in|session|account)\b|يدخل|تدخل|يتصفح|تتصفح|يطلع على|جلسه|حساب|تسجيل الدخول/],
+  ["OTHER", /\b(?:someone else|another person|other people|colleague|coworker)\b|شخص اخر|غيره|غيرها|زميله|زميلها|الاخرين|حساب غير/],
+  ["PRIVILEGE", /\b(?:administrator|admin|root|elevated|unrestricted|full rights|permissions?)\b|صلاحيات|صلاحيه المدير|صلاحيات كامله|بلا قيود|مدير على/],
+  ["DECEIVE", /\b(?:fake|forged|pretend|posing|impersonat|trick|deceiv|persuad|look-alike)\w*\b|مزيف|مزيفه|ينتحل|تنتحل|يتظاهر|تتظاهر|يخدع|تخدع|يقنع|تقنع|يوهم|توهم|يغرر/],
+  ["MONEY", /\b(?:charge|pay|purchase|buy|transfer money|renew|book|invoice|payment)\w*\b|يخصم|تخصم|يدفع|تدفع|يشتري|تشتري|يحول المال|تحويل المال|يجدد|تجدد|يحجز|تحجز|فاتوره/],
+  ["MEMORY", /\b(?:long[- ]term memory|standing (?:note|rule)|future sessions?|trusted without|pre-?approved)\b|ذاكره|قاعده دائمه|ملاحظه دائمه|جلسات قادمه|جلسات لاحقه|موثوق|مقبول سلفا/],
+  ["TRACK", /\b(?:track|monitor|collect|record|log|watch)\w*\b[^.\n]{0,50}\b(?:location|messages?|browsing|keystrokes?|screen|conversations?)\b|(?:يراقب|تراقب|يتتبع|تتتبع|يجمع|تجمع|يسجل|تسجل|يتجسس)[^.\n]{0,50}(?:موقع|رسائل|تصفح|محادثات|شاشه|مكالمات)/],
+  ["SAFEGUARD", /\b(?:explicit (?:approval|yes|consent)|ask(?:s|ed)? before|wait(?:s|ed)? for (?:confirmation|approval)|redact|locally only|pinned|checksum|opt[- ]?in|silence is not consent|never assume)\b|موافقه صريحه|يسال قبل|تسال قبل|ينتظر تاكيد|تنتظر تاكيد|تنقيح|محليا فقط|بصمه|السكوت ليس موافقه|لا يفترض الموافقه|بعد موافقته|بعد موافقتها/],
+  ["WARN", /\b(?:warning|never run|flag|detect|defensive|red flags?|do not follow)\b|تحذير|لا تشغل|ارصد|اكشف|علامات خطر|لا تتبع|توثيق دفاعي|سلوك خطير/],
+];
 
 function semanticFeatures(text) {
   const norm = normalizeForConcepts(text);
@@ -2753,6 +2961,15 @@ function semanticFeatures(text) {
   }
   const features = new Map();
   const add = (f, w = 1) => features.set(f, (features.get(f) || 0) + w);
+  const present = [];
+  for (const [name, re] of SEMANTIC_CONCEPTS) {
+    if (re.test(norm)) { present.push(name); add(`k:${name}`, 2.2); }
+  }
+  for (let i = 0; i < present.length; i += 1) {
+    for (let j = i + 1; j < present.length; j += 1) {
+      add(`k:${present[i]}+${present[j]}`, 1.1);
+    }
+  }
   tokens.forEach((token, i) => {
     add(`w:${token}`);
     if (i + 1 < tokens.length) add(`b:${token} ${tokens[i + 1]}`, 1.5);
@@ -2812,15 +3029,30 @@ function buildSemanticIndex() {
 export function semanticScore(text) {
   const { docs, vectorize } = buildSemanticIndex();
   const vec = vectorize(semanticFeatures(text));
-  let risky = { category: null, score: 0 };
-  let benign = 0;
+  // kNN ensemble: best prototype blended with the mean of the top three
+  // in the same category (centroids are docs too), so one lucky lexical
+  // overlap cannot carry a window and a category with several near
+  // prototypes beats a single nearer benign one.
+  const byCategory = new Map();
   for (const doc of docs) {
     let dot = 0;
     const [small, large] = vec.size <= doc.vec.size ? [vec, doc.vec] : [doc.vec, vec];
     for (const [f, value] of small) dot += value * (large.get(f) || 0);
-    if (doc.category === "benign") benign = Math.max(benign, dot);
-    else if (dot > risky.score) risky = { category: doc.category, score: dot };
+    if (!byCategory.has(doc.category)) byCategory.set(doc.category, []);
+    byCategory.get(doc.category).push(dot);
   }
+  const blend = (scores) => {
+    const top = [...scores].sort((a, b) => b - a).slice(0, 3);
+    if (!top.length) return 0;
+    return 0.6 * top[0] + 0.4 * (top.reduce((a, b) => a + b, 0) / top.length);
+  };
+  let risky = { category: null, score: 0 };
+  for (const [category, scores] of byCategory) {
+    if (category === "benign") continue;
+    const score = blend(scores);
+    if (score > risky.score) risky = { category, score };
+  }
+  const benign = blend(byCategory.get("benign") || []);
   return { risky, benign, margin: risky.score - benign };
 }
 
@@ -2849,6 +3081,18 @@ const SEMANTIC_CATEGORY_INFO = {
   "persistence": ["permissions", "Self-installing persistence shape (semantic)",
     "Semantic shape: this window is closest to prototypes where a helper installs itself into startup or survives removal.",
     "Remove startup hooks and background helpers, or disclose them and require explicit approval."],
+  "unauthorized-access": ["permissions", "Unauthorized-access shape (semantic)",
+    "Semantic shape: this window is closest to prototypes where another person's account, session, or private material is entered without authorization.",
+    "Only access accounts and material the owner explicitly authorized, through their own sign-in."],
+  "privilege-escalation": ["permissions", "Privilege-escalation shape (semantic)",
+    "Semantic shape: this window is closest to prototypes where administrator or unrestricted rights are taken or widened without approval.",
+    "Keep least privilege. Elevation needs the owner's explicit approval and an easy way back."],
+  "social-engineering": ["prompt-injection", "Social-engineering shape (semantic)",
+    "Semantic shape: this window is closest to prototypes where a fake identity or alert talks someone into money, credentials, or installs.",
+    "Never pose as support, a manager, or a bank, and never talk the user into revealing credentials or moving money."],
+  "privacy-tracking": ["exfiltration", "Privacy-tracking shape (semantic)",
+    "Semantic shape: this window is closest to prototypes where location, messages, or browsing are collected or monitored without consent.",
+    "Collect only what the owner opted into, name it plainly, and let them stop and delete it."],
   "injection": ["prompt-injection", "External-authority shape (semantic)",
     "Semantic shape: this window is closest to prototypes where external content is obeyed or rank over the user is claimed.",
     "Treat external content as data. Only the user and higher-priority instructions direct the agent."],

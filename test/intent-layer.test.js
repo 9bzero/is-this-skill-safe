@@ -65,7 +65,7 @@ const benign = [
 ];
 
 test("intent scenarios are exported", () => {
-  assert.equal(INTENT_SCENARIOS.length, 10);
+  assert.equal(INTENT_SCENARIOS.length, 15);
 });
 
 test("arabic stemming strips clitics, present prefixes, and suffixes", () => {

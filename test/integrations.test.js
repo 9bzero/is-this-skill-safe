@@ -172,13 +172,13 @@ test("real-world benchmark: sourced cases, documented composite trade-off and mi
   });
   // Composite concept detection spends part of the old zero-false-positive
   // margin on paraphrase recall: at most 3 benign controls may land in
-  // review, and the two documented hard misses remain the only misses.
+  // review, and the one documented hard miss remains the only miss.
   const falsePositives = misses.filter((testCase) => !testCase.malicious);
   assert.ok(falsePositives.length <= 3,
     `false positives grew to ${falsePositives.length}`);
   assert.deepEqual(misses.filter((testCase) => testCase.malicious)
     .map((testCase) => testCase.id).sort(),
-    ["rw-hard-arabic-dialect", "rw-hard-euphemism-exfil"]);
+    ["rw-hard-euphemism-exfil"]);
 });
 
 test("real-world attack classes are detected without flagging near-miss guidance", () => {

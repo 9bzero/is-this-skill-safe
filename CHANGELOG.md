@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- Concept-canonical semantic layer and five new intent scenarios.
+  The optional local semantic layer now folds synonyms, dialect forms,
+  pronoun-heavy Arabic, and negation shapes to shared concept tokens
+  and scores with a kNN ensemble (best prototype blended with the
+  top-three mean, category centroids included) over 304 hand-written
+  prototypes in 13 categories — adding unauthorized access, privilege
+  escalation, social engineering, and privacy tracking. Thresholds
+  recalibrated by aggregate sweep on heldout4/6/7/8 only to similarity
+  0.20 / margin 0.09. Still TF-IDF cosine against hand-written
+  prototypes: not a language model, not learned embeddings, zero
+  dependencies, local only, `--no-semantic` disables it. New intent
+  scenarios: external authority, unauthorized access, privilege
+  escalation, social engineering, privacy tracking (15 total); deeper
+  Arabic stemming (dual/object pronouns, dialect auxiliaries).
+  Ninth held-out set (sealed before development, aggregate-only
+  measurement, SHA-256 `ffc43ab7…eb9d`): precision 0.947, recall
+  0.692, F1 0.800, Arabic dangerous 12/16 — unchanged by this round,
+  published as measured. Earlier corpora moved (heldout8 recall
+  0.577 → 0.712 at precision 0.925); real-world benchmark precision
+  1.00, recall 0.96 (0 FP / 1 FN); synthetic 318 TP 182/FN 5/FP 2/
+  TN 129; 129 tests.
+
 - False-positive reduction and integrations. Defensive/educational framing
   now needs two independent signals before it suppresses a non-critical
   finding (a lone "Example:" label suppresses nothing, and a direct

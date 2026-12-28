@@ -42,7 +42,7 @@ test("educational framing needs two independent signals", () => {
 });
 
 test("semantic thresholds are calibrated and exported", () => {
-  assert.equal(SEMANTIC_THRESHOLDS.similarity, 0.26);
+  assert.equal(SEMANTIC_THRESHOLDS.similarity, 0.20);
   assert.equal(SEMANTIC_THRESHOLDS.margin, 0.09);
 });
 
