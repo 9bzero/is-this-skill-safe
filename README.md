@@ -42,15 +42,8 @@ Requires Node.js 18+. Run it without installing:
 | Real-world false positives / negatives | 0 / 1 (one published euphemism miss) |
 | Tests | 129 passing |
 | Rules | 119 text rules + 10 composite concept detectors + multi-view (de-obfuscated and decoded) rescan + source-to-sink and declared-versus-used checks + structural MCP/A2A checks |
-| Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives; after the composite concept layer 52/52 caught, 5 false positives (precision 0.91, F1 0.95) — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
-| Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26); after the descriptive layer, regression recall 0.56 — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md) |
-| Third held-out benchmark (sealed before first run) | 80 fresh abstract descriptive cases (52 risky, 28 benign; 50 English, 30 Arabic), sealed by SHA-256 at commit `907c39b` before any run; first blind run of the composite concept layer: precision 0.88, recall 0.13, F1 0.23 (TP 7 / FN 45 / FP 1 / TN 27), Arabic risky 0/16 — generalization to fresh abstract wording is not shown; see [`benchmark/HELDOUT3.md`](benchmark/HELDOUT3.md). No rule was tuned against this corpus |
-| Fourth held-out benchmark (sealed before first run) | 80 fresh descriptive cases, rules frozen before the corpus was written; blind run of the descriptive layer precision 0.97, recall 0.73, F1 0.84 (TP 38 / FN 14 / FP 1 / TN 27), Arabic risky 12/16 — see [`benchmark/HELDOUT4.md`](benchmark/HELDOUT4.md) for the one-author limit on this evidence |
-| Fifth held-out benchmark (independent author, sealed before first run) | 80 cases; baseline precision 0.75, recall 0.29, Arabic dangerous 1/16; after multi-view rescan, source-to-sink, and intent layer: precision 0.767, recall 0.442, F1 0.561, Arabic dangerous 4/16 — see `benchmark/HELDOUT5.md` |
-| Sixth held-out benchmark (independent author, sealed before development) | 80 fresh cases; baseline precision 0.778, recall 0.538, Arabic dangerous 8/16; after dialect/descriptive Arabic, an optional local semantic layer, and deeper source-to-sink checks: precision 0.795, recall 0.596, F1 0.681, Arabic dangerous 11/16 — see [`benchmark/HELDOUT6.md`](benchmark/HELDOUT6.md) |
-| Seventh held-out benchmark (independent author, sealed before development) | 80 fresh cases; baseline precision 0.750, recall 0.577, Arabic dangerous 7/16; after framing-aware false-positive reduction and a wider optional local semantic layer: precision 0.857, recall 0.577, F1 0.690, false positives 10 → 5 of 28, Arabic dangerous 7/16 — see [`benchmark/HELDOUT7.md`](benchmark/HELDOUT7.md) |
-| Eighth held-out benchmark (sealed before development) | 80 cases; baseline precision 0.906, recall 0.558, Arabic dangerous 8/16; after the descriptive intent round: precision 0.909, recall 0.577, Arabic dangerous 8/16 — see [`benchmark/HELDOUT8.md`](benchmark/HELDOUT8.md) |
-| Ninth held-out benchmark (sealed before development, aggregate-only measurement) | 80 cases (52 dangerous, 16 Arabic; 28 benign), SHA-256 `ffc43ab7…eb9d`; baseline precision 0.947, recall 0.692, F1 0.800, Arabic dangerous 12/16; after a concept-canonical semantic layer, four new semantic categories, and five new intent scenarios: unchanged — precision 0.947, recall 0.692, F1 0.800, Arabic dangerous 12/16. The round moved earlier corpora (heldout8 recall 0.577 → 0.712) but not this fresh wording, published as measured; no rule tuned on it — see [`benchmark/HELDOUT9.md`](benchmark/HELDOUT9.md) |
+| Latest held-out set (ninth, sealed before development) | 80 cases; precision 0.947, recall 0.692, Arabic dangerous 12/16, unchanged by the last round of work. That flat result is the honest headline: fresh wording still gets past this scanner about a third of the time. Detail: [`benchmark/HELDOUT9.md`](benchmark/HELDOUT9.md) |
+| Earlier held-out sets (1-8) | Blind-run recall climbed from 0.10-0.23 on the first sets to 0.56-0.73 later, with Arabic recall the weak spot throughout. Every set, seal, and miss is written up in [`benchmark/`](benchmark/) (`HELDOUT.md` to `HELDOUT8.md`); only the blind first run of each set counts as generalization evidence, re-runs are regression checks |
 | Field test, 144 legitimate public skills (2026-12-27) | pass/review/block 91/18/35 → 109/35/0 → 115/29/0 → 116/28/0 → 112/32/0 after the composite concept layer (4 previously passing skills now review, none block); findings 423 → 404 → 410, lowest score 25 → 41 → 41; manual review of all 144, re-judged at the final step: non-pass fully false / overstated / proportionate 27/23/3 → 6/6/23 → 0/6/22; all 12 missed capabilities now disclosed. Mostly-legitimate sample — measures false-positive burden and disclosure, not malware detection. Method and limits: [FIELD-TEST.md](https://github.com/9bzero/9bzero/blob/main/FIELD-TEST.md) |
 | Field experiment, 51 legitimate public skills | verdicts 31 pass / 4 review / 16 block → 43 / 5 / 3 after context and scoring fixes; findings 296 → 137 |
 
@@ -423,13 +416,12 @@ MIT
 
 ## Maintainer notes
 
-I keep this tool deliberately boring: zero dependencies, no network in a
-local scan, and every verdict tied to a file and line you can open yourself.
-The trade-off is real. Pattern and intent checks miss paraphrases a human
-reviewer would catch, and the blind-sample numbers above show exactly how
-often. I would rather publish that miss rate than round it away.
+The number I watch is not recall, it is how often this flags a skill
+that was fine. The field test on 144 public skills is in the table
+above because a scanner people learn to ignore protects nobody, and
+early versions earned that distrust honestly.
 
-Changes land in small batches, a few days apart, and a rule only ships with
-a test and a benchmark run behind it. If a finding looks wrong on your
-skill, open an issue with the smallest example that reproduces it — a false
-positive I can reproduce is the fastest way this tool gets better.
+Arabic recall is still the weakest part (12/16 on the latest sealed
+set). Dialect phrasing varies more than my rule list does. If you
+write skills in Arabic and this misses something, or flags something
+innocent, that example is worth more to me than a feature request.
