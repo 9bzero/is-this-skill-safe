@@ -46,10 +46,9 @@ test("semantic thresholds are calibrated and exported", () => {
   assert.equal(SEMANTIC_THRESHOLDS.margin, 0.09);
 });
 
-test("github action is exercised by CI and vscode extension is well-formed", () => {
-  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
-  assert.match(ci, /uses: \.\//);
-  assert.match(ci, /format: sarif/);
+test("github action example and vscode extension are well-formed", () => {
+  const example = readFileSync(new URL("../examples/github-action.yml", import.meta.url), "utf8");
+  assert.match(example, /is-this-skill-safe/);
   const action = readFileSync(new URL("../action.yml", import.meta.url), "utf8");
   assert.match(action, /using: composite/);
   const pkg = JSON.parse(

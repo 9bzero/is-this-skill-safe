@@ -19,8 +19,10 @@
   benchmark plus heldout4/heldout6 to similarity 0.26 / margin 0.09.
   Still TF-IDF against hand-written prototypes: not an LLM, not learned
   embeddings, zero dependencies, disable with `{ semantic: false }` or
-  `--no-semantic`. CI now tests the composite GitHub Action itself
-  (including SARIF output), and a local VS Code extension in
+  `--no-semantic`. A CI job testing the composite GitHub Action itself
+  (including SARIF output) is prepared and verified locally (workflow
+  publishing needs a maintainer push, not live yet), and a local VS Code
+  extension in
   `editors/vscode/` shows findings as diagnostics (not on the Marketplace
   yet). Seventh held-out set (independent author, sealed before
   development): precision 0.750 → 0.857, recall 0.577 → 0.577, F1

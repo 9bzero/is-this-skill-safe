@@ -59,9 +59,10 @@ not grant the scanner any permissions, and the scan itself stays local.
 
 ## GitHub Action and editor extension
 
-The repository root is a composite GitHub Action (`action.yml`); CI runs it
-against `examples/safe` (including SARIF output) on every push, so the
-action is exercised, not just shipped. A VS Code extension in
+The repository root is a composite GitHub Action (`action.yml`). A CI job
+running it against `examples/safe` (including SARIF output) is prepared
+and verified locally; publishing workflow files needs a maintainer push,
+so that job is not live in CI yet. A VS Code extension in
 `editors/vscode/` runs the CLI locally and surfaces findings as diagnostics.
 It is **not published to the VS Code Marketplace yet**; run it from source
 with F5, or package a `.vsix` with `npx @vscode/vsce package`.

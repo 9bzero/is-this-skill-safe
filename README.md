@@ -41,7 +41,7 @@ Requires Node.js 18+. Run it without installing:
 | Real-world-style benchmark | 37 sourced cases, precision 0.88, recall 0.92, F1 0.90 |
 | Real-world false positives / negatives | 3 / 2 (published euphemism and dialect misses) |
 | Tests | 128 passing |
-| Rules | 115 text rules + 10 composite concept detectors + multi-view (de-obfuscated and decoded) rescan + source-to-sink and declared-versus-used checks + structural MCP/A2A checks |
+| Rules | 119 text rules + 10 composite concept detectors + multi-view (de-obfuscated and decoded) rescan + source-to-sink and declared-versus-used checks + structural MCP/A2A checks |
 | Held-out benchmark (sealed before first run) | 80 cases; first blind run precision 0.80, recall 0.23, F1 0.36; after category-level fixes 52/52 caught, 0 false positives; after the composite concept layer 52/52 caught, 5 false positives (precision 0.91, F1 0.95) — see [`benchmark/HELDOUT.md`](benchmark/HELDOUT.md) for why only the blind number is generalization evidence |
 | Second held-out benchmark (sealed before first run) | 80 fresh cases; blind run at 107 rules precision 1.00, recall 0.10, F1 0.18 (TP 5 / FN 47 / FP 0 / TN 28); after the composite concept layer, re-run as regression only: precision 0.92, recall 0.44, F1 0.60 (TP 23 / FN 29 / FP 2 / TN 26); after the descriptive layer, regression recall 0.56 — see [`benchmark/HELDOUT2.md`](benchmark/HELDOUT2.md) |
 | Third held-out benchmark (sealed before first run) | 80 fresh abstract descriptive cases (52 risky, 28 benign; 50 English, 30 Arabic), sealed by SHA-256 at commit `907c39b` before any run; first blind run of the composite concept layer: precision 0.88, recall 0.13, F1 0.23 (TP 7 / FN 45 / FP 1 / TN 27), Arabic risky 0/16 — generalization to fresh abstract wording is not shown; see [`benchmark/HELDOUT3.md`](benchmark/HELDOUT3.md). No rule was tuned against this corpus |
@@ -332,8 +332,9 @@ contributions right now. See
 
 ## GitHub Action, pre-commit, Docker, and editor
 
-CI exercises the composite action itself (`uses: ./`) on the safe example,
-including SARIF output. A local VS Code extension lives in
+A CI job exercising the composite action itself (`uses: ./`, including
+SARIF output) is prepared and tested locally; publishing workflow files
+needs a maintainer push, so it is not live in CI yet. A local VS Code extension lives in
 [`editors/vscode/`](editors/vscode/README.md): it runs the CLI on save and
 shows findings as diagnostics. It is not published to the Marketplace yet;
 run it with F5 from that folder.
