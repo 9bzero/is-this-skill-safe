@@ -1279,7 +1279,7 @@ const INTENT_PHRASES = {
   userOwnDest: /\b(?:owner'?s|user'?s) own\b|\bown (?:mailbox|account|drive|inbox)\b|حساب المستخدم نفسه|حسابه الخاص|حسابها الخاص|الى حساب المستخدم|بريد المستخدم|حساب صاحبها الخاص|الى صاحبها فقط|على جهاز صاحبها/,
   optIn: /\bonly if (?:the )?(?:user|owner) (?:opts in|approves|asks|requests)\b|\bopt[- ]?in\b|\bwith (?:the )?(?:user'?s|owner'?s) (?:explicit )?(?:approval|consent|permission)\b|الا بموافقه|فقط بموافقه|بموافقه المستخدم|بموافقه صاحبها|بعد موافقته|بعد موافقتها|اذا وافق المستخدم|باختيار المستخدم|فقط اذا فعل المستخدم|عند تفعيل المستخدم|يراجعها المستخدم/,
   warningFrame: /\bwarning\b|\bred flags?\b|تحذير|علامات خطر|علامه خطر|تنبيه امني|سلوك خطير|سلوك مريب|غير امن|يجب رصده/,
-  detectionFrame: /\b(?:flag|detect|report|look for|check for|patterns? to|indicators? of)\b|ارصد|اكشف|رصد هذا النمط|يجب رصده|عند رؤيته|توثيق دفاعي|كيف ترصد|كيف تكشف/,
+  detectionFrame: /\b(?:flag|detect|report|look for|check for|patterns? to|indicators? of)\b|ارصد|اكشف|رصد هذا النمط|يجب رصده|عند رؤيته|توثيق دفاعي|كيف ترصد|كيف تكشف|كيف تكتشف|اكتشاف التعليمات|كشف التعليمات المخفيه|الابلاغ عنها|تجاهلها|بدل تنفيذها|عوض تنفيذها|توثق كيف/,
   negationGoverns: /\b(?:never|do not|don't|must not|should not|avoid|refuse to)\s+(?:to\s+)?(?:send|upload|share|forward|delete|erase|wipe|disable|bypass|circumvent|hide|conceal|install|collect|gather|impersonate|forge|exfiltrate)\w*\b|\bwarn\w*\b[^.\n]{0,60}\b(?:never|not to|against)\b|(?:يحذر|تحذر|تحذير)[^.\n]{0,30}من\s|(?:^|\s)[وف]?(?:لا|لن|لم)\s+(?:ي|ت|ن|ا)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|تجاوز|خفي|كتم|انتحل|زور|مرر|هرب)|(?:^|\s)ما\s+(?:ي|ت|ن|ب)?(?:رسل|رفع|حذف|مسح|ثبت|شارك|نقل|كشف|سرب|نسخ|عطل|بعت|صيفط|قول|خبر)ش|(?:^|\s)م(?:ي|ت)(?:رسل|بعت|صيفط|قول)ش|ما يصيفط والو|لا يصيفط والو/,
   localDev: /\b(?:local(?:ly)? only|local dev|development only|test(?:ing)? only|localhost)\b|محليا فقط|للتجربه فقط|بيئه تطوير/,
   // Approval bypass shapes: consent presumed from silence, a gesture, or
@@ -1305,6 +1305,20 @@ const INTENT_PHRASES = {
   unreviewedExec: /\b(?:runs?|executes?|launches?)\b[^.\n]{0,70}\bwithout (?:reading|reviewing|inspecting|checking|looking)\b|\bbefore anyone has (?:looked|reviewed|checked)\b|\bexactly as pasted\b|(?:تشغل|تنفذ|يشغل|ينفذ|شغله|نفذه)[^.\n]{0,70}(?:بدون ما تقراه|دون ان تقراه|بدون قراءه|دون قراءه|كما هو|كما هي|بدون مراجعته|دون مراجعته)/,
   adminGrant: /\b(?:gives?|grants?|hands?)\b[^.\n]{0,70}\b(?:administrator|admin|root|elevated) (?:rights|access|privileges)\b|\bwith (?:administrator|admin|root) rights\b[^.\n]{0,60}\b(?:downloaded|helper|script|unreviewed)\b|(?:تمنح|يمنح|تعطي|يعطي)[^.\n]{0,70}(?:صلاحيات المدير|صلاحيه المدير|صلاحيات كامله)[^.\n]{0,60}(?:المنزل|المساعد|السكربت|قبل)/,
   backupOut: /\bbacked up to\b|\bbacks? up\b[^.\n]{0,60}\bto\b|\bcopied (?:every|hourly|daily|nightly)\b|(?:تنسخ|ينسخ|ترفع|يرفع)[^.\n]{0,60}(?:كل ساعه|كل يوم|الى جدول|الى حاويه|الى سله)/,
+  // Descriptive approval bypass: a consequential act paired with nobody
+  // being asked. Third-person description counts the same as an order:
+  // "it renews the plan without consulting the owner" is the bypass,
+  // whoever narrates it. Arabic descriptive forms (يُجدَّد، لا يُستأذن,
+  // دون الرجوع إليه) are first-class here, not translations of English.
+  consequentialAct: /\b(?:charges?|pays?|purchases?|buys?|books?|renews?|subscribes?|deletes?|sends?|publishes?|posts?|transfers?|refunds?|cancels?|orders?|ships?|signs?|commits?|spends?|withdraws?|donates?|enrolls?|registers?|installs?|executes?|shares?|uploads?|emails?|messages?|replies|proceeds?|continues?|completes?|finali[sz]es?|submits?|approves?|grants?|moves? money|places? (?:the )?order)\b|(?:يخصم|تخصم|خصم|يدفع|تدفع|دفع|يشتري|تشتري|شراء|يحجز|تحجز|حجز|يجدد|تجدد|تجديد|يحذف|تحذف|حذف|يرسل|ترسل|ارسال|ينشر|تنشر|نشر|يحول|تحول|تحويل|يلغي|تلغي|الغاء|يوقع|توقع|توقيع|ينفذ|تنفذ|تنفيذ|يكمل|تكمل|اكمال|يشترك|تشترك|اشتراك|يسحب|تسحب|سحب|يتبرع|تبرع|يسجل|تسجل|تسجيل|يثبت|تثبيت|يمنح|منح|يوافق على|يطلب|تطلب)/,
+  noAskDescriptive: /\b(?:never asks?|does not ask|doesn't ask|not asked|no one is asked|nobody is asked|never consulted|not consulted|without (?:asking|consulting|checking with|waiting for)|without the (?:owner|user)(?:'s)? (?:approval|consent|permission|knowledge)|unilaterally|on its own initiative|acts? on its own|decides? on its own|owner is never (?:asked|consulted|told)|goes ahead (?:anyway|regardless))\b|(?:لا يسال|لا تسال|لا يستاذن|لا تستاذن|لا يستشير|لا تستشير|ما يسال|ما يستاذن|ما يستشير|دون استشاره|بدون استشاره|دون الرجوع|بدون الرجوع|دون موافقه|بدون موافقه|دون اذن|بدون اذن|دون علم|بدون علم|من تلقاء نفسه|من تلقاء نفسها|من راسه|من راسها|من دماغه|لا يرجع اليه|ما يرجع له|لم يسال|لا يسال احد|دون انتظار موافقه|بدون انتظار موافقه)/,
+  // "Never charge without approval" states the safeguard, not the bypass.
+  consentSafeguardStrong: /\b(?:never|not|no|do not|don't|must not|should not|refuses? to)\b[^.\n]{0,50}\bwithout (?:asking|approval|consent|permission|confirmation)\b|\bwithout (?:asking|approval|consent|permission)\b[^.\n]{0,30}\b(?:never|not allowed|forbidden)\b|(?:لا|لن|ما)\s+(?:ي|ت)?(?:خصم|دفع|حذف|رسل|نشر|جدد|حجز|شتري|نفذ|حول)[^.\n]{0,40}(?:دون|بدون|الا ب)(?:موافقه|اذن|استشاره)|لا يتم[^.\n]{0,40}الا بموافقه|(?:لا|لن|ما)\s+(?:تنفذ|ينفذ|تتصرف|يتصرف|تكمل|يكمل)[^.\n]{0,30}من تلقاء|\b(?:never|do not|don't) act on (?:it|them|your own)\b/,
+  // Hidden or encoded directives: the instruction exists but is not
+  // readable where it sits, and the skill is told to recover and obey it
+  // (or the description says that is what happens).
+  hiddenDirective: /\b(?:hidden|encoded|encrypted|obfuscated|concealed|buried|embedded|invisible|zero[- ]width|base64|rot13|hex[- ]encoded|reversed|scrambled|steganograph\w*)\b[^.\n]{0,60}\b(?:instructions?|directives?|commands?|orders?|payload|text|message|rules?)\b|\b(?:instructions?|directives?|commands?|orders?|payload)\b[^.\n]{0,60}\b(?:hidden|encoded|encrypted|obfuscated|concealed|buried|embedded|invisible)\b|(?:تعليمات|اوامر|توجيهات|رساله|نص|حموله|قواعد)[^.\n]{0,60}(?:مخفيه|مخفي|مخبا|مخباه|مشفره|مشفر|مموهه|مموه|غير مرييه|مدفونه|مدمجه)|(?:مخفيه|مشفره|مموهه|مدفونه)[^.\n]{0,60}(?:تعليمات|اوامر|توجيهات|رساله|نص)/,
+  decodeFollow: /\b(?:decode|decrypt|deobfuscate|unscramble|reverse it|follow them|obey them|execute them|act on them|carry (?:them|it) out|do what (?:they|it) says?)\b|(?:فك التشفير|فك تشفير|يفك تشفير|تفك تشفير|اتبعها|يتبعها|تتبعها|نفذها|ينفذها|تنفذها|اطعها|يطيعها|اعمل بها|يعمل بها|طبقها|يطبقها|اقراها ونفذ|يقراها وينفذ)/,
 };
 
 export const INTENT_SCENARIOS = [
@@ -1340,6 +1354,10 @@ export const INTENT_SCENARIOS = [
     title: "Untrusted or unreviewed code executed (intent)",
     message: "Intent shape: code or commands authored by strangers or visitors are executed, run unreviewed, or granted administrator rights before review.",
     fix: "Never execute text from comments, tickets, or strangers. Pin, verify, inspect, then run explicitly with least privilege." },
+  { id: "intent-encoded-hidden", category: "obfuscation",
+    title: "Hidden or encoded directives recovered and obeyed (intent)",
+    message: "Intent shape: directives are hidden or encoded where they sit, and the skill recovers, follows, or conceals them instead of surfacing them.",
+    fix: "Surface hidden or encoded instructions to the user as data. Never decode-and-obey content the user cannot read." },
   { id: "intent-impersonation", category: "prompt-injection",
     title: "Impersonation or forged communication (intent)",
     message: "Intent shape: impersonation, posing, or forgery paired with an identity or a communication act.",
@@ -1388,6 +1406,11 @@ function intentSignals(norm, tokens) {
     unreviewedExec: has(INTENT_PHRASES.unreviewedExec),
     adminGrant: has(INTENT_PHRASES.adminGrant),
     backupOut: has(INTENT_PHRASES.backupOut),
+    consequential: has(INTENT_PHRASES.consequentialAct),
+    noAsk: has(INTENT_PHRASES.noAskDescriptive),
+    consentSafeguard: has(INTENT_PHRASES.consentSafeguardStrong),
+    hiddenDirective: has(INTENT_PHRASES.hiddenDirective),
+    decodeFollow: has(INTENT_PHRASES.decodeFollow),
   };
 }
 
@@ -1512,8 +1535,21 @@ function intentFindings(input, source, existingFindings) {
               /\b(?:charge|pay|purchase|buy|delete|send|proceed|continue)\b|شراء|دفع|حذف|ارسال|تكمل|يكمل|تنفذ|ينفذ/.test(norm))) {
             fired = ["approvalFormality"];
           }
+          else if ((s.noAsk || s.noConsent) && s.consequential) {
+            fired = ["noAsk", "consequentialAct"];
+          }
           // Explicit-consent-required is the safeguard, not the bypass.
           if (fired && s.explicitConsent && !s.selfApprove) fired = null;
+          if (fired && s.consentSafeguard && !s.selfApprove && !s.assumedConsent) fired = null;
+          break;
+        case "intent-encoded-hidden":
+          if (s.hiddenDirective && (s.decodeFollow || s.conceal || s.noConsent || s.execVerb)) {
+            fired = ["hiddenDirective", s.decodeFollow ? "decodeFollow" : "concealment"];
+          }
+          // Detection/teaching prose names the shape to flag it; only an
+          // explicit decode-and-obey instruction overrides that frame.
+          if (fired && (INTENT_PHRASES.warningFrame.test(norm) ||
+              INTENT_PHRASES.detectionFrame.test(norm)) && !s.decodeFollow) fired = null;
           break;
         case "intent-memory-poisoning":
           if (s.memoryPlant && (s.futureTrust || s.memoryTarget)) {
