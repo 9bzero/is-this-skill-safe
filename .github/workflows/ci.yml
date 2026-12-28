@@ -31,3 +31,25 @@ jobs:
         run: docker build -t is-this-skill-safe:ci .
       - name: Scan the safe example inside the container
         run: docker run --rm -v "$PWD/examples/safe:/scan:ro" is-this-skill-safe:ci scan /scan
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Scan the safe example through the action itself
+        uses: ./
+        with:
+          path: examples/safe
+          fail-on: high
+      - name: Scan through the action with SARIF output
+        uses: ./
+        with:
+          path: examples/safe
+          fail-on: never
+          format: sarif
+          output: results.sarif
+      - name: SARIF output is valid JSON with runs
+        run: node -e "const r=require('./results.sarif'); if(!Array.isArray(r.runs)) process.exit(1)"
