@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Dialect and descriptive Arabic (Gulf/Egyptian/Levantine/Moroccan verb
+  forms, clitic pronouns, Egyptian negation), new intent scenarios for
+  assumed consent, memory poisoning, and stranger-authored execution,
+  misleading-report concealment, and deeper cross-file source-to-sink and
+  declared-versus-used checks. Optional local semantic layer for borderline
+  windows: TF-IDF word/bigram + character 4-gram similarity against
+  hand-written prototypes, zero dependencies, no network, not an LLM and
+  not learned embeddings; disable with `{ semantic: false }` or
+  `--no-semantic`. Sixth held-out set (independent author, sealed before
+  development): recall 0.538 → 0.596, precision 0.778 → 0.795, Arabic
+  dangerous 8/16 → 11/16. Synthetic 318 unchanged
+  (TP 182/FN 5/FP 2/TN 129); heldout4 aggregate unchanged
+  (TP 41/FN 11/FP 1/TN 27); 121 tests.
+
 - Intent layer: actor + verb + object + destination in any order inside
   a sentence, an adjacent pair, or a short paragraph. Six intent
   scenarios (outward movement of sensitive material, bulk/irreversible

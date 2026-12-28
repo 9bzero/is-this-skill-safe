@@ -8,7 +8,7 @@ export * from "./core.js";
 export { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
 const TEXT_EXTENSIONS = new Set([
-  ".md", ".markdown", ".txt", ".json", ".jsonl", ".yml", ".yaml", ".toml",
+  ".md", ".markdown", ".mdx", ".rst", ".adoc", ".txt", ".json", ".jsonl", ".yml", ".yaml", ".toml",
   ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".rb", ".sh", ".bash",
   ".zsh", ".ps1", ".bat", ".cmd", ".html", ".xml", ".ini", ".cfg",
 ]);
@@ -51,7 +51,7 @@ export async function scanPath(target, options = {}) {
     const text = await readFile(file, "utf8");
     const source = options.relative === false ? file : path.relative(process.cwd(), file) || path.basename(file);
     const structured = /\.jsonl?$/i.test(file) ? (scanMcpText(text, { source }) || scanA2aText(text, { source })) : null;
-    results.push(structured || scanText(text, { source }));
+    results.push(structured || scanText(text, { source, semantic: options.semantic }));
   }
   return combineResults(results, target);
 }
@@ -101,7 +101,7 @@ export async function scanInstalledSkills(options = {}) {
   const files = await discoverInstalledSkills(options);
   const results = [];
   for (const file of files) {
-    results.push(scanText(await readFile(file, "utf8"), { source: file }));
+    results.push(scanText(await readFile(file, "utf8"), { source: file, semantic: options.semantic }));
   }
   return { ...combineResults(results, "<installed-skills>"), skillFiles: files };
 }
@@ -229,7 +229,7 @@ export async function scanGitHubUrl(input, options = {}) {
     const source = `${parsed.owner}/${parsed.repo}@${ref}:${entry.path}`;
     const structured = /\.jsonl?$/i.test(entry.path)
       ? (scanMcpText(text, { source }) || scanA2aText(text, { source })) : null;
-    results.push(structured || scanText(text, { source }));
+    results.push(structured || scanText(text, { source, semantic: options.semantic }));
   }
   return {
     ...combineResults(results, input),
@@ -287,7 +287,7 @@ export async function scanAllSkills(roots, options = {}) {
     for (const dir of await skillDirsUnder(root)) {
       if (seen.has(dir)) continue;
       seen.add(dir);
-      const result = await scanPath(dir, { relative: false });
+      const result = await scanPath(dir, { relative: false, semantic: options.semantic });
       skills.push({
         name: path.basename(dir) === "skills" ? path.basename(path.dirname(dir)) : path.basename(dir),
         path: dir,

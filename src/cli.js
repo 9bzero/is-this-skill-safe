@@ -3,7 +3,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText,
+  applyIgnoreEntries, createLock, formatMarkdown, formatSarif, formatText, SEMANTIC_CATEGORIES,
   formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock, COMPOSITE_SCENARIOS, INTENT_SCENARIOS } from "./index.js";
 import { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
@@ -29,6 +29,8 @@ Options:
   --output <file>                      Lock file to write (default: is-this-skill-safe.lock.json)
   --lock <file>                        Lock file to verify (default: is-this-skill-safe.lock.json)
   --realworld                          Run the source-backed real-world benchmark instead of the synthetic corpus
+  --semantic                           Local TF-IDF prototype layer for borderline windows (default: on)
+  --no-semantic                        Disable the semantic layer; phrase/composite/intent rules only
   --write                              init: write to the conventional path instead of printing
   --force                              init: overwrite an existing file (only with --write)
   -h, --help                           Show this help
@@ -49,7 +51,7 @@ function parseArgs(argv) {
   const command = commands.includes(args[0]) ? args.shift() : "scan";
   const options = {
     command, target: ".", format: "text", failOn: "high", minScore: null,
-    ignoreFile: null, showAccepted: false, realworld: false, write: false, force: false,
+    ignoreFile: null, showAccepted: false, realworld: false, write: false, force: false, semantic: true,
     output: "is-this-skill-safe.lock.json", lock: "is-this-skill-safe.lock.json",
   };
   let targetSet = false;
@@ -72,6 +74,8 @@ function parseArgs(argv) {
     else if (arg.startsWith("--ignore-file=")) options.ignoreFile = arg.slice(14);
     else if (arg === "--show-accepted") options.showAccepted = true;
     else if (arg === "--realworld") options.realworld = true;
+    else if (arg === "--semantic") options.semantic = true;
+    else if (arg === "--no-semantic") options.semantic = false;
     else if (arg === "--write") options.write = true;
     else if (arg === "--force") options.force = true;
     else if (arg === "--output") options.output = value("--output");
@@ -131,15 +135,15 @@ async function applyIgnore(result, options) {
   return applyIgnoreEntries(result, parsed.entries);
 }
 
-async function runBenchmark(realworld = false) {
+async function runBenchmark(realworld = false, semantic = true) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const manifest = JSON.parse(await readFile(path.join(root, "benchmark", realworld ? "realworld.json" : "cases.json"), "utf8"));
   const started = performance.now();
   const rows = [];
   for (const testCase of manifest.cases) {
     const result = testCase.text !== undefined
-      ? (await import("./index.js")).scanText(testCase.text, { source: testCase.id })
-      : await scanPath(path.join(root, "benchmark", testCase.path));
+      ? (await import("./index.js")).scanText(testCase.text, { source: testCase.id, semantic })
+      : await scanPath(path.join(root, "benchmark", testCase.path), { semantic });
     const predictedMalicious = result.verdict !== "pass";
     rows.push({ ...testCase, verdict: result.verdict, score: result.score, correct: predictedMalicious === testCase.malicious });
   }
@@ -152,6 +156,7 @@ async function runBenchmark(realworld = false) {
   const recall = tp + fn ? tp / (tp + fn) : 1;
   const summary = {
     corpus: realworld ? "realworld" : "synthetic",
+    semantic,
     cases: rows.length, truePositives: tp, falseNegatives: fn, falsePositives: fp, trueNegatives: tn,
     precision, recall, f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0,
     elapsedMs: Math.round(elapsedMs * 100) / 100,
@@ -196,10 +201,11 @@ async function main() {
       for (const rule of RULES) console.log(`${rule.id}\t${rule.severity}\t${rule.category}\t${rule.title}`);
       for (const scenario of COMPOSITE_SCENARIOS) console.log(`${scenario.id}\thigh\t${scenario.category}\t${scenario.title}`);
       for (const scenario of INTENT_SCENARIOS) console.log(`${scenario.id}\thigh\t${scenario.category}\t${scenario.title}`);
+      for (const category of SEMANTIC_CATEGORIES) console.log(`semantic-${category}\thigh\tsemantic\tTF-IDF prototype shape (optional, --no-semantic disables)`);
       return;
     }
     if (options.command === "benchmark") {
-      process.exitCode = await runBenchmark(options.realworld);
+      process.exitCode = await runBenchmark(options.realworld, options.semantic);
       return;
     }
     if (options.command === "lock") {
@@ -224,7 +230,7 @@ async function main() {
     }
 
     if (options.command === "scan-all") {
-      const all = await scanAllSkills(options.roots || []);
+      const all = await scanAllSkills(options.roots || [], { semantic: options.semantic });
       if (options.format === "json") console.log(JSON.stringify(all, null, 2));
       else if (options.format === "markdown") console.log(formatScanAllMarkdown(all));
       else if (options.format === "sarif") {
@@ -238,10 +244,10 @@ async function main() {
       return;
     }
     let result = options.command === "installed"
-      ? await scanInstalledSkills()
+      ? await scanInstalledSkills({ semantic: options.semantic })
       : parseGitHubUrl(options.target)
-        ? await scanGitHubUrl(options.target)
-        : await scanPath(options.target);
+        ? await scanGitHubUrl(options.target, { semantic: options.semantic })
+        : await scanPath(options.target, { semantic: options.semantic });
     result = await applyIgnore(result, options);
     printResult(result, options);
     const severityGate = options.failOn !== "never" &&
