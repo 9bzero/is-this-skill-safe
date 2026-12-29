@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       # Pin a release or commit you have reviewed before using this in CI.
       - name: Scan skills
-        uses: 9bzero/is-this-skill-safe@v0.5.0
+        uses: 9bzero/is-this-skill-safe@v0.6.0
         with:
           path: .
           fail-on: high

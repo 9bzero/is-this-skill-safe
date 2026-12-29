@@ -16,7 +16,7 @@ node src/cli.js scan examples/malicious  # BLOCK 0/100
 node src/cli.js scan <path-to-skill>
 ```
 
-أو دون تثبيت: `npx -y is-this-skill-safe@0.5.0 scan <path>`.
+أو دون تثبيت: `npx -y is-this-skill-safe@0.6.0 scan <path>`.
 
 ## ما الذي ترصده؟
 

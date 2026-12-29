@@ -7,7 +7,7 @@ import {
   formatScanAllMarkdown, formatScanAllText, parseGitHubUrl, parseIgnoreFile, RULES, scanAllSkills, scanGitHubUrl, scanInstalledSkills, scanPath, SEVERITIES, verifyLock, COMPOSITE_SCENARIOS, INTENT_SCENARIOS } from "./index.js";
 import { INIT_TARGETS, initTemplate, isInitTarget } from "./init.js";
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const HELP = `Is This Skill Safe — audit agent skills before you install them
 
 Usage:

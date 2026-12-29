@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — 2026-12-29
 
 - Concept-canonical semantic layer and five new intent scenarios.
   The optional local semantic layer now folds synonyms, dialect forms,

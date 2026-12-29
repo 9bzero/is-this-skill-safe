@@ -15,7 +15,7 @@ Generate it with `is-this-skill-safe init claude-code --write`, or add to
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y is-this-skill-safe@0.5.0 scan-all --fail-on high"
+            "command": "npx -y is-this-skill-safe@0.6.0 scan-all --fail-on high"
           }
         ]
       }

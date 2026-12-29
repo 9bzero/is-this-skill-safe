@@ -27,8 +27,8 @@ The container needs no network and no credentials for a scan, and the
 read-only mount means the tool cannot modify what it checks. To publish
 the image later (optional, human step): log in to a registry such as
 GHCR as the repository owner, then
-`docker build -t ghcr.io/9bzero/is-this-skill-safe:0.5.0 .` and
-`docker push ghcr.io/9bzero/is-this-skill-safe:0.5.0`.
+`docker build -t ghcr.io/9bzero/is-this-skill-safe:0.6.0 .` and
+`docker push ghcr.io/9bzero/is-this-skill-safe:0.6.0`.
 
 ## MCP Registry
 
@@ -64,7 +64,7 @@ The repository root is a composite GitHub Action (`action.yml`, branding
 repository directly, as in `examples/github-action.yml`:
 
 ```yaml
-- uses: 9bzero/is-this-skill-safe@v0.5.0
+- uses: 9bzero/is-this-skill-safe@v0.6.0
   with:
     path: .
     fail-on: high
@@ -90,7 +90,7 @@ authentication:
 5. Choose a primary category (for example **Security** or **Code
    quality**), and optionally a secondary one.
 6. Use a fixed semantic-version tag for the release (for example
-   `v0.5.0`), not a moving major tag, add a release title and notes, and
+   `v0.6.0`), not a moving major tag, add a release title and notes, and
    click **Publish release**.
 7. Open the resulting Marketplace listing and check the name, icon,
    description, and usage example render as expected.

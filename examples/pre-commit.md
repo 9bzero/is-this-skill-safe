@@ -7,7 +7,7 @@ skill changes in CI or locally with [pre-commit](https://pre-commit.com):
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/9bzero/is-this-skill-safe
-    rev: v0.5.0
+    rev: v0.6.0
     hooks:
       - id: is-this-skill-safe
         args: [--fail-on, high]

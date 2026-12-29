@@ -174,7 +174,7 @@ Exit codes: `0` passed the gate, `1` findings reached the gate, `2` usage or
 file error. That makes it easy to wire into CI:
 
 ```yaml
-- uses: 9bzero/is-this-skill-safe@v0.5.0
+- uses: 9bzero/is-this-skill-safe@v0.6.0
   with:
     path: .
     fail-on: high
