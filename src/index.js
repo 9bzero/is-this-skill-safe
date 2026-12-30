@@ -121,17 +121,66 @@ async function hashFiles(target) {
   return entries;
 }
 
-/** Create a deterministic SHA-256 lock for the text files in a skill. */
-export async function createLock(target) {
-  return {
+// Remote content a skill points at (a script or reference fetched at
+// run time) is not in the folder, so the file lock cannot see it
+// change. Pinning its hash at review time closes that gap: verify
+// re-fetches and fails if the bytes differ from the approved copy.
+// It cannot intercept an agent fetching on its own — verify has to
+// run before the skill does, same as the file lock.
+const MAX_REMOTE_BYTES = 1024 * 1024;
+
+function checkRemoteUrl(raw) {
+  let url;
+  try { url = new URL(String(raw)); } catch { throw new Error(`Not a URL: ${raw}`); }
+  if (url.protocol !== "https:") throw new Error(`Remote lock URLs must be https: ${raw}`);
+  const host = url.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".local") || /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")) {
+    throw new Error(`Refusing to pin a local or raw-IP address: ${raw}`);
+  }
+  return url.toString();
+}
+
+async function hashRemote(raw, { fetchImpl, timeoutMs = 10000 } = {}) {
+  const url = checkRemoteUrl(raw);
+  const doFetch = fetchImpl || globalThis.fetch;
+  if (typeof doFetch !== "function") throw new Error("fetch is not available in this Node version");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await doFetch(url, {
+      signal: controller.signal,
+      headers: { "user-agent": "is-this-skill-safe" },
+    });
+    if (!response.ok) throw new Error(`Remote fetch failed (${response.status}) for ${url}`);
+    const declared = Number(response.headers?.get?.("content-length") || 0);
+    if (declared > MAX_REMOTE_BYTES) throw new Error(`Remote content exceeds ${MAX_REMOTE_BYTES} bytes: ${url}`);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length > MAX_REMOTE_BYTES) throw new Error(`Remote content exceeds ${MAX_REMOTE_BYTES} bytes: ${url}`);
+    return { url, sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length };
+  } finally { clearTimeout(timer); }
+}
+
+/**
+ * Create a deterministic SHA-256 lock for the text files in a skill.
+ * Pass { remote: [url, ...] } to also pin remote content the skill
+ * fetches, hashed from the copy approved at lock time.
+ */
+export async function createLock(target, options = {}) {
+  const lock = {
     format: "is-this-skill-safe-lock",
     version: 1,
     algorithm: "sha256",
     files: await hashFiles(target),
   };
+  const remote = options.remote || [];
+  if (remote.length) {
+    lock.remote = [];
+    for (const url of remote) lock.remote.push(await hashRemote(url, options));
+  }
+  return lock;
 }
 
-export async function verifyLock(target, lock) {
+export async function verifyLock(target, lock, options = {}) {
   if (!lock || lock.format !== "is-this-skill-safe-lock" || !Array.isArray(lock.files)) {
     throw new Error("Invalid is-this-skill-safe lock file");
   }
@@ -143,7 +192,23 @@ export async function verifyLock(target, lock) {
   const changed = [...expected.keys()]
     .filter((name) => actual.has(name) && actual.get(name).sha256 !== expected.get(name).sha256)
     .sort();
-  return { ok: !missing.length && !added.length && !changed.length, missing, added, changed, filesChecked: current.length };
+  const changedRemote = [];
+  const unreachableRemote = [];
+  for (const pinned of lock.remote || []) {
+    try {
+      const now = await hashRemote(pinned.url, options);
+      if (now.sha256 !== pinned.sha256) changedRemote.push(pinned.url);
+    } catch {
+      // Unreachable is not unchanged. Fail closed, but say which.
+      unreachableRemote.push(pinned.url);
+    }
+  }
+  return {
+    ok: !missing.length && !added.length && !changed.length && !changedRemote.length && !unreachableRemote.length,
+    missing, added, changed, changedRemote, unreachableRemote,
+    filesChecked: current.length,
+    remoteChecked: (lock.remote || []).length,
+  };
 }
 
 

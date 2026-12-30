@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `lock --remote <https-url>` pins remote content a skill fetches at
+  run time by the hash of the copy approved at review; `verify`
+  re-fetches and fails if it changed, and fails closed if it cannot
+  be fetched. The folder lock alone could not see that content move.
+  Suggested by a reader on the Hashnode post who asked how bundled
+  scripts and remote references are handled. Limit, plainly: verify
+  has to run before the skill does, nothing intercepts the agent's
+  own fetch. 134 tests.
+
 ## 0.6.0 — 2026-12-29
 
 - Concept-canonical semantic layer and five new intent scenarios.
