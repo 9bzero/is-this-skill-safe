@@ -1,5 +1,5 @@
 name: Is This Skill Safe
-description: Scan agent skills and MCP/A2A listings for prompt injection, secret harvesting, exfiltration, and hidden Unicode before installing them.
+description: Scan agent skills and MCP/A2A listings for prompt injection, secret harvesting, exfiltration.
 author: s
 branding:
   icon: shield
